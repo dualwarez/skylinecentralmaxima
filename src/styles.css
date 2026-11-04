@@ -142,3 +142,198 @@
     color: var(--color-foreground);
   }
 }
+
+/* ============================================================
+   Central Maxima — cinematic deck design system
+   ============================================================ */
+@theme inline {
+  --color-burgundy: var(--cm-burgundy);
+  --color-burgundy-deep: var(--cm-burgundy-deep);
+  --color-burgundy-ink: var(--cm-burgundy-ink);
+  --color-cream: var(--cm-cream);
+  --color-cream-dim: var(--cm-cream-dim);
+  --color-gold: var(--cm-gold);
+  --color-gold-bright: var(--cm-gold-bright);
+  --color-wine-ink: var(--cm-wine-ink);
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Outfit", ui-sans-serif, sans-serif;
+}
+
+:root {
+  --cm-burgundy: oklch(0.37 0.09 10);
+  --cm-burgundy-deep: oklch(0.25 0.07 12);
+  --cm-burgundy-ink: oklch(0.19 0.05 14);
+  --cm-cream: oklch(0.985 0.004 90);
+  --cm-cream-dim: oklch(0.94 0.012 85);
+  --cm-gold: oklch(0.72 0.09 75);
+  --cm-gold-bright: oklch(0.85 0.08 82);
+  --cm-wine-ink: oklch(0.24 0.05 12);
+}
+
+/* ---------- Slide canvas: fixed 1920x1080, scaled to fit ---------- */
+.deck-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--cm-burgundy-ink);
+}
+
+.slide-wrapper {
+  position: absolute;
+  width: 1920px;
+  height: 1080px;
+  left: 50%;
+  top: 50%;
+  margin-left: -960px;
+  margin-top: -540px;
+  transform: scale(var(--scale, 1));
+  transform-origin: center center;
+}
+
+.slide-content {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  position: relative;
+  font-family: var(--font-body);
+
+  --slide-title-lg: 104px;
+  --slide-title: 76px;
+  --slide-subtitle: 48px;
+  --slide-body-lg: 38px;
+  --slide-body: 30px;
+  --slide-caption: 24px;
+  --slide-kicker: 22px;
+  --slide-chrome: 19px;
+}
+
+.slide-title-lg { font-family: var(--font-display); font-size: var(--slide-title-lg); line-height: 1.02; letter-spacing: -0.02em; font-weight: 600; }
+.slide-title    { font-family: var(--font-display); font-size: var(--slide-title);    line-height: 1.06; letter-spacing: -0.02em; font-weight: 600; }
+.slide-subtitle { font-family: var(--font-display); font-size: var(--slide-subtitle); line-height: 1.12; letter-spacing: -0.01em; font-weight: 600; }
+.slide-body-lg  { font-size: var(--slide-body-lg);  line-height: 1.3; font-weight: 300; }
+.slide-body     { font-size: var(--slide-body);     line-height: 1.35; font-weight: 300; }
+.slide-caption  { font-size: var(--slide-caption);  line-height: 1.3; }
+.slide-kicker   { font-size: var(--slide-kicker);   line-height: 1.1; letter-spacing: 0.28em; text-transform: uppercase; font-weight: 500; }
+.slide-chrome, .slide-badge, .slide-footer, .slide-page { font-size: var(--slide-chrome); line-height: 1.2; }
+.slide-badge, .slide-page { white-space: nowrap; }
+
+/* ---------- Motion ---------- */
+@keyframes cm-slide-in {
+  from { opacity: 0; transform: scale(1.045); filter: blur(10px); }
+  to   { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+.slide-enter { animation: cm-slide-in 0.95s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+@keyframes cm-kb {
+  from { transform: scale(1) translate(0, 0); }
+  to   { transform: scale(1.12) translate(-1.5%, -1%); }
+}
+.kb { animation: cm-kb 26s ease-in-out infinite alternate; will-change: transform; }
+.kb-slow { animation-duration: 40s; }
+
+@keyframes cm-shine {
+  0%, 55% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
+  62%     { opacity: 0.9; }
+  92%, 100% { transform: translateX(160%) skewX(-18deg); opacity: 0; }
+}
+.shine { position: relative; overflow: hidden; }
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: -12% auto -12% 0;
+  width: 34%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 244, 214, 0.14) 38%, rgba(255, 240, 200, 0.34) 50%, rgba(255, 244, 214, 0.14) 62%, transparent 100%);
+  animation: cm-shine 7.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cm-rv {
+  from { opacity: 0; transform: translateY(42px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.rv {
+  opacity: 0;
+  animation: cm-rv 0.85s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes cm-rv-x {
+  from { opacity: 0; transform: translateX(-56px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.rv-x {
+  opacity: 0;
+  animation: cm-rv-x 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes cm-grow-x {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.rv-bar {
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: cm-grow-x 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes cm-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+.float-slow { animation: cm-float 7s ease-in-out infinite; }
+
+@keyframes cm-pulse-dot {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.35); }
+}
+.pulse-dot { animation: cm-pulse-dot 2.2s ease-in-out infinite; }
+
+@keyframes cm-drift {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+.gold-shimmer {
+  background: linear-gradient(100deg, var(--cm-gold) 20%, var(--cm-gold-bright) 40%, #fff6dd 50%, var(--cm-gold-bright) 60%, var(--cm-gold) 80%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cm-drift 6s ease-in-out infinite alternate;
+}
+
+/* Gold hairline ornaments */
+.gold-rule { height: 2px; background: linear-gradient(90deg, transparent, var(--cm-gold), transparent); }
+
+/* ---------- Deck chrome ---------- */
+.deck-chrome-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: oklch(0.93 0.02 85);
+  transition: color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+.deck-chrome-btn:hover { color: var(--cm-gold-bright); background-color: oklch(1 0 0 / 8%); }
+.deck-chrome-btn:active { transform: scale(0.94); }
+
+.deck-presenting .deck-autohide { opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
+.deck-presenting .deck-autohide:hover { opacity: 1; pointer-events: auto; }
+
+/* ---------- Grid overview ---------- */
+.thumb-outer { width: 260px; height: 146px; overflow: hidden; position: relative; border-radius: 10px; }
+.thumb-inner { width: 1920px; height: 1080px; transform: scale(0.1354); transform-origin: top left; }
+
+/* ---------- Print / PDF route ---------- */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  .print-toolbar { display: none !important; }
+  .print-page { break-after: page; page-break-after: always; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.print-page { width: 1920px; height: 1080px; overflow: hidden; position: relative; }
+
+/* Hide scrollbars inside the deck */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
