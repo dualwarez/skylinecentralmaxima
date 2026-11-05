@@ -169,7 +169,7 @@ export async function exportPptx(): Promise<Blob> {
   {
     const s = add();
     s.background = { color: C.ink };
-    const photos = [[IMG.gym, "Hi-Tech Gymnasium"], [IMG.kidsPlay, "Kids Play Area"], [IMG.tableTennis, "Indoor Games"]];
+    const photos: [string, string][] = [[IMG.gym, "Hi-Tech Gymnasium"], [IMG.kidsPlay, "Kids Play Area"], [IMG.tableTennis, "Indoor Games"]];
     photos.forEach(([img, label], i) => {
       const x = 0.7 + i * 4.3;
       if (imgs[img]) s.addImage({ data: imgs[img]!, x, y: 1.6, w: 3.9, h: 3.6, sizing: { type: "cover", w: 3.9, h: 3.6 } });
