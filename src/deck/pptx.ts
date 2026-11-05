@@ -44,7 +44,7 @@ function bg(slide: { background?: unknown; addImage: (o: object) => void }, data
   }
 }
 
-function overlay(slide: { addShape: (t: string, o: object) => void }, color: string, transparency = 30) {
+function overlay(slide: { addShape: (t: "rect", o: object) => void }, color: string, transparency = 30) {
   slide.addShape("rect", {
     x: 0,
     y: 0,
@@ -102,7 +102,7 @@ export async function exportPptx(): Promise<Blob> {
     T(s, "THE STRUCTURE", { x: 0.7, y: 1.1, w: 5, h: 0.4, fontSize: 12, color: C.burgundy, charSpacing: 4, bold: true });
     T(s, "One address. Multiple possibilities.", { x: 0.65, y: 1.5, w: 6.5, h: 1.5, fontSize: 40, color: C.burgundy, bold: true });
     T(s, "A landmark of excellence, thoughtfully crafted for discerning professionals and forward-thinking families — a Grade A destination in the emerging hub of Shil–Mumbra that empowers every ambition.", { x: 0.7, y: 3.1, w: 6.2, h: 1.8, fontSize: 16, color: C.wineInk });
-    const stats = [["2", "Magnificent Towers"], ["1 & 2", "BHK Homes"], ["Retail", "Commercial Spaces"], ["Jodi", "Flat Options"]];
+    const stats: [string, string][] = [["2", "Magnificent Towers"], ["1 & 2", "BHK Homes"], ["Retail", "Commercial Spaces"], ["Jodi", "Flat Options"]];
     stats.forEach(([v, l], i) => {
       const col = i % 2, row = Math.floor(i / 2);
       T(s, v, { x: 0.7 + col * 3.2, y: 5.0 + row * 1.0, w: 1.4, h: 0.9, fontSize: 30, color: C.burgundy, bold: true, valign: "middle" });
@@ -156,7 +156,8 @@ export async function exportPptx(): Promise<Blob> {
     s.background = { color: C.cream };
     T(s, "UNIT PLANS", { x: 0.7, y: 0.6, w: 5, h: 0.4, fontSize: 12, color: C.burgundy, charSpacing: 4, bold: true });
     T(s, pl.title, { x: 0.65, y: 1.0, w: 10, h: 0.9, fontSize: 34, color: C.burgundy, bold: true });
-    pl.items.forEach(([img, cap], i) => {
+    pl.items.forEach((item, i) => {
+      const [img, cap] = item as [string, string];
       const x = 0.7 + i * 6.3;
       if (imgs[img]) s.addImage({ data: imgs[img]!, x, y: 2.2, w: 5.8, h: 3.9, sizing: { type: "contain", w: 5.8, h: 3.9 } });
       s.addShape("rect", { x, y: 6.1, w: 5.8, h: 0.6, fill: { color: C.burgundy } });

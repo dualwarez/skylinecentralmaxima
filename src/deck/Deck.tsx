@@ -41,7 +41,7 @@ export function Deck({ initialSlide = 0 }: { initialSlide?: number }) {
     const url = new URL(window.location.href);
     url.searchParams.set("slide", String(index + 1));
     window.history.replaceState(null, "", url);
-    document.title = `${index + 1}/${SLIDES.length} — ${SLIDES[index].title}`;
+    document.title = `${index + 1}/${SLIDES.length} — ${SLIDES[index]!.title}`;
   }, [index]);
 
   /* keyboard navigation */
@@ -121,11 +121,11 @@ export function Deck({ initialSlide = 0 }: { initialSlide?: number }) {
   }, [presenting]);
 
   const onTouchStart = (e: React.TouchEvent) => {
-    const t = e.touches[0];
+    const t = e.touches[0]!;
     touch.current = { x: t.clientX, y: t.clientY };
   };
   const onTouchEnd = (e: React.TouchEvent) => {
-    const t = e.changedTouches[0];
+    const t = e.changedTouches[0]!;
     const dx = t.clientX - touch.current.x;
     const dy = t.clientY - touch.current.y;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
@@ -170,7 +170,7 @@ export function Deck({ initialSlide = 0 }: { initialSlide?: number }) {
       {/* slide */}
       <div className="absolute inset-0 z-10">
         <ScaledSlide key={index} scale={fit}>
-          {SLIDES[index].Component()}
+          {SLIDES[index]!.Component()}
         </ScaledSlide>
       </div>
 
