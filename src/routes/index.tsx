@@ -6,8 +6,8 @@ type Search = { slide?: number; print?: boolean };
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): Search => ({
-    slide: search.slide ? Number(search.slide) : undefined,
-    print: search.print ? true : undefined,
+    slide: search["slide"] ? Number(search["slide"]) : undefined,
+    print: search["print"] ? true : undefined,
   }),
   component: Index,
   head: () => ({
