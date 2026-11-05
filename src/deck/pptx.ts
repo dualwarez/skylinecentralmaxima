@@ -1,6 +1,6 @@
 // Builds the PPTX download from the same content as the web deck,
 // then injects a slow fade transition on every slide.
-import { JSZip } from "jszip";
+import JSZip from "jszip";
 import {
   AMENITIES,
   DISCLAIMER,
