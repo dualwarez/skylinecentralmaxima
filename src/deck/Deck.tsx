@@ -61,6 +61,7 @@ export function Deck({ initialSlide = 0 }: { initialSlide?: number }) {
         setGrid((g) => !g);
       } else if (e.key === "Escape") {
         setGrid(false);
+        if (document.fullscreenElement) void document.exitFullscreen();
       } else if (e.key === "F5") {
         e.preventDefault();
         void togglePresent();
