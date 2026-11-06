@@ -222,7 +222,7 @@
   from { opacity: 0; transform: scale(1.045); filter: blur(10px); }
   to   { opacity: 1; transform: scale(1); filter: blur(0); }
 }
-.slide-enter { animation: cm-slide-in 0.95s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.slide-enter .slide-content { animation: cm-slide-in 0.95s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 
 @keyframes cm-kb {
   from { transform: scale(1) translate(0, 0); }
@@ -330,6 +330,9 @@
 @media print {
   .print-toolbar { display: none !important; }
   .print-page { break-after: page; page-break-after: always; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .slide-enter .slide-content { opacity: 1 !important; filter: none !important; transform: none !important; }
+  .rv, .rv-x, .rv-bar { opacity: 1 !important; transform: none !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 .print-page { width: 1920px; height: 1080px; overflow: hidden; position: relative; }
