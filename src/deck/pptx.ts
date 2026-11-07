@@ -60,7 +60,7 @@ export async function exportPptx(): Promise<Blob> {
   pptx.defineLayout({ name: "CM169", width: W, height: H });
   pptx.layout = "CM169";
   pptx.title = "Central Maxima — Live the Upgrade";
-  pptx.theme = { headFontFace: "Georgia", bodyFontFace: "Aptos", lang: "en-US" };
+  pptx.theme = { headFontFace: "Georgia", bodyFontFace: "Aptos" };
 
   // Pre-fetch every image used by the deck so it embeds offline.
   const urls = [
@@ -250,10 +250,10 @@ export async function exportPptx(): Promise<Blob> {
       const file = zip.file(name)!;
       let xml = await file.async("string");
       if (!xml.includes("<p:transition")) {
-        xml = xml.replace(
-          "</p:sld>",
-          '<p:transition spd="med" advClick="1"><p:fade thruBlk="1"/></p:transition></p:sld>',
-        );
+        const transition = '<p:transition spd="med" advClick="1"><p:fade thruBlk="1"/></p:transition>';
+        xml = xml.includes("<p:clrMapOvr")
+          ? xml.replace("<p:clrMapOvr", `${transition}<p:clrMapOvr`)
+          : xml.replace("</p:sld>", `${transition}</p:sld>`);
         zip.file(name, xml);
       }
     }

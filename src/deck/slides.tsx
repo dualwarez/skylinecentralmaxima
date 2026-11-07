@@ -511,7 +511,7 @@ function ClosingSlide() {
         className="absolute inset-0 opacity-30 pointer-events-none"
         style={{ backgroundImage: `url(${IMG.goldTexture})`, backgroundSize: "cover" }}
       />
-      <div className="absolute inset-y-0 right-0 bottom-40 w-[52%] shine">
+      <div className="absolute right-0 top-0 bottom-40 w-[52%] shine">
         <img
           src={IMG.towerBurgundy}
           alt="Central Maxima tower"
