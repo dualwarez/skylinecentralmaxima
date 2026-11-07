@@ -60,6 +60,7 @@ export async function exportPptx(): Promise<Blob> {
   pptx.defineLayout({ name: "CM169", width: W, height: H });
   pptx.layout = "CM169";
   pptx.title = "Central Maxima — Live the Upgrade";
+  pptx.theme = { headFontFace: "Georgia", bodyFontFace: "Aptos" };
 
   // Pre-fetch every image used by the deck so it embeds offline.
   const urls = [
@@ -67,7 +68,7 @@ export async function exportPptx(): Promise<Blob> {
     IMG.interiorIso2, IMG.interiorIso3, IMG.gym, IMG.kidsPlay,
     IMG.tableTennis, IMG.retail, IMG.plan1bhk1, IMG.plan1bhk2,
     IMG.plan2bhk1, IMG.plan2bhk2, IMG.towerBurgundy, IMG.towerGoldPortrait,
-    IMG.aerial, IMG.heroSunset, IMG.goldTexture,
+    IMG.aerial, IMG.heroSunset, IMG.goldTexture, IMG.skylineLogo,
   ];
   const imgs: Record<string, string | undefined> = {};
   await Promise.all(urls.map(async (u) => { imgs[u] = await toDataUrl(u); }));
@@ -79,7 +80,11 @@ export async function exportPptx(): Promise<Blob> {
     o: Record<string, unknown>,
   ) =>
     slide.addText(text, {
-      fontFace: o["fontFace"] ? (o["fontFace"] as string) : "Georgia",
+      fontFace: o["fontFace"]
+        ? (o["fontFace"] as string)
+        : typeof o["fontSize"] === "number" && o["fontSize"] >= 28
+          ? "Georgia"
+          : "Aptos",
       ...o,
     } as never);
 
@@ -222,13 +227,18 @@ export async function exportPptx(): Promise<Blob> {
   {
     const s = add();
     s.background = { color: C.burgundy };
-    if (imgs[IMG.towerBurgundy]) s.addImage({ data: imgs[IMG.towerBurgundy]!, x: 6.4, y: 0, w: 6.93, h: H, sizing: { type: "cover", w: 6.93, h: H } });
-    T(s, "MAKE YOUR NEXT MOVE", { x: 0.7, y: 1.4, w: 5.5, h: 0.4, fontSize: 12, color: C.gold, charSpacing: 4, bold: true });
-    T(s, "Make your next move Central", { x: 0.65, y: 1.8, w: 5.8, h: 1.7, fontSize: 38, color: C.cream, bold: true });
-    T(s, "Experience excellence today. A home at the most connected address in the region awaits.", { x: 0.7, y: 3.7, w: 5.4, h: 1.0, fontSize: 15, color: C.cream });
-    T(s, "ADDRESS — Shilphata, Navi Mumbai", { x: 0.7, y: 5.0, w: 5.4, h: 0.5, fontSize: 14, color: C.goldBright });
-    T(s, "PROJECT STATUS — RERA Certificate Approved", { x: 0.7, y: 5.6, w: 5.4, h: 0.5, fontSize: 14, color: C.goldBright });
-    T(s, DISCLAIMER, { x: 0.7, y: 6.7, w: 5.6, h: 0.7, fontSize: 8, color: C.cream, transparency: 40 });
+    overlay(s, C.ink, 68);
+    if (imgs[IMG.towerBurgundy]) s.addImage({ data: imgs[IMG.towerBurgundy]!, x: 6.4, y: 0, w: 6.93, h: 6.35, sizing: { type: "cover", w: 6.93, h: 6.35 } });
+    s.addShape("rect", { x: 0, y: 0, w: 6.4, h: 6.35, fill: { color: C.burgundy } });
+    T(s, "MAKE YOUR NEXT MOVE", { x: 0.7, y: 1.0, w: 5.5, h: 0.4, fontSize: 12, color: C.gold, charSpacing: 4, bold: true });
+    T(s, "Make your next move Central", { x: 0.65, y: 1.55, w: 5.4, h: 1.45, fontSize: 36, color: C.cream, bold: true, breakLine: false, fit: "shrink" });
+    T(s, "Experience excellence today. A home at the most connected address in the region awaits.", { x: 0.7, y: 3.25, w: 5.2, h: 0.95, fontSize: 16, color: C.cream, breakLine: false, fit: "shrink" });
+    T(s, "ADDRESS — Shilphata, Navi Mumbai", { x: 0.7, y: 4.55, w: 5.4, h: 0.4, fontSize: 14, color: C.goldBright });
+    T(s, "PROJECT STATUS — RERA Certificate Approved", { x: 0.7, y: 5.15, w: 5.4, h: 0.4, fontSize: 14, color: C.goldBright });
+    s.addShape("rect", { x: 0, y: 6.35, w: W, h: 1.15, fill: { color: C.deep } });
+    T(s, DISCLAIMER, { x: 0.7, y: 6.68, w: 9.0, h: 0.55, fontSize: 9, color: C.cream, transparency: 16, fit: "shrink" });
+    T(s, "11 / 11", { x: 0.7, y: 7.15, w: 1.0, h: 0.2, fontSize: 8, color: C.goldBright });
+    if (imgs[IMG.skylineLogo]) s.addImage({ data: imgs[IMG.skylineLogo]!, x: 10.3, y: 6.48, w: 2.35, h: 0.78, sizing: { type: "contain", w: 2.35, h: 0.78 } });
   }
 
   const blob = (await pptx.write({ outputType: "blob" })) as Blob;
@@ -240,10 +250,10 @@ export async function exportPptx(): Promise<Blob> {
       const file = zip.file(name)!;
       let xml = await file.async("string");
       if (!xml.includes("<p:transition")) {
-        xml = xml.replace(
-          "</p:sld>",
-          '<p:transition spd="slow"><p:fade/></p:transition></p:sld>',
-        );
+        const transition = '<p:transition spd="med" advClick="1"><p:fade thruBlk="1"/></p:transition>';
+        xml = xml.includes("<p:clrMapOvr")
+          ? xml.replace("<p:clrMapOvr", `${transition}<p:clrMapOvr`)
+          : xml.replace("</p:sld>", `${transition}</p:sld>`);
         zip.file(name, xml);
       }
     }

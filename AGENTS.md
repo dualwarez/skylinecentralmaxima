@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep shared presentation imagery and partner marks in the deck asset map so web, PDF, and PPTX exports stay consistent.

@@ -8,6 +8,7 @@ import retail from "@/assets/retail.asset.json";
 import gym from "@/assets/gym.asset.json";
 import kidsPlay from "@/assets/kids-play.asset.json";
 import tableTennis from "@/assets/table-tennis.asset.json";
+import skylineLogo from "@/assets/skyline-logo.asset.json";
 import interiorIso1 from "@/assets/interior-iso-1.asset.json";
 import interiorIso2 from "@/assets/interior-iso-2.asset.json";
 import interiorIso3 from "@/assets/interior-iso-3.asset.json";
@@ -33,6 +34,7 @@ export const IMG = {
   gym: p(gym),
   kidsPlay: p(kidsPlay),
   tableTennis: p(tableTennis),
+  skylineLogo: p(skylineLogo),
   interiorIso1: p(interiorIso1),
   interiorIso2: p(interiorIso2),
   interiorIso3: p(interiorIso3),

@@ -508,18 +508,17 @@ function ClosingSlide() {
   return (
     <div className="slide-content bg-burgundy text-cream">
       <div
-        className="absolute inset-0 opacity-30"
+        className="absolute inset-0 opacity-30 pointer-events-none"
         style={{ backgroundImage: `url(${IMG.goldTexture})`, backgroundSize: "cover" }}
       />
-      <div className="absolute inset-y-0 right-0 w-[52%] shine">
+      <div className="absolute right-0 top-0 bottom-40 w-[52%] shine">
         <img
           src={IMG.towerBurgundy}
           alt="Central Maxima tower"
           className="kb-slow kb h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-burgundy via-burgundy/25 to-transparent" />
       </div>
-      <div className="absolute inset-y-0 left-24 w-[720px] flex flex-col justify-center">
+      <div className="absolute inset-y-0 left-0 z-10 w-[48%] bg-burgundy px-24 pb-40 flex flex-col justify-center">
         <Reveal x delay={0.15}>
           <Kicker>Make Your Next Move</Kicker>
         </Reveal>
@@ -529,12 +528,12 @@ function ClosingSlide() {
           </h2>
         </Reveal>
         <Reveal x delay={0.5}>
-          <p className="slide-body-lg mt-8 text-cream/85 max-w-[640px]">
+          <p className="slide-body-lg mt-8 max-w-[640px] text-cream/85">
             Experience excellence today. A home at the most connected address in the region awaits.
           </p>
         </Reveal>
         <Reveal x delay={0.7}>
-          <div className="mt-12 space-y-5">
+          <div className="mt-10 space-y-5">
             <div>
               <p className="slide-kicker text-gold text-[16px]">Address</p>
               <p className="slide-body-lg text-cream mt-1">Shilphata, Navi Mumbai</p>
@@ -546,11 +545,18 @@ function ClosingSlide() {
           </div>
         </Reveal>
       </div>
-      <Reveal delay={1} className="absolute bottom-10 left-24 right-[46%]">
-        <p className="slide-caption text-cream/45">{DISCLAIMER}</p>
-      </Reveal>
-      <div className="absolute bottom-10 right-24 slide-footer text-cream/60">
-        <span className="slide-page">11 / 11</span>
+      <div className="absolute inset-x-0 bottom-0 z-20 flex h-40 items-center justify-between border-t border-gold/35 bg-burgundy-deep px-24">
+        <div className="max-w-[1160px] pr-12">
+          <p className="slide-caption text-cream/65">{DISCLAIMER}</p>
+          <p className="slide-page mt-3 text-gold/80">11 / 11</p>
+        </div>
+        <div className="flex h-28 w-[330px] shrink-0 items-center justify-center rounded-sm border border-gold/30 bg-burgundy-ink/70 px-5 py-3">
+          <img
+            src={IMG.skylineLogo}
+            alt="Skyline Strategic Partner"
+            className="max-h-full max-w-full object-contain"
+          />
+        </div>
       </div>
     </div>
   );
