@@ -517,7 +517,7 @@ function ClosingSlide() {
     <div className="slide-content bg-cream text-wine-ink">
       <div className="absolute right-20 top-12 bottom-56 w-[48%]">
         <img
-          src={IMG.towerBurgundy}
+          src={IMG.closingTower}
           alt="Central Maxima tower"
           className="kb-slow kb h-full w-full object-contain"
         />

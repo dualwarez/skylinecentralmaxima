@@ -67,7 +67,7 @@ export async function exportPptx(): Promise<Blob> {
     IMG.cinematicDuskHero, IMG.towerDay, IMG.duskCity, IMG.interiorIso1,
     IMG.interiorIso2, IMG.interiorIso3, IMG.gym, IMG.kidsPlay,
     IMG.tableTennis, IMG.retail, IMG.plan1bhk1, IMG.plan1bhk2,
-    IMG.plan2bhk1, IMG.plan2bhk2, IMG.towerBurgundy, IMG.towerGoldPortrait,
+    IMG.plan2bhk1, IMG.plan2bhk2, IMG.towerBurgundy, IMG.closingTower, IMG.towerGoldPortrait,
     IMG.aerial, IMG.heroSunset, IMG.goldTexture, IMG.skylineLogo,
   ];
   const imgs: Record<string, string | undefined> = {};
@@ -229,7 +229,7 @@ export async function exportPptx(): Promise<Blob> {
   {
     const s = add();
     s.background = { color: C.cream };
-    if (imgs[IMG.towerBurgundy]) s.addImage({ data: imgs[IMG.towerBurgundy]!, x: 7.7, y: 0.35, w: 5.0, h: 5.9, sizing: { type: "contain", w: 5.0, h: 5.9 } });
+    if (imgs[IMG.closingTower]) s.addImage({ data: imgs[IMG.closingTower]!, x: 7.75, y: 0.22, w: 4.9, h: 6.25, sizing: { type: "contain", w: 4.9, h: 6.25 } });
     T(s, "MAKE YOUR NEXT MOVE", { x: 0.75, y: 1.25, w: 5.9, h: 0.4, fontSize: 12, color: C.burgundy, charSpacing: 4, bold: true });
     T(s, "Make your next move", { x: 0.7, y: 1.8, w: 6.4, h: 0.8, fontSize: 34, color: C.burgundy, bold: true, fit: "shrink" });
     T(s, "Central", { x: 0.7, y: 2.55, w: 5.7, h: 0.75, fontSize: 34, color: C.gold, italic: true });
