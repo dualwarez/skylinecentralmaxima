@@ -17,6 +17,7 @@ import plan1bhk2 from "@/assets/plan-1bhk-2.asset.json";
 import plan2bhk1 from "@/assets/plan-2bhk-1.asset.json";
 import plan2bhk2 from "@/assets/plan-2bhk-2.asset.json";
 import towerBurgundy from "@/assets/tower-burgundy.asset.json";
+import closingTower from "@/assets/closing-tower.png";
 import towerGoldPortrait from "@/assets/tower-gold-portrait.asset.json";
 import cinematicDuskHero from "@/assets/cinematic-dusk-hero.jpg";
 import goldTexture from "@/assets/gold-texture.jpg";
@@ -43,6 +44,7 @@ export const IMG = {
   plan2bhk1: p(plan2bhk1),
   plan2bhk2: p(plan2bhk2),
   towerBurgundy: p(towerBurgundy),
+  closingTower,
   towerGoldPortrait: p(towerGoldPortrait),
   cinematicDuskHero,
   goldTexture,

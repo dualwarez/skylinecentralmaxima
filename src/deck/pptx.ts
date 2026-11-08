@@ -67,7 +67,7 @@ export async function exportPptx(): Promise<Blob> {
     IMG.cinematicDuskHero, IMG.towerDay, IMG.duskCity, IMG.interiorIso1,
     IMG.interiorIso2, IMG.interiorIso3, IMG.gym, IMG.kidsPlay,
     IMG.tableTennis, IMG.retail, IMG.plan1bhk1, IMG.plan1bhk2,
-    IMG.plan2bhk1, IMG.plan2bhk2, IMG.towerBurgundy, IMG.towerGoldPortrait,
+    IMG.plan2bhk1, IMG.plan2bhk2, IMG.towerBurgundy, IMG.closingTower, IMG.towerGoldPortrait,
     IMG.aerial, IMG.heroSunset, IMG.goldTexture, IMG.skylineLogo,
   ];
   const imgs: Record<string, string | undefined> = {};
@@ -93,11 +93,13 @@ export async function exportPptx(): Promise<Blob> {
     const s = add();
     bg(s, imgs[IMG.cinematicDuskHero]);
     overlay(s, C.ink, 45);
-    T(s, "SHIL–MUMBRA · RESIDENTIAL & RETAIL", { x: 0.7, y: 2.1, w: 8, h: 0.4, fontSize: 13, color: C.goldBright, charSpacing: 4, bold: true });
-    T(s, "CENTRAL MAXIMA", { x: 0.6, y: 2.55, w: 11, h: 1.6, fontSize: 66, color: C.cream, bold: true });
-    T(s, "Live the Upgrade.", { x: 0.7, y: 4.1, w: 8, h: 0.8, fontSize: 30, italic: true, color: C.goldBright });
-    T(s, "RERA CERTIFICATE APPROVED", { x: 0.7, y: 5.3, w: 5, h: 0.5, shape: "roundRect", fill: { color: C.deep, transparency: 20 }, fontSize: 12, color: C.cream, align: "center", charSpacing: 3 });
-    T(s, "Shilphata, Navi Mumbai · Grade A Destination", { x: 0.7, y: 6.6, w: 8, h: 0.4, fontSize: 13, color: C.cream, transparency: 30 });
+    if (imgs[IMG.skylineLogo]) s.addImage({ data: imgs[IMG.skylineLogo]!, x: 4.75, y: 0.35, w: 3.83, h: 1.28, sizing: { type: "contain", w: 3.83, h: 1.28 } });
+    T(s, "PRESENTS", { x: 4.8, y: 1.68, w: 3.73, h: 0.35, fontSize: 13, color: C.goldBright, charSpacing: 4, bold: true, align: "center" });
+    T(s, "SHIL–MUMBRA · RESIDENTIAL & RETAIL", { x: 2.2, y: 2.45, w: 8.95, h: 0.4, fontSize: 13, color: C.goldBright, charSpacing: 4, bold: true, align: "center" });
+    T(s, "CENTRAL MAXIMA", { x: 1.0, y: 2.9, w: 11.33, h: 1.2, fontSize: 58, color: C.cream, bold: true, align: "center" });
+    T(s, "Live the Upgrade.", { x: 2.7, y: 4.15, w: 7.93, h: 0.7, fontSize: 30, italic: true, color: C.goldBright, align: "center" });
+    T(s, "RERA CERTIFICATE APPROVED", { x: 4.2, y: 5.25, w: 4.93, h: 0.5, shape: "roundRect", fill: { color: C.deep, transparency: 20 }, fontSize: 12, color: C.cream, align: "center", charSpacing: 3 });
+    T(s, "Shilphata, Navi Mumbai · Grade A Destination", { x: 2.2, y: 6.7, w: 8.95, h: 0.4, fontSize: 13, color: C.cream, transparency: 20, align: "center" });
   }
 
   /* 02 · Vision */
@@ -226,19 +228,17 @@ export async function exportPptx(): Promise<Blob> {
   /* 11 · Closing */
   {
     const s = add();
-    s.background = { color: C.burgundy };
-    overlay(s, C.ink, 68);
-    if (imgs[IMG.towerBurgundy]) s.addImage({ data: imgs[IMG.towerBurgundy]!, x: 6.4, y: 0, w: 6.93, h: 6.35, sizing: { type: "cover", w: 6.93, h: 6.35 } });
-    s.addShape("rect", { x: 0, y: 0, w: 6.4, h: 6.35, fill: { color: C.burgundy } });
-    T(s, "MAKE YOUR NEXT MOVE", { x: 0.7, y: 1.0, w: 5.5, h: 0.4, fontSize: 12, color: C.gold, charSpacing: 4, bold: true });
-    T(s, "Make your next move Central", { x: 0.65, y: 1.55, w: 5.4, h: 1.45, fontSize: 36, color: C.cream, bold: true, breakLine: false, fit: "shrink" });
-    T(s, "Experience excellence today. A home at the most connected address in the region awaits.", { x: 0.7, y: 3.25, w: 5.2, h: 0.95, fontSize: 16, color: C.cream, breakLine: false, fit: "shrink" });
-    T(s, "ADDRESS — Shilphata, Navi Mumbai", { x: 0.7, y: 4.55, w: 5.4, h: 0.4, fontSize: 14, color: C.goldBright });
-    T(s, "PROJECT STATUS — RERA Certificate Approved", { x: 0.7, y: 5.15, w: 5.4, h: 0.4, fontSize: 14, color: C.goldBright });
-    s.addShape("rect", { x: 0, y: 6.35, w: W, h: 1.15, fill: { color: C.deep } });
-    T(s, DISCLAIMER, { x: 0.7, y: 6.68, w: 9.0, h: 0.55, fontSize: 9, color: C.cream, transparency: 16, fit: "shrink" });
-    T(s, "11 / 11", { x: 0.7, y: 7.15, w: 1.0, h: 0.2, fontSize: 8, color: C.goldBright });
-    if (imgs[IMG.skylineLogo]) s.addImage({ data: imgs[IMG.skylineLogo]!, x: 10.3, y: 6.48, w: 2.35, h: 0.78, sizing: { type: "contain", w: 2.35, h: 0.78 } });
+    s.background = { color: C.cream };
+    if (imgs[IMG.closingTower]) s.addImage({ data: imgs[IMG.closingTower]!, x: 7.75, y: 0.22, w: 4.9, h: 6.25, sizing: { type: "contain", w: 4.9, h: 6.25 } });
+    T(s, "MAKE YOUR NEXT MOVE", { x: 0.75, y: 1.25, w: 5.9, h: 0.4, fontSize: 12, color: C.burgundy, charSpacing: 4, bold: true });
+    T(s, "Make your next move", { x: 0.7, y: 1.8, w: 6.4, h: 0.8, fontSize: 34, color: C.burgundy, bold: true, fit: "shrink" });
+    T(s, "Central", { x: 0.7, y: 2.55, w: 5.7, h: 0.75, fontSize: 34, color: C.gold, italic: true });
+    T(s, "Experience excellence at a well-connected address in Shilphata.", { x: 0.75, y: 3.6, w: 5.8, h: 0.75, fontSize: 16, color: C.wineInk, fit: "shrink" });
+    T(s, "Shilphata, Navi Mumbai", { x: 0.75, y: 4.65, w: 5.8, h: 0.4, fontSize: 15, color: C.wineInk });
+    T(s, "RERA Certificate Approved", { x: 0.75, y: 5.2, w: 5.8, h: 0.4, fontSize: 13, color: C.burgundy });
+    T(s, DISCLAIMER, { x: 0.75, y: 6.55, w: 8.75, h: 0.55, fontSize: 9, color: C.wineInk, transparency: 25, fit: "shrink" });
+    T(s, "11 / 11", { x: 0.75, y: 7.18, w: 1.0, h: 0.2, fontSize: 8, color: C.burgundy });
+    if (imgs[IMG.skylineLogo]) s.addImage({ data: imgs[IMG.skylineLogo]!, x: 10.55, y: 6.48, w: 2.1, h: 0.7, sizing: { type: "contain", w: 2.1, h: 0.7 } });
   }
 
   const blob = (await pptx.write({ outputType: "blob" })) as Blob;
