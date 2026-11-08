@@ -65,17 +65,25 @@ function CoverSlide() {
         <div className="absolute inset-0 bg-gradient-to-t from-burgundy-ink via-burgundy-ink/35 to-burgundy-ink/10" />
         <div className="absolute inset-0 bg-gradient-to-r from-burgundy-ink/70 via-transparent to-transparent" />
       </div>
-      <div className="absolute left-24 top-1/2 -translate-y-1/2 max-w-[1100px]">
-        <Reveal delay={0.15}>
-          <Kicker>Shil–Mumbra · Residential &amp; Retail</Kicker>
+      <div className="absolute inset-0 flex flex-col items-center pt-24 text-center">
+        <Reveal delay={0.12}>
+          <img
+            src={IMG.skylineLogo}
+            alt="Skyline Strategic Partner"
+            className="h-[150px] w-[450px] object-contain"
+          />
         </Reveal>
-        <Reveal delay={0.35}>
-          <h1 className="slide-title-lg mt-8 text-cream">CENTRAL MAXIMA</h1>
+        <Reveal delay={0.32}>
+          <p className="slide-kicker mt-3 text-gold-bright">Presents</p>
         </Reveal>
-        <Reveal delay={0.55}>
-          <p className="slide-subtitle mt-4 font-display italic font-semibold text-gold-bright">
-            Live the Upgrade.
-          </p>
+        <Reveal delay={0.52}>
+          <div className="mt-16">
+            <p className="slide-kicker text-cream/75">Shil–Mumbra · Residential &amp; Retail</p>
+            <h1 className="slide-title-lg mt-5 text-cream">CENTRAL MAXIMA</h1>
+            <p className="slide-subtitle mt-3 font-display italic font-semibold text-gold-bright">
+              Live the Upgrade.
+            </p>
+          </div>
         </Reveal>
         <Reveal delay={0.8}>
           <div className="mt-10 inline-flex items-center gap-4 rounded-full border border-gold/40 bg-burgundy-ink/45 px-8 py-4 backdrop-blur-sm">
@@ -86,8 +94,8 @@ function CoverSlide() {
           </div>
         </Reveal>
       </div>
-      <Reveal delay={1.05} className="absolute bottom-12 left-24">
-        <p className="slide-caption text-cream/55">Shilphata, Navi Mumbai · Grade A Destination</p>
+      <Reveal delay={1.05} className="absolute bottom-12 inset-x-0 text-center">
+        <p className="slide-caption text-cream/65">Shilphata, Navi Mumbai · Grade A Destination</p>
       </Reveal>
     </div>
   );
@@ -506,51 +514,41 @@ function GallerySlide() {
 
 function ClosingSlide() {
   return (
-    <div className="slide-content bg-burgundy text-cream">
-      <div
-        className="absolute inset-0 opacity-30 pointer-events-none"
-        style={{ backgroundImage: `url(${IMG.goldTexture})`, backgroundSize: "cover" }}
-      />
-      <div className="absolute right-0 top-0 bottom-40 w-[52%] shine">
+    <div className="slide-content bg-cream text-wine-ink">
+      <div className="absolute right-20 top-12 bottom-56 w-[48%]">
         <img
           src={IMG.towerBurgundy}
           alt="Central Maxima tower"
-          className="kb-slow kb h-full w-full object-cover"
+          className="kb-slow kb h-full w-full object-contain"
         />
       </div>
-      <div className="absolute inset-y-0 left-0 z-10 w-[48%] bg-burgundy px-24 pb-40 flex flex-col justify-center">
+      <div className="absolute inset-y-0 left-0 z-10 flex w-[52%] flex-col justify-center px-24 pb-40">
         <Reveal x delay={0.15}>
-          <Kicker>Make Your Next Move</Kicker>
+          <Kicker tone="wine">Make Your Next Move</Kicker>
         </Reveal>
         <Reveal x delay={0.3}>
-          <h2 className="slide-title-lg mt-6 text-cream">
-            Make your next move <span className="gold-shimmer font-display italic">Central</span>
+          <h2 className="slide-title-lg mt-6 text-burgundy">
+            Make your next move <span className="font-display italic text-gold">Central</span>
           </h2>
         </Reveal>
         <Reveal x delay={0.5}>
-          <p className="slide-body-lg mt-8 max-w-[640px] text-cream/85">
-            Experience excellence today. A home at the most connected address in the region awaits.
+          <p className="slide-body-lg mt-8 max-w-[760px] text-wine-ink/80">
+            Experience excellence at a well-connected address in Shilphata.
           </p>
         </Reveal>
         <Reveal x delay={0.7}>
-          <div className="mt-10 space-y-5">
-            <div>
-              <p className="slide-kicker text-gold text-[16px]">Address</p>
-              <p className="slide-body-lg text-cream mt-1">Shilphata, Navi Mumbai</p>
-            </div>
-            <div>
-              <p className="slide-kicker text-gold text-[16px]">Project Status</p>
-              <p className="slide-body-lg text-cream mt-1">RERA Certificate Approved</p>
-            </div>
+          <div className="mt-10 space-y-5 border-l-2 border-gold pl-6">
+            <p className="slide-body-lg text-wine-ink">Shilphata, Navi Mumbai</p>
+            <p className="slide-caption text-wine-ink/70">RERA Certificate Approved</p>
           </div>
         </Reveal>
       </div>
-      <div className="absolute inset-x-0 bottom-0 z-20 flex h-40 items-center justify-between border-t border-gold/35 bg-burgundy-deep px-24">
-        <div className="max-w-[1160px] pr-12">
-          <p className="slide-caption text-cream/65">{DISCLAIMER}</p>
-          <p className="slide-page mt-3 text-gold/80">11 / 11</p>
+      <div className="absolute inset-x-24 bottom-10 z-20 flex h-36 items-end justify-between gap-12">
+        <div className="max-w-[1220px] pb-2">
+          <p className="slide-caption text-wine-ink/55">{DISCLAIMER}</p>
+          <p className="slide-page mt-3 text-burgundy/60">11 / 11</p>
         </div>
-        <div className="flex h-28 w-[330px] shrink-0 items-center justify-center rounded-sm border border-gold/30 bg-burgundy-ink/70 px-5 py-3">
+        <div className="flex h-20 w-[250px] shrink-0 items-center justify-center pb-2">
           <img
             src={IMG.skylineLogo}
             alt="Skyline Strategic Partner"
