@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import {
+  calculateManpowerReserve,
+  calculateSellThroughUnits,
+  calculateUnitQuote,
+} from "@/deck/data";
+
+describe("developer discussion calculations", () => {
+  it("matches both supplied unit-price examples at ₹10,000 per sq ft", () => {
+    expect(calculateUnitQuote(372, 10_000, 3).totalRupees).toBe(4_020_000);
+    expect(calculateUnitQuote(556, 10_000, 4).totalRupees).toBe(5_960_000);
+  });
+
+  it("calculates the 70% sell-off target for 350 units", () => {
+    expect(calculateSellThroughUnits(350, 70)).toBe(245);
+  });
+
+  it("uses the stated 3% manpower share of revenue", () => {
+    expect(calculateManpowerReserve(1_000_000, 3)).toBe(30_000);
+  });
+});

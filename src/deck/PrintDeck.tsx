@@ -25,11 +25,14 @@ export function PrintDeck() {
           <Printer size={16} /> Save as PDF
         </button>
       </div>
-      {SLIDES.map((s, i) => (
-        <div key={s.id} className="print-page">
-          {s.Component()}
-        </div>
-      ))}
+      {SLIDES.map((s, i) => {
+        const PrintSlide = s.Component;
+        return (
+          <div key={s.id} className="print-page">
+            <PrintSlide />
+          </div>
+        );
+      })}
     </div>
   );
 }

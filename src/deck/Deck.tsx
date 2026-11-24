@@ -41,7 +41,7 @@ export function Deck({ initialSlide = 0 }: { initialSlide?: number }) {
     const url = new URL(window.location.href);
     url.searchParams.set("slide", String(index + 1));
     window.history.replaceState(null, "", url);
-    document.title = `${index + 1}/${SLIDES.length} — ${SLIDES[index]!.title}`;
+    document.title = `${index + 1}/${SLIDES.length} — ${SLIDES[index]?.title ?? "Central Maxima"}`;
   }, [index]);
 
   /* keyboard navigation */
@@ -152,6 +152,7 @@ export function Deck({ initialSlide = 0 }: { initialSlide?: number }) {
   };
 
   const chromeOpacity = presenting && !chromeVisible ? "opacity-0" : "opacity-100";
+  const ActiveSlide = SLIDES[index]?.Component;
 
   return (
     <div
@@ -171,7 +172,7 @@ export function Deck({ initialSlide = 0 }: { initialSlide?: number }) {
       {/* slide */}
       <div className="absolute inset-0 z-10">
         <ScaledSlide key={index} scale={fit}>
-          {SLIDES[index]!.Component()}
+          {ActiveSlide ? <ActiveSlide /> : null}
         </ScaledSlide>
       </div>
 
@@ -266,27 +267,30 @@ export function Deck({ initialSlide = 0 }: { initialSlide?: number }) {
       {grid && (
         <div className="no-scrollbar absolute inset-0 z-50 overflow-y-auto bg-burgundy-ink/95 backdrop-blur-xl">
           <div className="mx-auto flex max-w-[1500px] flex-wrap items-start justify-center gap-6 px-8 py-20">
-            {SLIDES.map((s, i) => (
-              <button
-                key={s.id}
-                onClick={() => {
-                  go(i);
-                  setGrid(false);
-                }}
-                className="group flex w-[260px] flex-col items-center gap-3"
-              >
-                <div
-                  className={`thumb-outer transition-all duration-300 ${
-                    i === index ? "ring-2 ring-gold" : "group-hover:ring-1 group-hover:ring-gold/50"
-                  }`}
+            {SLIDES.map((s, i) => {
+              const ThumbnailSlide = s.Component;
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => {
+                    go(i);
+                    setGrid(false);
+                  }}
+                  className="group flex w-[260px] flex-col items-center gap-3"
                 >
-                  <div className="thumb-inner">{s.Component()}</div>
-                </div>
-                <span className="slide-chrome text-cream/70 group-hover:text-gold-bright">
-                  {String(i + 1).padStart(2, "0")} · {s.title}
-                </span>
-              </button>
-            ))}
+                  <div
+                    className={`thumb-outer transition-all duration-300 ${
+                      i === index ? "ring-2 ring-gold" : "group-hover:ring-1 group-hover:ring-gold/50"
+                    }`}
+                  >
+                    <div className="thumb-inner"><ThumbnailSlide /></div>
+                  </div>
+                  <span className="slide-chrome text-cream/70 group-hover:text-gold-bright">
+                    {String(i + 1).padStart(2, "0")} · {s.title}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
