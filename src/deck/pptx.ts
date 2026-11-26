@@ -3,6 +3,7 @@
 import JSZip from "jszip";
 import {
   AMENITIES,
+  NEARBY_DESTINATIONS, METRO_SOURCE, SALES_BATCHES, INITIAL_TEAM_ROLES, TEAM_ROLES_AFTER_36, MARKETING_CHANNELS, SITE_SUPPORT_ITEMS, SKYLINE_PROPOSED_ROLES, DEVELOPER_ALIGNMENT_ITEMS, UNIT_CONFIG, DEFAULT_RATE_PER_SQFT, TOTAL_UNITS, calculateUnitQuote,
   DISCLAIMER,
   HOME_FEATURES,
   IMG,
@@ -69,6 +70,7 @@ export async function exportPptx(): Promise<Blob> {
     IMG.tableTennis, IMG.retail, IMG.plan1bhk1, IMG.plan1bhk2,
     IMG.plan2bhk1, IMG.plan2bhk2, IMG.towerBurgundy, IMG.closingTower, IMG.towerGoldPortrait,
     IMG.aerial, IMG.heroSunset, IMG.goldTexture, IMG.skylineLogo,
+    IMG.skylineOpening, IMG.channelPartners, IMG.salesOffice, IMG.handshake, IMG.regionMap,
   ];
   const imgs: Record<string, string | undefined> = {};
   await Promise.all(urls.map(async (u) => { imgs[u] = await toDataUrl(u); }));
@@ -88,18 +90,23 @@ export async function exportPptx(): Promise<Blob> {
       ...o,
     } as never);
 
+  /* Skyline opening */
+  {
+    const s = add();
+    bg(s, imgs[IMG.skylineOpening]); overlay(s, C.ink, 40);
+    const logo = imgs[IMG.skylineLogo];
+    if (logo) s.addImage({ data: logo, x: 3.75, y: 2.3, w: 5.83, h: 1.95 });
+    T(s, "PRESENTS", { x: 3.8, y: 4.7, w: 5.7, h: 0.4, fontSize: 16, color: C.goldBright, align: "center" });
+  }
+
   /* 01 · Cover */
   {
     const s = add();
     bg(s, imgs[IMG.cinematicDuskHero]);
     overlay(s, C.ink, 45);
-    if (imgs[IMG.skylineLogo]) s.addImage({ data: imgs[IMG.skylineLogo]!, x: 4.75, y: 0.35, w: 3.83, h: 1.28, sizing: { type: "contain", w: 3.83, h: 1.28 } });
-    T(s, "PRESENTS", { x: 4.8, y: 1.68, w: 3.73, h: 0.35, fontSize: 13, color: C.goldBright, charSpacing: 4, bold: true, align: "center" });
-    T(s, "SHIL–MUMBRA · RESIDENTIAL & RETAIL", { x: 2.2, y: 2.45, w: 8.95, h: 0.4, fontSize: 13, color: C.goldBright, charSpacing: 4, bold: true, align: "center" });
     T(s, "CENTRAL MAXIMA", { x: 1.0, y: 2.9, w: 11.33, h: 1.2, fontSize: 58, color: C.cream, bold: true, align: "center" });
     T(s, "Live the Upgrade.", { x: 2.7, y: 4.15, w: 7.93, h: 0.7, fontSize: 30, italic: true, color: C.goldBright, align: "center" });
-    T(s, "RERA CERTIFICATE APPROVED", { x: 4.2, y: 5.25, w: 4.93, h: 0.5, shape: "roundRect", fill: { color: C.deep, transparency: 20 }, fontSize: 12, color: C.cream, align: "center", charSpacing: 3 });
-    T(s, "Shilphata, Navi Mumbai · Grade A Destination", { x: 2.2, y: 6.7, w: 8.95, h: 0.4, fontSize: 13, color: C.cream, transparency: 20, align: "center" });
+    T(s, "Shilphata", { x: 2.2, y: 6.7, w: 8.95, h: 0.4, fontSize: 13, color: C.cream, transparency: 20, align: "center" });
   }
 
   /* 02 · Vision */
@@ -115,15 +122,14 @@ export async function exportPptx(): Promise<Blob> {
       T(s, v, { x: 0.7 + col * 3.2, y: 5.0 + row * 1.0, w: 1.4, h: 0.9, fontSize: 30, color: C.burgundy, bold: true, valign: "middle" });
       T(s, l.toUpperCase(), { x: 2.0 + col * 3.2, y: 5.0 + row * 1.0, w: 1.9, h: 0.9, fontSize: 10, color: C.wineInk, valign: "middle", charSpacing: 2 });
     });
-    if (imgs[IMG.towerDay]) s.addImage({ data: imgs[IMG.towerDay]!, x: 7.4, y: 0.5, w: 5.4, h: 6.5, sizing: { type: "cover", w: 5.4, h: 6.5 } });
+    { const image = imgs[IMG.towerDay]; if (image) s.addImage({ data: image, x: 7.4, y: 0.5, w: 5.4, h: 6.5, sizing: { type: "cover", w: 5.4, h: 6.5 } }); }
   }
 
   /* 03 · Connectivity */
   {
     const s = add();
     s.background = { color: C.ink };
-    if (imgs[IMG.duskCity]) s.addImage({ data: imgs[IMG.duskCity]!, x: 0, y: 0, w: W, h: H, sizing: { type: "cover", w: W, h: H } });
-    overlay(s, C.ink, 15);
+    { const image = imgs[IMG.regionMap]; if (image) s.addImage({ data: image, x: 7.5, y: 0.5, w: 5.3, h: 6.5 }); }
     T(s, "REGIONAL GROWTH CORRIDOR", { x: 0.7, y: 1.0, w: 6, h: 0.4, fontSize: 12, color: C.gold, charSpacing: 4, bold: true });
     T(s, "At the Shil–Thane crossroads", { x: 0.65, y: 1.4, w: 7, h: 1.0, fontSize: 38, color: C.cream, bold: true });
     TRAVEL_TIMES.forEach((t, i) => {
@@ -131,7 +137,7 @@ export async function exportPptx(): Promise<Blob> {
       T(s, t.place, { x: 0.7, y, w: 4.6, h: 0.7, fontSize: 19, color: C.cream, valign: "middle" });
       T(s, `${t.minutes} min`, { x: 5.3, y, w: 1.8, h: 0.7, fontSize: 26, color: C.goldBright, bold: true, align: "right", valign: "middle" });
     });
-    T(s, "Strategically positioned near the upcoming MMRDA Metro Line 12 corridor and the Kalyan Growth Centre — promising enhanced connectivity across the region.", { x: 0.7, y: 6.2, w: 6.4, h: 1.1, fontSize: 13, color: C.cream, transparency: 20 });
+    T(s, "Upcoming Metro Line 12 · Kalyan–Taloja · under construction. MMRDA: 23.57 km, 19 planned stations. Brochure travel times are indicative and traffic dependent. © OpenStreetMap contributors.", { x: 0.7, y: 6.2, w: 6.4, h: 1.1, fontSize: 13, color: C.cream, transparency: 20 });
   }
 
   /* 04 · Homes */
@@ -146,7 +152,7 @@ export async function exportPptx(): Promise<Blob> {
     ];
     cards.forEach((c, i) => {
       const x = 0.7 + i * 6.3;
-      if (imgs[c.img]) s.addImage({ data: imgs[c.img]!, x, y: 2.1, w: 5.8, h: 2.4, sizing: { type: "cover", w: 5.8, h: 2.4 } });
+      { const image = imgs[c.img]; if (image) s.addImage({ data: image, x, y: 2.1, w: 5.8, h: 2.4, sizing: { type: "cover", w: 5.8, h: 2.4 } }); }
       T(s, c.t, { x, y: 4.65, w: 5.6, h: 0.6, fontSize: 24, color: C.burgundy, bold: true });
       T(s, c.d, { x, y: 5.25, w: 5.6, h: 0.8, fontSize: 12, color: C.wineInk });
       T(s, c.pts.map((p) => ({ text: p, options: { bullet: { characterCode: "2022" }, breakLine: true } })) as never, { x, y: 6.0, w: 5.6, h: 1.2, fontSize: 12, color: C.wineInk });
@@ -166,7 +172,7 @@ export async function exportPptx(): Promise<Blob> {
     pl.items.forEach((item, i) => {
       const [img, cap] = item as [string, string];
       const x = 0.7 + i * 6.3;
-      if (imgs[img]) s.addImage({ data: imgs[img]!, x, y: 2.2, w: 5.8, h: 3.9, sizing: { type: "contain", w: 5.8, h: 3.9 } });
+      { const image = imgs[img]; if (image) s.addImage({ data: image, x, y: 2.2, w: 5.8, h: 3.9, sizing: { type: "contain", w: 5.8, h: 3.9 } }); }
       s.addShape("rect", { x, y: 6.1, w: 5.8, h: 0.6, fill: { color: C.burgundy } });
       T(s, cap, { x, y: 6.1, w: 5.8, h: 0.6, fontSize: 13, color: C.cream, align: "center", valign: "middle", charSpacing: 2 });
     });
@@ -179,7 +185,7 @@ export async function exportPptx(): Promise<Blob> {
     const photos: [string, string][] = [[IMG.gym, "Hi-Tech Gymnasium"], [IMG.kidsPlay, "Kids Play Area"], [IMG.tableTennis, "Indoor Games"]];
     photos.forEach(([img, label], i) => {
       const x = 0.7 + i * 4.3;
-      if (imgs[img]) s.addImage({ data: imgs[img]!, x, y: 1.6, w: 3.9, h: 3.6, sizing: { type: "cover", w: 3.9, h: 3.6 } });
+      { const image = imgs[img]; if (image) s.addImage({ data: image, x, y: 1.6, w: 3.9, h: 3.6, sizing: { type: "cover", w: 3.9, h: 3.6 } }); }
       T(s, label, { x, y: 5.3, w: 3.9, h: 0.6, fontSize: 20, color: C.goldBright, bold: true, align: "center" });
     });
     T(s, "A BETTER RHYTHM TO EVERYDAY LIFE", { x: 0.7, y: 0.6, w: 12, h: 0.5, fontSize: 22, color: C.cream, bold: true, align: "center", charSpacing: 2 });
@@ -190,7 +196,7 @@ export async function exportPptx(): Promise<Blob> {
   {
     const s = add();
     s.background = { color: C.deep };
-    if (imgs[IMG.retail]) s.addImage({ data: imgs[IMG.retail]!, x: 0, y: 0, w: 7.3, h: H, sizing: { type: "cover", w: 7.3, h: H } });
+    { const image = imgs[IMG.retail]; if (image) s.addImage({ data: image, x: 0, y: 0, w: 7.3, h: H, sizing: { type: "cover", w: 7.3, h: H } }); }
     T(s, "COMMERCIAL", { x: 7.8, y: 1.1, w: 5, h: 0.4, fontSize: 12, color: C.gold, charSpacing: 4, bold: true });
     T(s, "A place for business to be seen", { x: 7.75, y: 1.5, w: 5.3, h: 1.3, fontSize: 30, color: C.cream, bold: true });
     T(s, RETAIL_POINTS.map((p) => ({ text: p, options: { bullet: { characterCode: "2022" }, breakLine: true, color: C.cream } })) as never, { x: 7.8, y: 3.0, w: 5.2, h: 2.8, fontSize: 13, paraSpaceAfter: 8 });
@@ -201,12 +207,86 @@ export async function exportPptx(): Promise<Blob> {
   {
     const s = add();
     s.background = { color: C.ink };
-    if (imgs[IMG.goldTexture]) s.addImage({ data: imgs[IMG.goldTexture]!, x: 0, y: 0, w: W, h: H, sizing: { type: "cover", w: W, h: H }, transparency: 55 });
+    { const image = imgs[IMG.goldTexture]; if (image) s.addImage({ data: image, x: 0, y: 0, w: W, h: H, sizing: { type: "cover", w: W, h: H }, transparency: 55 }); }
     T(s, "GRADE A DESTINATION · SHIL–MUMBRA", { x: 0.7, y: 2.2, w: 12, h: 0.5, fontSize: 13, color: C.gold, align: "center", charSpacing: 4, bold: true });
     T(s, "Maximum Growth.", { x: 0.7, y: 2.8, w: 12, h: 1.3, fontSize: 54, color: C.goldBright, bold: true, align: "center" });
     T(s, "Invest in the future.", { x: 0.7, y: 4.1, w: 12, h: 0.9, fontSize: 34, italic: true, color: C.cream, align: "center" });
-    T(s, "RERA CERTIFICATE APPROVED", { x: 4.4, y: 5.2, w: 4.5, h: 0.6, shape: "roundRect", fill: { color: C.deep, transparency: 15 }, line: { color: C.gold }, fontSize: 13, color: C.goldBright, align: "center", valign: "middle", charSpacing: 3 });
     T(s, "Retail spaces at a high-traffic intersection — highly lucrative for investment, with reduced external noise and enhanced safety and security.", { x: 2.2, y: 6.1, w: 9, h: 1.0, fontSize: 13, color: C.cream, transparency: 25, align: "center" });
+  }
+
+  /* Nearby destinations and developer discussion: shared figures, static defaults. */
+  const discussionHeading = (s: ReturnType<typeof add>, title: string, subtitle: string) => {
+    T(s, title, { x: 0.7, y: 0.7, w: 12, h: 1.0, fontSize: 34, color: C.burgundy, bold: true });
+    T(s, subtitle, { x: 0.7, y: 1.85, w: 12, h: 0.6, fontSize: 14, color: C.wineInk });
+  };
+  const rows = (s: ReturnType<typeof add>, items: readonly string[], x: number, y: number, w: number, dark = false) => {
+    items.forEach((item, i) => T(s, item, { x, y: y + i * 0.85, w, h: 0.75, fontSize: 17, color: dark ? C.cream : C.wineInk, fit: "shrink" }));
+  };
+  {
+    const s = add(); s.background = { color: C.cream };
+    discussionHeading(s, "Everyday essentials. Established destinations.", "Around Shilphata · regional destinations");
+    NEARBY_DESTINATIONS.forEach((place, i) => {
+      const x = 0.7 + (i % 2) * 6.3, y = 2.8 + Math.floor(i / 2) * 1.85;
+      T(s, place.category.toUpperCase(), { x, y, w: 5.8, h: 0.3, fontSize: 12, color: C.burgundy });
+      T(s, place.name, { x, y: y + 0.4, w: 5.8, h: 0.6, fontSize: 25, color: C.wineInk });
+      T(s, place.area, { x, y: y + 1.05, w: 5.8, h: 0.45, fontSize: 14, color: C.wineInk, hyperlink: { url: place.source } });
+    });
+    T(s, "Regional destinations · road distances vary by route; confirm during the site visit.", { x: 0.7, y: 6.85, w: 12, h: 0.3, fontSize: 11, color: C.wineInk });
+  }
+  {
+    const s = add(); s.background = { color: C.cream };
+    discussionHeading(s, "A transparent price framework", "Developer discussion · static estimates at the supplied default rate");
+    T(s, `${TOTAL_UNITS} total units`, { x: 0.7, y: 2.7, w: 5.5, h: 0.6, fontSize: 28, color: C.burgundy });
+    Object.entries(UNIT_CONFIG).forEach(([type, config], i) => {
+      const y = 3.7 + i * 1.4;
+      T(s, type, { x: 0.7, y, w: 5.5, h: 0.4, fontSize: 22, color: C.burgundy });
+      T(s, `${config.areasSqFt.join(" · ")} sq ft / Development: ₹${config.developmentChargeLakhs} lakh`, { x: 0.7, y: y + 0.5, w: 5.5, h: 0.6, fontSize: 14, color: C.wineInk });
+      const quote = calculateUnitQuote(config.areasSqFt[0], DEFAULT_RATE_PER_SQFT, config.developmentChargeLakhs);
+      T(s, `${type} · ${config.areasSqFt[0]} sq ft
+₹${(quote.totalRupees / 100000).toFixed(2)} lakh`, { x: 7.0, y, w: 5.5, h: 1.1, fontSize: 26, color: C.burgundy });
+    });
+    T(s, "Usable area × ₹10,000 per sq ft + development charges", { x: 0.7, y: 6.9, w: 12, h: 0.3, fontSize: 12, color: C.wineInk });
+  }
+  {
+    const s = add(); s.background = { color: C.cream };
+    discussionHeading(s, "A measured release, with room to grow", "Proposed price steps · ₹500 per sq ft increase at each 35-unit milestone");
+    SALES_BATCHES.forEach((batch, i) => {
+      const x = 0.7 + i * 2.55;
+      T(s, batch.label, { x, y: 3.0, w: 2.3, h: 0.6, fontSize: 19, color: C.wineInk });
+      T(s, `₹${batch.rate.toLocaleString("en-IN")}`, { x, y: 3.9, w: 2.3, h: 0.7, fontSize: 26, color: C.burgundy });
+      T(s, "per sq ft", { x, y: 4.7, w: 2.3, h: 0.4, fontSize: 14, color: C.wineInk });
+    });
+  }
+  {
+    const s = add(); s.background = { color: C.ink };
+    const image = imgs[IMG.channelPartners]; if (image) s.addImage({ data: image, x: 0, y: 0, w: 5.7, h: H });
+    T(s, "Build reach, align the spend", { x: 6.2, y: 0.7, w: 6.5, h: 1.2, fontSize: 33, color: C.cream });
+    rows(s, MARKETING_CHANNELS, 6.2, 2.5, 6.4, true);
+    T(s, "Marketing spend: actuals / approved budget\nChannel partner brokerage: developer’s plan; amount to confirm", { x: 6.2, y: 5.4, w: 6.4, h: 1.3, fontSize: 16, color: C.goldBright });
+  }
+  {
+    const s = add(); s.background = { color: C.cream };
+    discussionHeading(s, "Scale the team with the sales milestone", "Proposed staffing for the initial release and the next phase");
+    [{ title: "First 35 units", team: INITIAL_TEAM_ROLES }, { title: "From unit 36", team: TEAM_ROLES_AFTER_36 }].forEach((group, i) => {
+      const x = 0.7 + i * 6.3;
+      T(s, group.title, { x, y: 2.7, w: 5.8, h: 0.6, fontSize: 22, color: C.burgundy });
+      s.addTable([[{ text: "Role" }, { text: "People" }], ...group.team.map((row) => [{ text: row.role }, { text: String(row.count) }])], { x, y: 3.5, w: 5.8, border: { color: C.gold, pt: 0.5 }, color: C.wineInk, fontFace: "Aptos", fontSize: 16, rowH: 0.45, margin: 0.12 });
+    });
+  }
+  {
+    const s = add(); s.background = { color: C.cream };
+    const image = imgs[IMG.salesOffice]; if (image) s.addImage({ data: image, x: 8.5, y: 0, w: 4.83, h: H });
+    T(s, "Set the team up to execute", { x: 0.7, y: 0.8, w: 7.3, h: 1.2, fontSize: 34, color: C.burgundy });
+    rows(s, SITE_SUPPORT_ITEMS, 0.7, 2.5, 7.1);
+  }
+  {
+    const s = add(); s.background = { color: C.ink };
+    bg(s, imgs[IMG.handshake]); overlay(s, C.ink, 15);
+    T(s, "Clear roles. Shared alignment.", { x: 0.7, y: 0.8, w: 12, h: 0.8, fontSize: 36, color: C.cream });
+    T(s, "Proposed discussion points only — confirm scope and ownership together.", { x: 0.7, y: 1.8, w: 12, h: 0.6, fontSize: 15, color: C.goldBright });
+    T(s, "SKYLINE · PROPOSED", { x: 0.7, y: 2.8, w: 5.8, h: 0.4, fontSize: 14, color: C.goldBright });
+    T(s, "DEVELOPER · TO ALIGN", { x: 7, y: 2.8, w: 5.6, h: 0.4, fontSize: 14, color: C.goldBright });
+    rows(s, SKYLINE_PROPOSED_ROLES, 0.7, 3.5, 5.8, true); rows(s, DEVELOPER_ALIGNMENT_ITEMS, 7, 3.5, 5.6, true);
   }
 
   /* 10 · Gallery */
@@ -221,7 +301,7 @@ export async function exportPptx(): Promise<Blob> {
       [IMG.heroSunset, 10.4, 4.2, 2.4, 2.7],
     ] as const;
     for (const [img, x, y, w, h] of grid) {
-      if (imgs[img]) s.addImage({ data: imgs[img]!, x, y, w, h, sizing: { type: "cover", w, h } });
+      { const image = imgs[img]; if (image) s.addImage({ data: image, x, y, w, h, sizing: { type: "cover", w, h } }); }
     }
   }
 
@@ -229,16 +309,17 @@ export async function exportPptx(): Promise<Blob> {
   {
     const s = add();
     s.background = { color: C.cream };
-    if (imgs[IMG.closingTower]) s.addImage({ data: imgs[IMG.closingTower]!, x: 7.75, y: 0.22, w: 4.9, h: 6.25, sizing: { type: "contain", w: 4.9, h: 6.25 } });
+    { const image = imgs[IMG.closingTower]; if (image) s.addImage({ data: image, x: 7.75, y: 0.22, w: 4.9, h: 6.25, sizing: { type: "contain", w: 4.9, h: 6.25 } }); }
     T(s, "MAKE YOUR NEXT MOVE", { x: 0.75, y: 1.25, w: 5.9, h: 0.4, fontSize: 12, color: C.burgundy, charSpacing: 4, bold: true });
     T(s, "Make your next move", { x: 0.7, y: 1.8, w: 6.4, h: 0.8, fontSize: 34, color: C.burgundy, bold: true, fit: "shrink" });
     T(s, "Central", { x: 0.7, y: 2.55, w: 5.7, h: 0.75, fontSize: 34, color: C.gold, italic: true });
     T(s, "Experience excellence at a well-connected address in Shilphata.", { x: 0.75, y: 3.6, w: 5.8, h: 0.75, fontSize: 16, color: C.wineInk, fit: "shrink" });
-    T(s, "Shilphata, Navi Mumbai", { x: 0.75, y: 4.65, w: 5.8, h: 0.4, fontSize: 15, color: C.wineInk });
-    T(s, "RERA Certificate Approved", { x: 0.75, y: 5.2, w: 5.8, h: 0.4, fontSize: 13, color: C.burgundy });
-    T(s, DISCLAIMER, { x: 0.75, y: 6.55, w: 8.75, h: 0.55, fontSize: 9, color: C.wineInk, transparency: 25, fit: "shrink" });
-    T(s, "11 / 11", { x: 0.75, y: 7.18, w: 1.0, h: 0.2, fontSize: 8, color: C.burgundy });
-    if (imgs[IMG.skylineLogo]) s.addImage({ data: imgs[IMG.skylineLogo]!, x: 10.55, y: 6.48, w: 2.1, h: 0.7, sizing: { type: "contain", w: 2.1, h: 0.7 } });
+    T(s, "Shilphata", { x: 0.75, y: 4.65, w: 5.8, h: 0.4, fontSize: 15, color: C.wineInk });
+    T(s, "RERA Certificate Approved", { x: 0.75, y: 5.2, w: 5.8, h: 0.4, fontSize: 10, color: C.burgundy });
+    s.addShape("rect", { x: 0, y: 6.2, w: W, h: 1.3, fill: { color: C.ink }, line: { color: C.ink } });
+    T(s, DISCLAIMER, { x: 0.75, y: 6.55, w: 8.75, h: 0.55, fontSize: 9, color: C.cream, transparency: 25, fit: "shrink" });
+    T(s, "19 / 19", { x: 0.75, y: 7.18, w: 1.0, h: 0.2, fontSize: 8, color: C.cream });
+    { const image = imgs[IMG.skylineLogo]; if (image) s.addImage({ data: image, x: 10.55, y: 6.48, w: 2.1, h: 0.7, sizing: { type: "contain", w: 2.1, h: 0.7 } }); }
   }
 
   const blob = (await pptx.write({ outputType: "blob" })) as Blob;
@@ -247,7 +328,8 @@ export async function exportPptx(): Promise<Blob> {
   const zip = await JSZip.loadAsync(blob);
   for (const name of Object.keys(zip.files)) {
     if (/^ppt\/slides\/slide\d+\.xml$/.test(name)) {
-      const file = zip.file(name)!;
+      const file = zip.file(name);
+      if (!file) continue;
       let xml = await file.async("string");
       if (!xml.includes("<p:transition")) {
         const transition = '<p:transition spd="med" advClick="1"><p:fade thruBlk="1"/></p:transition>';

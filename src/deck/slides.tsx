@@ -1,11 +1,13 @@
+import { TrainFront, Route, Building2, ShoppingCart, GraduationCap, Hospital, MapPin, ArrowUpRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCountUp } from "@/deck/ScaledSlide";
 import {
   AMENITIES,
-  calculateManpowerReserve,
-  calculateSellThroughUnits,
+  NEARBY_DESTINATIONS,
+  METRO_SOURCE,
+  SITE_MAP_URL,
   calculateUnitQuote,
   DEFAULT_RATE_PER_SQFT,
   DISCLAIMER,
@@ -13,12 +15,9 @@ import {
   HOME_FEATURES,
   IMG,
   INITIAL_TEAM_ROLES,
-  MANPOWER_COST_PERCENT,
   MARKETING_CHANNELS,
   RETAIL_POINTS,
   SALES_BATCHES,
-  SELL_THROUGH_DEADLINE_YEARS,
-  SELL_THROUGH_TARGET_PERCENT,
   SITE_SUPPORT_ITEMS,
   SKYLINE_PROPOSED_ROLES,
   TEAM_ROLES_AFTER_36,
@@ -44,7 +43,7 @@ function PageFooter({ page, dark }: { page: number; dark?: boolean }) {
       }`}
     >
       <span className="tracking-[0.3em] uppercase">Central Maxima</span>
-      <span className="slide-page">{String(page).padStart(2, "0")} / 17</span>
+      <span className="slide-page">{String(page + (page >= 10 ? 2 : 1)).padStart(2, "0")} / 19</span>
     </div>
   );
 }
@@ -72,52 +71,27 @@ function Reveal({
 
 /* ---------- 01 · Cover ---------- */
 
-function CoverSlide() {
-  return (
-    <div className="slide-content bg-burgundy-ink text-cream">
-      <div className="absolute inset-0 shine">
-        <img
-          src={IMG.cinematicDuskHero}
-          alt="Central Maxima tower at dusk"
-          className="kb h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-burgundy-ink via-burgundy-ink/35 to-burgundy-ink/10" />
-        <div className="absolute inset-0 bg-gradient-to-r from-burgundy-ink/70 via-transparent to-transparent" />
-      </div>
-      <div className="absolute inset-0 flex flex-col items-center pt-24 text-center">
-        <Reveal delay={0.12}>
-          <img
-            src={IMG.skylineLogo}
-            alt="Skyline Strategic Partner"
-            className="h-[150px] w-[450px] object-contain"
-          />
-        </Reveal>
-        <Reveal delay={0.32}>
-          <p className="slide-kicker mt-3 text-gold-bright">Presents</p>
-        </Reveal>
-        <Reveal delay={0.52}>
-          <div className="mt-16">
-            <p className="slide-kicker text-cream/75">Shil–Mumbra · Residential &amp; Retail</p>
-            <h1 className="slide-title-lg mt-5 text-cream">CENTRAL MAXIMA</h1>
-            <p className="slide-subtitle mt-3 font-display italic font-semibold text-gold-bright">
-              Live the Upgrade.
-            </p>
-          </div>
-        </Reveal>
-        <Reveal delay={0.8}>
-          <div className="mt-10 inline-flex items-center gap-4 rounded-full border border-gold/40 bg-burgundy-ink/45 px-8 py-4 backdrop-blur-sm">
-            <span className="pulse-dot h-2.5 w-2.5 rounded-full bg-gold" />
-            <span className="slide-badge text-cream/90 tracking-[0.22em] uppercase">
-              RERA Certificate Approved
-            </span>
-          </div>
-        </Reveal>
-      </div>
-      <Reveal delay={1.05} className="absolute bottom-12 inset-x-0 text-center">
-        <p className="slide-caption text-cream/65">Shilphata, Navi Mumbai · Grade A Destination</p>
-      </Reveal>
+function SkylineOpeningSlide() {
+  return <div className="slide-content bg-burgundy-ink text-cream">
+    <img src={IMG.skylineOpening} alt="Modern residential skyline" className="absolute inset-0 h-full w-full object-cover kb" />
+    <div className="absolute inset-0 bg-burgundy-ink/60" />
+    <div className="absolute inset-0 flex flex-col items-center justify-center">
+      <Reveal><img src={IMG.skylineLogo} alt="Skyline Strategic Partner" className="h-[280px] w-[840px] object-contain" /></Reveal>
+      <Reveal delay={0.3}><p className="slide-kicker mt-10 text-gold-bright">Presents</p></Reveal>
     </div>
-  );
+  </div>;
+}
+
+function CoverSlide() {
+  return <div className="slide-content bg-burgundy-ink text-cream">
+    <img src={IMG.cinematicDuskHero} alt="Central Maxima tower at dusk" className="absolute inset-0 h-full w-full object-cover kb" />
+    <div className="absolute inset-0 bg-gradient-to-t from-burgundy-ink via-burgundy-ink/35 to-burgundy-ink/10" />
+    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+      <Reveal><h1 className="slide-title-lg text-cream">CENTRAL MAXIMA</h1></Reveal>
+      <Reveal delay={0.25}><p className="slide-subtitle mt-5 font-display italic text-gold-bright">Live the Upgrade.</p></Reveal>
+      <Reveal delay={0.5}><p className="slide-body mt-10 text-cream">Shilphata</p></Reveal>
+    </div>
+  </div>;
 }
 
 /* ---------- 02 · Vision ---------- */
@@ -179,55 +153,46 @@ function VisionSlide() {
 
 /* ---------- 03 · Connectivity ---------- */
 
-function TimeRow({ place, minutes, delay }: { place: string; minutes: number; delay: number }) {
-  const n = useCountUp(minutes, 1300, 500 + delay * 1000);
-  return (
-    <Reveal x delay={delay}>
-      <div className="flex items-center justify-between border-b border-cream/20 py-4">
-        <span className="slide-body-lg text-cream/95 font-light">{place}</span>
-        <span className="flex items-baseline gap-2">
-          <span className="slide-subtitle gold-shimmer font-display font-bold">
-            {String(n).padStart(2, "0")}
-          </span>
-          <span className="slide-caption text-cream/60">min</span>
-        </span>
-      </div>
-    </Reveal>
-  );
+function ConnectivitySlide() {
+  const icons = [Route, TrainFront, Building2, Building2];
+  return <div className="slide-content bg-cream text-wine-ink">
+    <div className="absolute left-24 top-16 w-[750px]">
+      <Kicker tone="wine">Connected Shilphata</Kicker>
+      <h2 className="slide-title mt-6 text-burgundy">An address that connects.</h2>
+      <div className="mt-10 space-y-3">{TRAVEL_TIMES.map((t, i) => {
+        const Icon = icons[i] ?? Route;
+        return <div key={t.place} className="flex items-center gap-5 border-b border-gold/40 py-5">
+          <Icon size={40} className="shrink-0 text-burgundy" />
+          <span className="slide-body flex-1">{t.place}</span><span className="slide-subtitle text-burgundy">{t.minutes}<small className="slide-caption ml-2">min</small></span>
+        </div>;
+      })}</div>
+      <p className="slide-caption mt-5 text-wine-ink/60">Brochure travel times · indicative, traffic dependent</p>
+      <a href={METRO_SOURCE} target="_blank" rel="noreferrer" className="mt-8 flex items-start gap-5 border-l-4 border-gold pl-6">
+        <TrainFront size={42} className="shrink-0 text-burgundy" />
+        <div><p className="slide-body font-semibold text-burgundy">Upcoming Metro Line 12</p><p className="slide-caption mt-2">Kalyan–Taloja corridor · under construction</p><p className="slide-caption mt-2 text-wine-ink/60">MMRDA · 23.57 km · 19 planned stations</p></div>
+      </a>
+    </div>
+    <div className="absolute right-16 top-16 bottom-28 w-[930px] overflow-hidden">
+      <img src={IMG.regionMap} alt="OpenStreetMap road map of Shilphata, Diva, Mahape and the surrounding region" className="h-full w-full object-cover" />
+      <div className="absolute top-6 left-6 bg-burgundy-ink px-6 py-4 text-cream"><p className="slide-body flex items-center gap-3"><MapPin /> Shilphata region</p></div>
+      <a href={SITE_MAP_URL} target="_blank" rel="noreferrer" className="absolute bottom-0 left-0 right-0 flex justify-between bg-cream/95 p-4 slide-caption text-wine-ink"><span>© OpenStreetMap contributors</span><span>View map ↗</span></a>
+    </div>
+    <PageFooter page={3} />
+  </div>;
 }
 
-function ConnectivitySlide() {
-  return (
-    <div className="slide-content bg-burgundy-ink text-cream">
-      <div className="absolute inset-0">
-        <img src={IMG.duskCity} alt="City skyline" className="kb h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-burgundy-ink via-burgundy-ink/85 to-burgundy-ink/25" />
-      </div>
-      <div className="absolute inset-y-0 left-24 w-[760px] flex flex-col justify-center">
-        <Reveal x delay={0.1}>
-          <Kicker>Regional Growth Corridor</Kicker>
-        </Reveal>
-        <Reveal x delay={0.22}>
-          <h2 className="slide-title mt-6 text-cream">At the Shil–Thane crossroads</h2>
-        </Reveal>
-        <div className="mt-10">
-          {TRAVEL_TIMES.map((t, i) => (
-            <TimeRow key={t.place} place={t.place} minutes={t.minutes} delay={0.4 + i * 0.15} />
-          ))}
-        </div>
-        <Reveal delay={1.1}>
-          <div className="mt-10 rounded-2xl border border-gold/35 bg-burgundy-ink/70 backdrop-blur-sm p-7">
-            <p className="slide-body text-cream/85">
-              Strategically positioned near the upcoming{" "}
-              <span className="text-gold-bright">MMRDA Metro Line 12</span> corridor and the Kalyan
-              Growth Centre — promising enhanced connectivity across the region.
-            </p>
-          </div>
-        </Reveal>
-      </div>
-      <PageFooter page={3} dark />
+function NearbyDestinationsSlide() {
+  return <div className="slide-content bg-cream text-wine-ink">
+    <div className="absolute left-24 right-24 top-16"><Kicker tone="wine">Around Shilphata</Kicker><h2 className="slide-title mt-6 text-burgundy">Everyday essentials. Established destinations.</h2></div>
+    <div className="absolute left-24 right-24 top-[300px] grid grid-cols-2 gap-x-20 gap-y-12">
+      {NEARBY_DESTINATIONS.map((place) => {
+        const Icon = place.category === "Shopping" ? ShoppingCart : place.category === "Education" ? GraduationCap : Hospital;
+        return <a href={place.source} target="_blank" rel="noreferrer" key={place.name} className="flex min-h-[220px] gap-7 border-t-2 border-gold pt-8"><Icon size={58} className="shrink-0 text-burgundy" /><div><p className="slide-kicker text-burgundy">{place.category}</p><h3 className="slide-subtitle mt-5">{place.name}</h3><p className="slide-body mt-3 text-wine-ink/70">{place.area}</p><p className="slide-caption mt-4 flex gap-2 text-burgundy">Location source <ArrowUpRight size={24}/></p></div></a>;
+      })}
     </div>
-  );
+    <p className="absolute bottom-24 left-24 slide-caption text-wine-ink/60">Regional destinations · road distances vary by route; confirm during the site visit</p>
+    <PageFooter page={9} />
+  </div>;
 }
 
 /* ---------- 04 · Homes ---------- */
@@ -470,13 +435,6 @@ function GrowthSlide() {
         <Reveal delay={0.75}>
           <div className="rv-bar mt-12 h-0.5 w-64 bg-gradient-to-r from-transparent via-gold to-transparent" style={{ ["--d" as string]: "0.75s" }} />
         </Reveal>
-        <Reveal delay={0.9}>
-          <div className="mt-12 flex items-center gap-6">
-            <span className="rounded-full border border-gold/50 bg-burgundy-deep/60 px-10 py-4 backdrop-blur-sm slide-body-lg tracking-[0.12em] uppercase text-gold-bright">
-              RERA Certificate Approved
-            </span>
-          </div>
-        </Reveal>
         <Reveal delay={1.05}>
           <p className="slide-body mt-8 max-w-[900px] text-cream/70">
             Retail spaces at a high-traffic intersection — highly lucrative for investment, with
@@ -678,9 +636,6 @@ function PriceDiscussionSlide() {
 }
 
 function SalesStrategySlide() {
-  const [totalUnits, setTotalUnits] = useState(TOTAL_UNITS);
-  const [targetPercent, setTargetPercent] = useState(SELL_THROUGH_TARGET_PERCENT);
-  const targetUnits = calculateSellThroughUnits(totalUnits, targetPercent);
 
   return (
     <div className="slide-content bg-cream text-wine-ink">
@@ -701,41 +656,6 @@ function SalesStrategySlide() {
           ))}
         </div>
 
-        <div className="mt-8 grid grid-cols-12 items-center gap-10 rounded-lg bg-burgundy-ink px-9 py-7 text-cream">
-          <div className="col-span-4">
-            <p className="slide-kicker text-gold-bright">Sell-off goal</p>
-            <p className="slide-caption mt-2 text-cream/70">Within {SELL_THROUGH_DEADLINE_YEARS} years of project completion</p>
-          </div>
-          <label className="col-span-3 slide-caption text-cream/70">
-            Total units
-            <Input
-              type="number"
-              min="0"
-              step="1"
-              value={totalUnits}
-              aria-label="Total units for sell-off calculation"
-              onChange={(event) => setTotalUnits(Math.max(0, Number(event.currentTarget.value) || 0))}
-              className="mt-2 h-[62px] border-gold/40 bg-cream text-[28px] text-burgundy"
-            />
-          </label>
-          <label className="col-span-2 slide-caption text-cream/70">
-            Target · %
-            <Input
-              type="number"
-              min="0"
-              max="100"
-              step="1"
-              value={targetPercent}
-              aria-label="Sell-off target percentage"
-              onChange={(event) => setTargetPercent(Math.min(100, Math.max(0, Number(event.currentTarget.value) || 0)))}
-              className="mt-2 h-[62px] border-gold/40 bg-cream text-[28px] text-burgundy"
-            />
-          </label>
-          <div className="col-span-3 text-right" aria-live="polite">
-            <p className="slide-caption text-gold-bright">Calculated sell-off</p>
-            <p className="slide-subtitle mt-1 text-cream">{targetUnits} units</p>
-          </div>
-        </div>
       </div>
       <PageFooter page={11} />
     </div>
@@ -746,7 +666,7 @@ function MarketingPartnersSlide() {
   return (
     <div className="slide-content bg-burgundy-ink text-cream">
       <div className="absolute inset-y-0 left-0 w-[45%]">
-        <img src={IMG.retail} alt="Central Maxima retail frontage" className="h-full w-full object-cover" />
+        <img src={IMG.channelPartners} alt="Property marketing and channel partner meeting" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-burgundy-ink/10 via-burgundy-ink/35 to-burgundy-ink" />
       </div>
       <div className="absolute left-[49%] right-24 top-14">
@@ -782,93 +702,24 @@ function MarketingPartnersSlide() {
 }
 
 function TeamCommercialSlide() {
-  const [revenue, setRevenue] = useState("");
-  const [percent, setPercent] = useState(MANPOWER_COST_PERCENT);
-  const reserve = calculateManpowerReserve(Number(revenue) || 0, percent);
-
-  return (
-    <div className="slide-content bg-cream text-wine-ink">
-      <DiscussionHeader
-        chapter="04 / 06 · TEAM & COMMERCIAL PLAN"
-        title="Scale the team with the sales milestone"
-        subtitle="The roles and amounts below are discussion inputs. Salary period is not specified and should be confirmed before finalising."
-      />
-      <div className="absolute left-24 right-24 top-[280px] grid grid-cols-12 gap-10">
-        <div className="col-span-5 border-r border-gold/50 pr-10">
-          <Kicker tone="wine">First 35 units</Kicker>
-          <div className="mt-6 space-y-4">
-            {INITIAL_TEAM_ROLES.map((item) => (
-              <div key={item.role} className="flex items-center justify-between border-b border-wine-ink/15 pb-3">
-                <span className="slide-body text-wine-ink">{item.role}</span>
-                <span className="slide-subtitle text-burgundy">{item.count}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="col-span-7">
-          <Kicker tone="wine">From unit 36</Kicker>
-          <div className="mt-6 grid grid-cols-2 gap-x-10 gap-y-3">
-            {TEAM_ROLES_AFTER_36.map((item) => (
-              <div key={item.role} className="flex items-center justify-between border-b border-wine-ink/15 pb-3">
-                <span className="slide-caption text-wine-ink">{item.count} · {item.role}</span>
-                <span className="slide-caption text-burgundy">
-                  {item.salary === null ? "To confirm" : `₹${item.salary.toLocaleString("en-IN")} each`}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="slide-caption mt-4 text-wine-ink/55">Listed salary figures only; period and unlisted role costs to confirm.</p>
-        </div>
-      </div>
-
-      <div className="absolute bottom-28 left-24 right-24 grid grid-cols-12 items-center gap-8 border-t border-gold/60 pt-6">
-        <div className="col-span-4">
-          <p className="slide-kicker text-burgundy">Commercial model</p>
-          <p className="slide-caption mt-2 text-wine-ink/65">Manpower reserve: revenue × 3% · Marketing and brokerage at actuals / agreed plan</p>
-        </div>
-        <label className="col-span-3 slide-caption text-wine-ink/65">
-          Revenue scenario · ₹
-          <Input
-            type="number"
-            min="0"
-            step="100000"
-            value={revenue}
-            aria-label="Revenue scenario for manpower estimate"
-            onChange={(event) => setRevenue(event.currentTarget.value)}
-            className="mt-2 h-[60px] border-gold/50 bg-white text-[26px] text-burgundy"
-            placeholder="Enter amount"
-          />
-        </label>
-        <label className="col-span-2 slide-caption text-wine-ink/65">
-          Manpower · %
-          <Input
-            type="number"
-            min="0"
-            step="0.1"
-            value={percent}
-            aria-label="Manpower percentage of revenue"
-            onChange={(event) => setPercent(Math.max(0, Number(event.currentTarget.value) || 0))}
-            className="mt-2 h-[60px] border-gold/50 bg-white text-[26px] text-burgundy"
-          />
-        </label>
-        <div className="col-span-3 text-right" aria-live="polite">
-          <p className="slide-caption text-wine-ink/60">Estimated manpower reserve</p>
-          <p className="slide-body-lg mt-1 text-burgundy">{revenue ? money(reserve) : "Enter revenue"}</p>
-        </div>
-      </div>
-      <PageFooter page={13} />
+  const teams = [{ title: "First 35 units", rows: INITIAL_TEAM_ROLES }, { title: "From unit 36", rows: TEAM_ROLES_AFTER_36 }];
+  return <div className="slide-content bg-cream text-wine-ink">
+    <DiscussionHeader chapter="04 / 06 · TEAM DEPLOYMENT" title="Scale the team with the sales milestone" subtitle="Proposed staffing for the initial release and the next phase." />
+    <div className="absolute left-24 right-24 top-[300px] grid grid-cols-2 gap-16">
+      {teams.map((team) => <div key={team.title}><Kicker tone="wine">{team.title}</Kicker><table className="mt-8 w-full text-left"><thead className="bg-burgundy-ink text-cream"><tr><th className="p-5 slide-caption font-medium">Role</th><th className="p-5 slide-caption font-medium text-right">People</th></tr></thead><tbody>{team.rows.map((item) => <tr key={item.role} className="border-b border-gold/40"><td className="px-5 py-5 slide-body">{item.role}</td><td className="px-5 py-5 slide-body font-semibold text-right text-burgundy">{item.count}</td></tr>)}</tbody></table></div>)}
     </div>
-  );
+    <PageFooter page={13} />
+  </div>;
 }
 
 function RequirementsSupportSlide() {
   return (
     <div className="slide-content bg-cream text-wine-ink">
       <div className="absolute right-0 top-0 h-full w-[38%]">
-        <img src={IMG.towerGoldPortrait} alt="Central Maxima tower at golden hour" className="h-full w-full object-cover object-top" />
+        <img src={IMG.salesOffice} alt="Illustrative real estate sales office" className="h-full w-full object-cover object-top" />
         <div className="absolute inset-0 bg-gradient-to-r from-cream via-cream/30 to-transparent" />
       </div>
-      <div className="absolute left-24 top-14 w-[58%]">
+      <div className="absolute left-0 top-0 w-[65%]">
         <DiscussionHeader
           chapter="05 / 06 · REQUIREMENTS & SITE SUPPORT"
           title="Set the team up to execute"
@@ -891,7 +742,7 @@ function RolesResponsibilitiesSlide() {
   return (
     <div className="slide-content bg-burgundy-ink text-cream">
       <div className="absolute inset-0 opacity-25">
-        <img src={IMG.goldTexture} alt="" className="h-full w-full object-cover" />
+        <img src={IMG.handshake} alt="Business partnership handshake" className="h-full w-full object-cover" />
       </div>
       <div className="absolute inset-0 bg-gradient-to-b from-burgundy-ink/45 via-burgundy-ink/65 to-burgundy-ink/95" />
       <div className="absolute left-24 right-24 top-14">
@@ -983,15 +834,15 @@ function ClosingSlide() {
         </Reveal>
         <Reveal x delay={0.7}>
           <div className="mt-10 space-y-5 border-l-2 border-gold pl-6">
-            <p className="slide-body-lg text-wine-ink">Shilphata, Navi Mumbai</p>
-            <p className="slide-caption text-wine-ink/70">RERA Certificate Approved</p>
+            <p className="slide-body-lg text-wine-ink">Shilphata</p>
+            <p className="slide-page text-wine-ink/70">RERA Certificate Approved</p>
           </div>
         </Reveal>
       </div>
-      <div className="absolute inset-x-24 bottom-10 z-20 flex h-36 items-end justify-between gap-12">
+      <div className="absolute inset-x-0 bottom-0 z-20 flex h-48 items-center justify-between gap-12 bg-burgundy-ink px-24 text-cream">
         <div className="max-w-[1220px] pb-2">
-          <p className="slide-caption text-wine-ink/55">{DISCLAIMER}</p>
-          <p className="slide-page mt-3 text-burgundy/60">17 / 17</p>
+          <p className="slide-page text-cream/65">{DISCLAIMER}</p>
+          <p className="slide-page mt-3 text-cream/60">19 / 19</p>
         </div>
         <div className="flex h-20 w-[250px] shrink-0 items-center justify-center pb-2">
           <img
@@ -1008,6 +859,7 @@ function ClosingSlide() {
 /* ---------- registry ---------- */
 
 export const SLIDES = [
+  { id: "skyline-opening", title: "Skyline Presents", Component: SkylineOpeningSlide },
   { id: "cover", title: "Central Maxima", Component: CoverSlide },
   { id: "vision", title: "One Address. Multiple Possibilities.", Component: VisionSlide },
   { id: "connectivity", title: "At the Shil–Thane Crossroads", Component: ConnectivitySlide },
@@ -1037,10 +889,11 @@ export const SLIDES = [
   { id: "amenities", title: "A Better Rhythm to Everyday Life", Component: AmenitiesSlide },
   { id: "retail", title: "A Place for Business to Be Seen", Component: RetailSlide },
   { id: "growth", title: "Maximum Growth", Component: GrowthSlide },
+  { id: "nearby", title: "Everyday Destinations", Component: NearbyDestinationsSlide },
   { id: "discussion-pricing", title: "Developer Discussion · Unit Pricing", Component: PriceDiscussionSlide },
   { id: "discussion-sales", title: "Sales Strategy · Price Steps", Component: SalesStrategySlide },
   { id: "discussion-marketing", title: "Marketing & Channel Partners", Component: MarketingPartnersSlide },
-  { id: "discussion-team", title: "Team & Commercial Plan", Component: TeamCommercialSlide },
+  { id: "discussion-team", title: "Team Deployment", Component: TeamCommercialSlide },
   { id: "discussion-support", title: "Requirements & Site Support", Component: RequirementsSupportSlide },
   { id: "discussion-roles", title: "Proposed Roles & Responsibilities", Component: RolesResponsibilitiesSlide },
   { id: "gallery", title: "Life, Elevated", Component: GallerySlide },

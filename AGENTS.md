@@ -11,3 +11,4 @@
 
 - Keep shared presentation imagery and partner marks in the deck asset map so web, PDF, and PPTX exports stay consistent.
 - Keep developer discussion figures in shared deck data so web calculators and static exports stay aligned; mark inferred roles and unspecified salary periods as unconfirmed.
+- Keep location maps and destination sources in shared deck data; distinguish brochure travel times and measured road distances to avoid presenting estimates as exact routes.

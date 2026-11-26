@@ -1,5 +1,10 @@
 // Central Maxima deck content + asset pointers.
 // Asset pointers resolve to CDN URLs; the two cinematic images are regular imports.
+import skylineOpening from "@/assets/skyline-opening.asset.json";
+import channelPartners from "@/assets/channel-partners.asset.json";
+import salesOffice from "@/assets/sales-office.asset.json";
+import handshake from "@/assets/partnership-handshake.asset.json";
+import regionMap from "@/assets/central-maxima-map.asset.json";
 import heroSunset from "@/assets/hero-sunset.asset.json";
 import towerDay from "@/assets/tower-day.asset.json";
 import aerial from "@/assets/aerial.asset.json";
@@ -27,6 +32,11 @@ type Pointer = { url: string; original_filename: string };
 const p = (a: Pointer) => a.url;
 
 export const IMG = {
+  skylineOpening: skylineOpening.url,
+  channelPartners: channelPartners.url,
+  salesOffice: salesOffice.url,
+  handshake: handshake.url,
+  regionMap: regionMap.url,
   heroSunset: p(heroSunset),
   towerDay: p(towerDay),
   aerial: p(aerial),
@@ -51,6 +61,7 @@ export const IMG = {
 };
 
 export const SLIDE_TITLES = [
+  "Skyline Presents",
   "Central Maxima",
   "One Address. Multiple Possibilities.",
   "At the Shil–Thane Crossroads",
@@ -60,10 +71,11 @@ export const SLIDE_TITLES = [
   "A Better Rhythm to Everyday Life",
   "A Place for Business to Be Seen",
   "Maximum Growth",
+  "Everyday Destinations",
   "Developer Discussion · Unit Pricing",
   "Sales Strategy · Price Steps",
   "Marketing & Channel Partners",
-  "Team & Commercial Plan",
+  "Team Deployment",
   "Requirements & Site Support",
   "Proposed Roles & Responsibilities",
   "Gallery",
@@ -191,3 +203,14 @@ export const AMENITIES = [
 
 export const DISCLAIMER =
   "Disclaimer: This presentation is for informational purposes only based on the project brochure. Infrastructure details are based on current MMRDA plans. For final details, please refer to the official RERA registration and sales agreement.";
+
+export const NEARBY_DESTINATIONS = [
+  { category: "Shopping", name: "Reliance SMART Bazaar", area: "Shilphata Road · near Fire Brigade Shil", source: "https://stores.reliancesmartbazaar.com/reliance-smart-bazaar-hypermarket-shilphata-thane-329014/Home" },
+  { category: "Education", name: "Pawar Public School", area: "Casa Rio · Palava · Kalyan–Shilphata Road", source: "https://exa.ai/library/place/x2l1d4c3msd" },
+  { category: "Education", name: "Rizvi Convent School", area: "Shilphata–Mahape Road", source: "https://exa.ai/library/places?ids=0jb2gspfvnq%2Cb6rty5kjkj7%2Cbvz7h7hkldn%2Cblcfkp73hn8%2Cwsm1ll1pkvt%2Cykvqvmg5jb6%2Cdhqb93096pk%2C23k78f0x5nk%2Cbvm77jyntkl%2C7bvt92cx845" },
+  { category: "Healthcare", name: "Fatima Memorial Hospital", area: "Diva–Shil Road · Shilphata", source: "https://exa.ai/library/places?ids=0jb2gspfvnq%2Cb6rty5kjkj7%2Cbvz7h7hkldn%2Cblcfkp73hn8%2Cwsm1ll1pkvt%2Cykvqvmg5jb6%2Cdhqb93096pk%2C23k78f0x5nk%2Cbvm77jyntkl%2C7bvt92cx845" },
+] as const;
+export const METRO_SOURCE = "http://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview";
+
+export const SITE_MAP_URL = "https://maps.app.goo.gl/SBYgstKy4fgff282A";
+export const SITE_COORDINATES = { latitude: 19.1453896, longitude: 73.0480084 } as const;

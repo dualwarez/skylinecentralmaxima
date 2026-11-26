@@ -122,11 +122,13 @@ export function Deck({ initialSlide = 0 }: { initialSlide?: number }) {
   }, [presenting]);
 
   const onTouchStart = (e: React.TouchEvent) => {
-    const t = e.touches[0]!;
+    const t = e.touches[0];
+    if (!t) return;
     touch.current = { x: t.clientX, y: t.clientY };
   };
   const onTouchEnd = (e: React.TouchEvent) => {
-    const t = e.changedTouches[0]!;
+    const t = e.changedTouches[0];
+    if (!t) return;
     const dx = t.clientX - touch.current.x;
     const dy = t.clientY - touch.current.y;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
