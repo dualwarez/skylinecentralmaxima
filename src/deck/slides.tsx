@@ -6,6 +6,8 @@ import { useCountUp } from "@/deck/ScaledSlide";
 import {
   AMENITIES,
   NEARBY_DESTINATIONS,
+  FUTURE_LINKS,
+  SITE_MAP_URL,
   calculateUnitQuote,
   DEFAULT_RATE_PER_SQFT,
   DISCLAIMER,
@@ -21,6 +23,7 @@ import {
   SKYLINE_PROPOSED_ROLES,
   TEAM_ROLES_AFTER_36,
   TOTAL_UNITS,
+  TRAVEL_TIMES,
   UNIT_CONFIG,
   type UnitType,
 } from "@/deck/data";
@@ -160,45 +163,32 @@ function VisionSlide() {
 /* ---------- 03 · Connectivity ---------- */
 
 function ConnectivitySlide() {
-  // Stylised infographic map (not to scale). Coordinates are in the 1920x1080 slide space.
-  const pin = { x: 1010, y: 560 };
-  const callouts = [
-    { Icon: Route, title: "Major Access", sub: "1 min to Kalyan–Shilphata Road", cx: 1640, cy: 250, to: { x: 1120, y: 450 }, side: "right" },
-    { Icon: TrainFront, title: "Rail Connect", sub: "12 min to Diva Jn · Dombivli Stn 11.3 km", cx: 420, cy: 380, to: { x: 840, y: 420 }, side: "left" },
-    { Icon: Building2, title: "Business Hubs", sub: "18 min Mahape · 22 min Airoli IT Parks", cx: 420, cy: 760, to: { x: 880, y: 710 }, side: "left" },
-    { Icon: Plane, title: "Future Growth", sub: "~25 km to Navi Mumbai Intl. Airport", cx: 1640, cy: 700, to: { x: 1150, y: 760 }, side: "right" },
-  ] as const;
-  return <div className="slide-content text-cream" style={{ background: "linear-gradient(135deg, #5A1C2C 0%, #6E2639 45%, #A8703F 100%)" }}>
-    <div className="absolute left-24 top-14">
-      <Kicker>Connected Shilphata</Kicker>
-      <h2 className="slide-title mt-4 text-gold">Connectivity at a glance.</h2>
+  const icons = [Route, TrainFront, Building2, Building2];
+  return <div className="slide-content bg-cream text-wine-ink">
+    <div className="absolute left-24 top-16 w-[750px]">
+      <Kicker tone="wine">Connected Shilphata</Kicker>
+      <h2 className="slide-title mt-6 text-burgundy">An address that connects.</h2>
+      <div className="mt-8 space-y-1">{TRAVEL_TIMES.map((t, i) => {
+        const Icon = icons[i] ?? Route;
+        return <div key={t.place} className="flex items-center gap-5 border-b border-gold/40 py-4">
+          <Icon size={40} className="shrink-0 text-burgundy" />
+          <span className="slide-body flex-1">{t.place}</span><span className="slide-subtitle text-burgundy">{t.minutes}<small className="slide-caption ml-2">min</small></span>
+        </div>;
+      })}</div>
+      <p className="slide-caption mt-3 text-wine-ink/60">Brochure travel times · indicative, traffic dependent</p>
+      <div className="mt-8 border-l-4 border-gold pl-6">
+        <p className="slide-kicker text-burgundy">Looking ahead · future links</p>
+        <div className="mt-4 space-y-4">{FUTURE_LINKS.map((f) => <div key={f.tag} className="flex items-start gap-4">
+          <span className="slide-badge shrink-0 bg-burgundy px-3 py-1 font-semibold text-cream">{f.tag}</span>
+          <div className="min-w-0"><p className="slide-caption font-semibold text-burgundy">{f.name} <span className="font-normal text-wine-ink/60">· {f.status}</span></p></div>
+        </div>)}</div>
+      </div>
     </div>
-    <svg viewBox="0 0 1920 1080" className="absolute inset-0 h-full w-full">
-      <path d="M760 300 C820 250 900 260 960 300 C1040 240 1150 280 1190 360 C1260 420 1250 520 1210 580 C1270 650 1240 760 1160 820 C1090 880 960 900 880 850 C790 820 740 720 770 640 C720 580 700 480 730 410 C720 360 730 330 760 300 Z" fill="#FCFBF8" fillOpacity="0.12" stroke="#FCFBF8" strokeOpacity="0.55" strokeWidth="3" />
-      <path d="M700 520 C820 500 920 560 1010 560 C1110 560 1180 470 1260 400" fill="none" stroke="#FCFBF8" strokeOpacity="0.7" strokeWidth="14" />
-      <path d="M700 520 C820 500 920 560 1010 560 C1110 560 1180 470 1260 400" fill="none" stroke="#6E2639" strokeWidth="2" strokeDasharray="14 10" />
-      <path d="M1010 560 C1000 650 950 740 900 880" fill="none" stroke="#FCFBF8" strokeOpacity="0.6" strokeWidth="10" />
-      <path d="M1180 300 C1150 420 1120 560 1100 860" fill="none" stroke="#7FB4E6" strokeWidth="5" strokeDasharray="16 10" />
-      {callouts.map((c) => {
-        const sx = c.side === "left" ? c.cx + 75 : c.cx - 75, sy = c.cy - 50;
-        return <polyline key={c.title} points={`${sx},${sy} ${c.to.x},${sy} ${c.to.x},${c.to.y}`} fill="none" stroke="#E8C48C" strokeWidth="3" strokeDasharray="14 12" />;
-      })}
-      {callouts.map((c) => <circle key={c.title} cx={c.to.x} cy={c.to.y} r="9" fill="#FCFBF8" />)}
-    </svg>
-    {callouts.map((c) => <div key={c.title} className="absolute flex w-[520px] flex-col items-center text-center" style={{ left: c.cx - 260, top: c.cy - 110 }}>
-      <span className="flex h-[120px] w-[120px] items-center justify-center rounded-full bg-gold text-burgundy-ink ring-8 ring-gold/30"><c.Icon size={56} /></span>
-      <p className="slide-subtitle mt-4 font-semibold text-gold">{c.title}</p>
-      <p className="slide-caption mt-1 text-cream/90">{c.sub}</p>
-    </div>)}
-    <div className="absolute flex flex-col items-center" style={{ left: pin.x, top: pin.y, transform: "translate(-50%, -100%)" }}>
-      <span className="flex h-[130px] w-[130px] items-center justify-center rounded-full bg-burgundy-ink shadow-2xl ring-8 ring-gold"><img src={IMG.centralMaximaLogo} alt="Central Maxima" className="h-[96px] w-[96px] object-contain" /></span>
-      <span className="h-10 w-1 bg-gold" /><span className="h-5 w-5 rounded-full bg-gold ring-4 ring-cream" />
+    <div className="absolute right-16 top-16 bottom-28 w-[930px] overflow-hidden">
+      <img src={IMG.regionMap} alt="OpenStreetMap road map of Shilphata, Diva, Mahape and the surrounding region" className="h-full w-full object-cover" />
+      <div className="absolute top-6 left-6 bg-burgundy-ink px-6 py-4 text-cream"><p className="slide-body flex items-center gap-3"><MapPin /> Shilphata region</p></div>
+      <a href={SITE_MAP_URL} target="_blank" rel="noreferrer" className="absolute bottom-0 left-0 right-0 flex justify-between bg-cream/95 p-4 slide-caption text-wine-ink"><span>© OpenStreetMap contributors</span><span>View map ↗</span></a>
     </div>
-    <div className="absolute bottom-[130px] left-[700px] flex gap-6 slide-caption text-cream/85" style={{ fontSize: 20 }}>
-      <span className="flex items-center gap-2"><span className="inline-block h-[6px] w-10 bg-cream/70" />Kalyan–Shilphata Rd / Mahape Rd</span>
-      <span className="flex items-center gap-2"><span className="inline-block h-[6px] w-10" style={{ background: "repeating-linear-gradient(90deg,#7FB4E6 0 10px,transparent 10px 16px)" }} />Metro Line 12 · under construction</span>
-    </div>
-    <p className="absolute bottom-24 left-[700px] text-[18px] text-cream/60">Illustrative map, not to scale · brochure travel times indicative, traffic dependent</p>
     <PageFooter page={3} />
   </div>;
 }
