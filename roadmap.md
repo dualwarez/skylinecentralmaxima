@@ -1,8 +1,14 @@
 # Work roadmap
 
-- [ ] Update Skyline opening, Shilphata cover, small closing-only RERA mention and visible closing logo.
-- [ ] Add sourced connectivity map and nearby destinations; label unverified distances rather than invent them.
-- [ ] Use supplied Google Maps site pin (19.1453896, 73.0480084) on the shared map.
-- [ ] Remove sell-off panel, salaries and commercial model; add relevant discussion imagery and matching exports.
-- [ ] Verify navigation, retained pricing calculator, PDF/PPTX and focused tests.
-- [ ] Rotational tower video deferred to preserve the requested credit budget.
+- [x] Update Skyline opening, Shilphata cover, small closing-only RERA mention and visible closing logo.
+- [x] Add sourced connectivity map and nearby destinations; label unverified distances rather than invent them.
+- [x] Use supplied Google Maps site pin (19.1453896, 73.0480084) on the shared map.
+- [x] Remove sell-off panel, salaries and commercial model; add relevant discussion imagery and matching exports.
+- [x] Verify navigation, retained pricing calculator, PDF/PPTX and focused tests.
+- Rotational tower video remains deferred under the earlier credit-budget decision; not part of this request.
+## Current requested changes
+- [x] Add 244 sq ft 1 RK pricing and verify the live estimate.
+- [x] Move nearby destinations after connectivity and remove visible source labels.
+- [x] Fit both footer logos with translucent backing; keep the unit mix on one line.
+- [x] Place offline arrangements last and structure shared staff as merged table rows.
+- [x] Verify matching web, PDF and PPTX output.

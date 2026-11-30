@@ -17,18 +17,18 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       {
-        title: "Central Maxima — Live the Upgrade | Shil–Mumbra Residential & Retail",
+        title: "Central Maxima — Skyline Presentation | Shilphata",
       },
       {
         name: "description",
         content:
-          "A cinematic presentation of Central Maxima — 1 & 2 BHK residences and retail spaces at the Shil–Thane crossroads, Shilphata, Navi Mumbai. RERA certificate approved.",
+          "Skyline presents Central Maxima in Shilphata: 1RK, 1 & 2 BHK homes, retail, connectivity and developer discussion pricing.",
       },
       { property: "og:title", content: "Central Maxima — Live the Upgrade" },
       {
         property: "og:description",
         content:
-          "Premium 1 & 2 BHK homes and retail spaces at the Shil–Thane crossroads, Shilphata, Navi Mumbai. RERA certificate approved.",
+          "Discover Central Maxima in Shilphata: 1RK, 1 & 2 BHK homes, retail spaces and developer discussion pricing, presented by Skyline.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

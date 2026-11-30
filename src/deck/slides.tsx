@@ -1,4 +1,4 @@
-import { TrainFront, Route, Building2, ShoppingCart, GraduationCap, Hospital, MapPin, ArrowUpRight } from "lucide-react";
+import { TrainFront, Route, Building2, ShoppingCart, GraduationCap, Hospital, MapPin } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,8 +43,8 @@ function PageFooter({ page, dark }: { page: number; dark?: boolean }) {
         dark ? "text-cream/60" : "text-wine-ink/60"
       }`}
     >
-      <span className="tracking-[0.3em] uppercase">Central Maxima</span>
-      <span className={`inline-flex items-center rounded-full px-5 py-2 ${dark ? "" : "bg-burgundy-ink"}`}>
+      <span className="inline-flex h-[84px] w-[72px] items-center justify-center rounded-md bg-burgundy-ink/55 p-2 backdrop-blur-md"><img src={IMG.centralMaximaLogo} alt="Central Maxima" className="h-full w-full object-contain" /></span>
+      <span className="inline-flex h-[64px] items-center rounded-md bg-burgundy-ink/55 px-5 py-2 backdrop-blur-md">
         <img src={IMG.skylineLogo} alt="Skyline Strategic Partner" className="h-[44px] w-auto object-contain" />
       </span>
     </div>
@@ -101,7 +101,7 @@ function CoverSlide() {
 
 const VISION_STATS = [
   { value: "2", label: "Magnificent Towers" },
-  { value: "1RK, 1 & 2", label: "BHK Homes" },
+  { value: "1RK, 1 & 2 BHK", label: "Homes" },
   { value: "Retail", label: "Commercial Spaces" },
   { value: "Jodi", label: "Flat Options" },
 ];
@@ -129,9 +129,9 @@ function VisionSlide() {
         </Reveal>
         <div className="mt-10 grid grid-cols-2 gap-x-10 gap-y-6 max-w-[760px]">
           {VISION_STATS.map((s, i) => (
-            <Reveal key={s.label} x delay={0.6 + i * 0.12}>
+            <Reveal key={s.label} x delay={0.6 + i * 0.12} className={s.label === "Homes" ? "col-span-2 row-start-2" : ""}>
               <div className="flex items-baseline gap-4 border-l-2 border-gold pl-5">
-                <span className="slide-subtitle text-burgundy">{s.value}</span>
+                <span className="slide-subtitle whitespace-nowrap text-burgundy">{s.value}</span>
                 <span className="slide-caption text-wine-ink/75 uppercase tracking-[0.14em]">
                   {s.label}
                 </span>
@@ -190,7 +190,7 @@ function NearbyDestinationsSlide() {
     <div className="absolute left-24 right-24 top-[300px] grid grid-cols-2 gap-x-20 gap-y-12">
       {NEARBY_DESTINATIONS.map((place) => {
         const Icon = place.category === "Shopping" ? ShoppingCart : place.category === "Education" ? GraduationCap : Hospital;
-        return <a href={place.source} target="_blank" rel="noreferrer" key={place.name} className="flex min-h-[220px] gap-7 border-t-2 border-gold pt-8"><Icon size={58} className="shrink-0 text-burgundy" /><div><p className="slide-kicker text-burgundy">{place.category}</p><h3 className="slide-subtitle mt-5">{place.name}</h3><p className="slide-body mt-3 text-wine-ink/70">{place.area}</p><p className="slide-caption mt-4 flex gap-2 text-burgundy">Location source <ArrowUpRight size={24}/></p></div></a>;
+        return <div key={place.name} className="flex min-h-[220px] gap-7 border-t-2 border-gold pt-8"><Icon size={58} className="shrink-0 text-burgundy" /><div><p className="slide-kicker text-burgundy">{place.category}</p><h3 className="slide-subtitle mt-5">{place.name}</h3><p className="slide-body mt-3 text-wine-ink/70">{place.area}</p></div></div>;
       })}
     </div>
     <p className="absolute bottom-24 left-24 slide-caption text-wine-ink/60">Regional destinations · road distances vary by route; confirm during the site visit</p>
@@ -519,7 +519,7 @@ function PriceDiscussionSlide() {
             <span className="slide-title-lg text-burgundy">{TOTAL_UNITS}</span>
             <span className="slide-body-lg pb-3 text-wine-ink/70">total units</span>
           </div>
-          <div className="mt-9 space-y-6">
+          <div className="mt-7 space-y-4">
             {Object.entries(UNIT_CONFIG).map(([type, details]) => (
               <div key={type} className="border-l-2 border-gold pl-6">
                 <p className="slide-body-lg font-semibold text-burgundy">{type}</p>
@@ -532,7 +532,7 @@ function PriceDiscussionSlide() {
               </div>
             ))}
           </div>
-          <p className="slide-caption mt-8 max-w-[620px] text-wine-ink/55">
+          <p className="slide-caption mt-4 max-w-[700px] text-wine-ink/55">
             Pricing basis: usable area × rate per sq ft, plus development charges.
           </p>
         </div>
@@ -547,8 +547,8 @@ function PriceDiscussionSlide() {
               <span className="slide-caption rounded-full border border-gold/40 px-5 py-2 text-gold-bright">₹ / sq ft</span>
             </div>
 
-            <div className="mt-7 grid grid-cols-2 gap-5">
-              {(["1 BHK", "2 BHK"] as const).map((type) => (
+            <div className="mt-7 grid grid-cols-3 gap-5">
+              {(Object.keys(UNIT_CONFIG) as UnitType[]).map((type) => (
                 <Button
                   key={type}
                   type="button"
@@ -691,12 +691,12 @@ function MarketingPartnersSlide() {
               <p className="slide-caption mt-2 text-cream/65">To be aligned to actuals / approved budget</p>
             </div>
             <div>
-              <p className="slide-body-lg text-cream">Offline arrangements</p>
-              <p className="slide-caption mt-2 text-cream/65">Hoardings, kiosks and print materials to be discussed</p>
-            </div>
-            <div>
               <p className="slide-body-lg text-cream">Channel partner brokerage</p>
               <p className="slide-caption mt-2 text-cream/65">As per the developer’s plan; amount to confirm</p>
+            </div>
+            <div>
+              <p className="slide-body-lg text-cream">Offline arrangements</p>
+              <p className="slide-caption mt-2 text-cream/65">Hoardings, kiosks and print materials to be discussed</p>
             </div>
           </div>
         </div>
@@ -714,9 +714,11 @@ function TeamCommercialSlide() {
     <div className="absolute left-24 right-24 top-[280px] grid grid-cols-2 gap-16">
       {teams.map((team) => <div key={team.title}><Kicker tone="wine">{team.title}</Kicker><table className="mt-5 w-full text-left"><thead className="bg-burgundy-ink text-cream"><tr><th className="px-5 py-3 slide-caption font-medium">Role</th><th className="px-5 py-3 slide-caption font-medium text-right">People</th></tr></thead><tbody>{team.rows.map((item) => <tr key={item.role} className="border-b border-gold/40"><td className={cell}>{item.role}</td><td className={`${cell} font-semibold text-right text-burgundy`}>{item.count}</td></tr>)}</tbody></table></div>)}
     </div>
-    <div className="absolute left-24 right-24 bottom-28 flex items-center gap-10 border-t-4 border-gold bg-white/70 px-8 py-5">
-      <p className="slide-kicker shrink-0 text-burgundy">Common · both phases</p>
-      {COMMON_TEAM_ROLES.map((item) => <p key={item.role} className="slide-body text-wine-ink">{item.role} <span className="font-semibold text-burgundy">· {item.count}</span></p>)}
+    <div className="absolute left-24 right-24 top-[738px]">
+      <table aria-label="Shared team deployment" className="w-full table-fixed text-left">
+        <colgroup><col className="w-1/2"/><col className="w-1/4"/><col className="w-1/4"/></colgroup>
+        <tbody>{COMMON_TEAM_ROLES.map((item) => <tr key={item.role} className="border-t border-gold/40"><th scope="row" className="px-5 py-3 slide-body font-normal text-burgundy">{item.role}</th><td colSpan={2} className="border-l border-gold/40 bg-gold/10 px-5 py-3 text-center slide-body font-semibold text-burgundy">{item.count}</td></tr>)}</tbody>
+      </table>
     </div>
     <PageFooter page={13} />
   </div>;
@@ -845,10 +847,10 @@ function ClosingSlide() {
           </div>
         </Reveal>
       </div>
-      <div className="absolute inset-x-0 bottom-0 z-20 flex h-48 items-center justify-between gap-12 bg-burgundy-ink px-24 text-cream">
+      <div className="absolute inset-x-0 bottom-0 z-20 flex h-48 items-center justify-between gap-12 bg-burgundy-ink/85 px-24 text-cream">
         <div className="max-w-[1220px] pb-2">
           <p className="slide-page text-cream/65">{DISCLAIMER}</p>
-          <p className="slide-page mt-3 text-cream/60">19 / 19</p>
+          <img src={IMG.centralMaximaLogo} alt="Central Maxima" className="mt-3 h-[72px] w-[50px] object-contain" />
         </div>
         <div className="flex h-20 w-[250px] shrink-0 items-center justify-center pb-2">
           <img
@@ -869,6 +871,7 @@ export const SLIDES = [
   { id: "cover", title: "Central Maxima", Component: CoverSlide },
   { id: "vision", title: "One Address. Multiple Possibilities.", Component: VisionSlide },
   { id: "connectivity", title: "At the Shil–Thane Crossroads", Component: ConnectivitySlide },
+  { id: "nearby", title: "Everyday Destinations", Component: NearbyDestinationsSlide },
   { id: "homes", title: "Room for the Way You Live", Component: HomesSlide },
   { id: "plan-1bhk", title: "1BHK Floor Plans", Component: () => (
       <PlanSlide
@@ -895,7 +898,6 @@ export const SLIDES = [
   { id: "amenities", title: "A Better Rhythm to Everyday Life", Component: AmenitiesSlide },
   { id: "retail", title: "A Place for Business to Be Seen", Component: RetailSlide },
   { id: "growth", title: "Maximum Growth", Component: GrowthSlide },
-  { id: "nearby", title: "Everyday Destinations", Component: NearbyDestinationsSlide },
   { id: "discussion-pricing", title: "Developer Discussion · Unit Pricing", Component: PriceDiscussionSlide },
   { id: "discussion-sales", title: "Sales Strategy · Price Steps", Component: SalesStrategySlide },
   { id: "discussion-marketing", title: "Marketing & Channel Partners", Component: MarketingPartnersSlide },

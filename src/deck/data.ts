@@ -1,5 +1,6 @@
 // Central Maxima deck content + asset pointers.
 // Asset pointers resolve to CDN URLs; the two cinematic images are regular imports.
+import centralMaximaLogo from "@/assets/central-maxima-logo.asset.json";
 import skylineOpening from "@/assets/skyline-opening.asset.json";
 import channelPartners from "@/assets/channel-partners.asset.json";
 import salesOffice from "@/assets/sales-office.asset.json";
@@ -32,6 +33,7 @@ type Pointer = { url: string; original_filename: string };
 const p = (a: Pointer) => a.url;
 
 export const IMG = {
+  centralMaximaLogo: centralMaximaLogo.url,
   skylineOpening: skylineOpening.url,
   channelPartners: channelPartners.url,
   salesOffice: salesOffice.url,
@@ -65,13 +67,13 @@ export const SLIDE_TITLES = [
   "Central Maxima",
   "One Address. Multiple Possibilities.",
   "At the Shil–Thane Crossroads",
+  "Everyday Destinations",
   "Room for the Way You Live",
   "1BHK Floor Plans",
   "2BHK Floor Plans",
   "A Better Rhythm to Everyday Life",
   "A Place for Business to Be Seen",
   "Maximum Growth",
-  "Everyday Destinations",
   "Developer Discussion · Unit Pricing",
   "Sales Strategy · Price Steps",
   "Marketing & Channel Partners",
@@ -83,6 +85,7 @@ export const SLIDE_TITLES = [
 ];
 
 export const UNIT_CONFIG = {
+  "1 RK": { areasSqFt: [244], developmentChargeLakhs: 3 },
   "1 BHK": { areasSqFt: [372, 428, 447], developmentChargeLakhs: 3 },
   "2 BHK": { areasSqFt: [556, 572, 581], developmentChargeLakhs: 4 },
 } as const;
