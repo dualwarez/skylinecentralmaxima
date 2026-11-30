@@ -218,7 +218,7 @@ export const DISCLAIMER =
 // "approx" = alternate/approximate mapped route. Angles are schematic placement only, not true bearings.
 export const NEARBY_DESTINATIONS = [
   { category: "Education", name: "Guardian School", km: 2.5, angle: 200 },
-  { category: "Education", name: "Om Public School", km: 3.2, angle: 165 },
+  { category: "Education", name: "Om Public School", km: 3.2, angle: 345 },
   { category: "Shopping", name: "Lodha Xperia Mall", km: 4.4, angle: 70 },
   { category: "Education", name: "Lodha World School", km: 4.4, angle: 115 },
   { category: "Education", name: "Moonstar Global School", km: 4.6, angle: 245 },
