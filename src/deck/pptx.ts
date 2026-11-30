@@ -3,7 +3,7 @@
 import JSZip from "jszip";
 import {
   AMENITIES,
-  NEARBY_DESTINATIONS, METRO_SOURCE, SALES_BATCHES, COMMON_TEAM_ROLES, INITIAL_TEAM_ROLES, TEAM_ROLES_AFTER_36, MARKETING_CHANNELS, SITE_SUPPORT_ITEMS, SKYLINE_PROPOSED_ROLES, DEVELOPER_ALIGNMENT_ITEMS, UNIT_CONFIG, DEFAULT_RATE_PER_SQFT, TOTAL_UNITS, calculateUnitQuote,
+  NEARBY_DESTINATIONS, FUTURE_LINKS, SALES_BATCHES, COMMON_TEAM_ROLES, INITIAL_TEAM_ROLES, TEAM_ROLES_AFTER_36, MARKETING_CHANNELS, SITE_SUPPORT_ITEMS, SKYLINE_PROPOSED_ROLES, DEVELOPER_ALIGNMENT_ITEMS, UNIT_CONFIG, DEFAULT_RATE_PER_SQFT, TOTAL_UNITS, calculateUnitQuote,
   DISCLAIMER,
   HOME_FEATURES,
   IMG,
@@ -142,20 +142,30 @@ export async function exportPptx(): Promise<Blob> {
       T(s, t.place, { x: 0.7, y, w: 4.6, h: 0.7, fontSize: 19, color: C.cream, valign: "middle" });
       T(s, `${t.minutes} min`, { x: 5.3, y, w: 1.8, h: 0.7, fontSize: 26, color: C.goldBright, bold: true, align: "right", valign: "middle" });
     });
-    T(s, "Upcoming Metro Line 12 · Kalyan–Taloja · under construction. MMRDA: 23.57 km, 19 planned stations. Brochure travel times are indicative and traffic dependent. © OpenStreetMap contributors.", { x: 0.7, y: 6.2, w: 6.4, h: 1.1, fontSize: 13, color: C.cream, transparency: 20 });
+    T(s, "Future links: " + FUTURE_LINKS.map((f) => `${f.name} (${f.status.toLowerCase()})`).join(" · ") + ". Brochure travel times are indicative. © OpenStreetMap contributors.", { x: 0.7, y: 6.2, w: 6.4, h: 1.1, fontSize: 13, color: C.cream, transparency: 20 });
   }
 
   {
     const s = add(); s.background = { color: C.cream };
-    T(s, "Everyday essentials. Established destinations.", { x: 0.7, y: 0.7, w: 12, h: 1.0, fontSize: 34, color: C.burgundy, bold: true });
-    T(s, "Around Shilphata · regional destinations", { x: 0.7, y: 1.85, w: 12, h: 0.6, fontSize: 14, color: C.wineInk });
-    NEARBY_DESTINATIONS.forEach((place, i) => {
-      const x = 0.7 + (i % 2) * 6.3, y = 2.8 + Math.floor(i / 2) * 1.85;
-      T(s, place.category.toUpperCase(), { x, y, w: 5.8, h: 0.3, fontSize: 12, color: C.burgundy });
-      T(s, place.name, { x, y: y + 0.4, w: 5.8, h: 0.6, fontSize: 25, color: C.wineInk });
-      T(s, place.area, { x, y: y + 1.05, w: 5.8, h: 0.45, fontSize: 14, color: C.wineInk });
+    T(s, "Everything, within reach.", { x: 0.7, y: 0.6, w: 6, h: 0.9, fontSize: 32, color: C.burgundy, bold: true });
+    T(s, "Approx. road distances from the project pin", { x: 0.7, y: 1.45, w: 6, h: 0.4, fontSize: 13, color: C.wineInk });
+    NEARBY_DESTINATIONS.forEach((d, i) => {
+      const x = 0.7 + (i % 2) * 3.1, y = 2.0 + Math.floor(i / 2) * 0.58;
+      T(s, d.name, { x, y, w: 2.3, h: 0.5, fontSize: 11, color: C.wineInk, valign: "middle" });
+      T(s, `${"approx" in d ? "~" : ""}${d.km} km`, { x: x + 2.2, y, w: 0.8, h: 0.5, fontSize: 12, color: C.burgundy, bold: true, align: "right", valign: "middle" });
     });
-    T(s, "Regional destinations · road distances vary by route; confirm during the site visit.", { x: 0.7, y: 6.85, w: 12, h: 0.3, fontSize: 11, color: C.wineInk });
+    const cx = 10.1, cy = 3.75, R = 2.9;
+    [5, 10, 15].forEach((k) => { const r = (k / 15) * R; s.addShape("ellipse", { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, line: { color: C.gold, width: 1, dashType: "dash" } }); T(s, `${k} km`, { x: cx + 0.05, y: cy - r - 0.25, w: 0.8, h: 0.25, fontSize: 9, color: C.burgundy }); });
+    NEARBY_DESTINATIONS.filter((d) => d.km <= 15).forEach((d) => {
+      const r = (d.km / 15) * R, t = (d.angle * Math.PI) / 180, x = cx + r * Math.cos(t), y = cy + r * Math.sin(t);
+      s.addShape("ellipse", { x: x - 0.09, y: y - 0.09, w: 0.18, h: 0.18, fill: { color: C.burgundy } });
+      const right = Math.cos(t) >= 0;
+      T(s, `${d.name.split(",")[0]} · ${d.km} km`, { x: right ? x + 0.12 : x - 2.12, y: y - 0.15, w: 2, h: 0.3, fontSize: 8, color: C.wineInk, align: right ? "left" : "right" });
+    });
+    s.addShape("ellipse", { x: cx - 0.3, y: cy - 0.3, w: 0.6, h: 0.6, fill: { color: C.burgundy }, line: { color: C.gold, width: 3 } });
+    T(s, "CENTRAL MAXIMA", { x: cx - 1, y: cy + 0.32, w: 2, h: 0.3, fontSize: 10, color: C.burgundy, bold: true, align: "center" });
+    T(s, "Navi Mumbai Intl. Airport · ~25 km by road", { x: 7.3, y: 6.85, w: 5, h: 0.3, fontSize: 10, color: C.burgundy, bold: true });
+    T(s, "Checked 30 Nov 2026 from pin 42WX+55M · ~ alternate route · rings to scale, directions illustrative.", { x: 0.7, y: 6.85, w: 6.3, h: 0.3, fontSize: 9, color: C.wineInk });
   }
 
   /* 04 · Homes */

@@ -214,11 +214,30 @@ export const AMENITIES = [
 export const DISCLAIMER =
   "Disclaimer: This presentation is for informational purposes only based on the project brochure. Infrastructure details are based on current MMRDA plans. For final details, please refer to the official RERA registration and sales agreement.";
 
+// Approx. Google Maps road distances from the project pin (42WX+55M), checked 30 Nov 2026 (developer location sheet).
+// "approx" = alternate/approximate mapped route. Angles are schematic placement only, not true bearings.
 export const NEARBY_DESTINATIONS = [
-  { category: "Shopping", name: "Reliance SMART Bazaar", area: "Shilphata Road · near Fire Brigade Shil", source: "https://stores.reliancesmartbazaar.com/reliance-smart-bazaar-hypermarket-shilphata-thane-329014/Home" },
-  { category: "Education", name: "Pawar Public School", area: "Casa Rio · Palava · Kalyan–Shilphata Road", source: "https://exa.ai/library/place/x2l1d4c3msd" },
-  { category: "Education", name: "Rizvi Convent School", area: "Shilphata–Mahape Road", source: "https://exa.ai/library/places?ids=0jb2gspfvnq%2Cb6rty5kjkj7%2Cbvz7h7hkldn%2Cblcfkp73hn8%2Cwsm1ll1pkvt%2Cykvqvmg5jb6%2Cdhqb93096pk%2C23k78f0x5nk%2Cbvm77jyntkl%2C7bvt92cx845" },
-  { category: "Healthcare", name: "Fatima Memorial Hospital", area: "Diva–Shil Road · Shilphata", source: "https://exa.ai/library/places?ids=0jb2gspfvnq%2Cb6rty5kjkj7%2Cbvz7h7hkldn%2Cblcfkp73hn8%2Cwsm1ll1pkvt%2Cykvqvmg5jb6%2Cdhqb93096pk%2C23k78f0x5nk%2Cbvm77jyntkl%2C7bvt92cx845" },
+  { category: "Education", name: "Guardian School", km: 2.5, angle: 200 },
+  { category: "Education", name: "Om Public School", km: 3.2, angle: 165 },
+  { category: "Shopping", name: "Lodha Xperia Mall", km: 4.4, angle: 70 },
+  { category: "Education", name: "Lodha World School", km: 4.4, angle: 115 },
+  { category: "Education", name: "Moonstar Global School", km: 4.6, angle: 245 },
+  { category: "Shopping", name: "SMART Bazaar", km: 5.1, approx: true, angle: 20 },
+  { category: "Healthcare", name: "GHC Hospitals, Kausa", km: 5.7, approx: true, angle: 330 },
+  { category: "Education", name: "Pawar Public School", km: 6.1, approx: true, angle: 150 },
+  { category: "Rail", name: "Diva Junction", km: 6.5, approx: true, angle: 275 },
+  { category: "Healthcare", name: "Jupiter Hospital, Dombivli", km: 7.5, approx: true, angle: 95 },
+  { category: "Shopping", name: "DMart, Dombivli East", km: 7.8, angle: 45 },
+  { category: "Rail", name: "Dombivli Station", km: 11.3, angle: 75 },
+  { category: "Shopping", name: "Vijay Sales", km: 11.7, angle: 175 },
+  { category: "Shopping", name: "Metro Junction Mall", km: 14.1, angle: 125 },
+  { category: "Airport", name: "Navi Mumbai Intl. Airport", km: 25, approx: true, angle: 210 },
+] as const;
+
+export const FUTURE_LINKS = [
+  { tag: "M12", name: "MMRDA Metro Line 12", detail: "23.57 km elevated Kalyan–Taloja corridor via Dombivli MIDC, Nilje and Taloja", status: "Under construction" },
+  { tag: "ELV", name: "Airoli–Katai Naka Road", detail: "Phases 1–2 towards Mumbra in final-stage finishing; Katai leg projected late 2028", status: "Opening date TBD" },
+  { tag: "HSR", name: "Bullet Train · Thane Station", detail: "Mumbai–Ahmedabad HSR; Thane station site approx. 11.6 km by road", status: "Under construction" },
 ] as const;
 export const METRO_SOURCE = "http://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview";
 
