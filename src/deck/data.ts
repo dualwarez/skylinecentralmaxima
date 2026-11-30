@@ -75,6 +75,7 @@ export const SLIDE_TITLES = [
   "A Place for Business to Be Seen",
   "Maximum Growth",
   "Developer Discussion · Unit Pricing",
+  "Competition · Shilphata Benchmark",
   "Sales Strategy · Price Steps",
   "Marketing & Channel Partners",
   "Team Deployment",
@@ -181,7 +182,39 @@ export const TRAVEL_TIMES = [
   { place: "Diva Junction", minutes: 12 },
   { place: "Mahape Business District", minutes: 18 },
   { place: "Airoli IT Parks", minutes: 22 },
-];
+  { place: "Dombivli Railway Station", km: 11.3 },
+  { place: "Navi Mumbai Intl. Airport", km: 25, approx: true },
+] as { place: string; minutes?: number; km?: number; approx?: boolean }[];
+
+export const travelValue = (t: (typeof TRAVEL_TIMES)[number]) =>
+  t.minutes !== undefined ? { value: String(t.minutes), unit: "min" } : { value: `${t.approx ? "~" : ""}${t.km}`, unit: "km" };
+
+// From "Central Maxima vs 6 Shil-Phata Competitors" (user PDF). Rival quotes are public, mostly carpet, not like-for-like.
+export const COMPETITORS = [
+  { name: "Haware My First Home Ph 2", price: "₹36.0L 1BHK · ₹43.55L 2BHK", possession: "Late 2030", edge: "Lowest headline price; earlier delivery" },
+  { name: "Lotus Urban Hills Ph 1", price: "₹38.4L 1BHK · ₹45.0L 2BHK", possession: "Oct 2028", edge: "Cheapest 2BHK; earliest possession" },
+  { name: "Arihant Avanti Palace", price: "₹39.69–66.02L", possession: "Dec 2031", edge: "Arihant brand; full clubhouse" },
+  { name: "Provident Palm Vista", price: "₹43.72L+ 1BHK", possession: "Oct 2028", edge: "Puravankara trust and scale" },
+  { name: "Param Virat Skyros", price: "On request", possession: "2030–Apr 2031", edge: "Larger carpet; 1/2/3 BHK mix" },
+  { name: "Arihant Aarohi Ph I", price: "On request", possession: "Ready", edge: "Ready to move — no wait" },
+] as const;
+export const OUR_EDGE = [
+  "₹27.4L 1RK — the only sub-₹30L entry; widest buyer funnel",
+  "581 sq ft usable 2BHK vs 450 sq ft carpet rivals",
+  "Jodi flats plus road-facing retail at a Grade A node",
+  "Metro Line 12 and Kalyan–Shilphata corridor upside",
+] as const;
+export const THEIR_EDGE = [
+  "Puravankara / Arihant brand trust",
+  "Possession 2028–2031 vs our indicative Dec 2032",
+  "Larger carpet numbers on paper (up to 705 sq ft)",
+] as const;
+export const BETTER_PLAN = [
+  { step: "Publish the proof pack", detail: "Dated all-in cost sheet + usable-vs-carpet plan card per unit", when: "15 days" },
+  { step: "Build a verified battlecard", detail: "Dated quote, phase, RERA ID and progress for every rival", when: "30 days" },
+  { step: "Sell the entry funnel", detail: "Lead with ₹/usable sq ft and 1RK; CLP + price protection for 2032", when: "90 days" },
+] as const;
+export const CP_BROKERAGE_NOTE = "CP brokerage: Puravankara 3% · Arihant 2.5% · Urban 2.5% · Central ≈3% — match the market, pay only on booked, registered sales.";
 
 export const HOME_FEATURES = {
   bhk1: [

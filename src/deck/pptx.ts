@@ -3,7 +3,7 @@
 import JSZip from "jszip";
 import {
   AMENITIES,
-  NEARBY_DESTINATIONS, FUTURE_LINKS, SALES_BATCHES, COMMON_TEAM_ROLES, INITIAL_TEAM_ROLES, TEAM_ROLES_AFTER_36, MARKETING_CHANNELS, SITE_SUPPORT_ITEMS, SKYLINE_PROPOSED_ROLES, DEVELOPER_ALIGNMENT_ITEMS, UNIT_CONFIG, DEFAULT_RATE_PER_SQFT, TOTAL_UNITS, calculateUnitQuote,
+  NEARBY_DESTINATIONS, FUTURE_LINKS, COMPETITORS, OUR_EDGE, THEIR_EDGE, BETTER_PLAN, CP_BROKERAGE_NOTE, travelValue, SALES_BATCHES, COMMON_TEAM_ROLES, INITIAL_TEAM_ROLES, TEAM_ROLES_AFTER_36, MARKETING_CHANNELS, SITE_SUPPORT_ITEMS, SKYLINE_PROPOSED_ROLES, DEVELOPER_ALIGNMENT_ITEMS, UNIT_CONFIG, DEFAULT_RATE_PER_SQFT, TOTAL_UNITS, calculateUnitQuote,
   DISCLAIMER,
   HOME_FEATURES,
   IMG,
@@ -138,9 +138,10 @@ export async function exportPptx(): Promise<Blob> {
     T(s, "REGIONAL GROWTH CORRIDOR", { x: 0.7, y: 1.0, w: 6, h: 0.4, fontSize: 12, color: C.gold, charSpacing: 4, bold: true });
     T(s, "At the Shil–Thane crossroads", { x: 0.65, y: 1.4, w: 7, h: 1.0, fontSize: 38, color: C.cream, bold: true });
     TRAVEL_TIMES.forEach((t, i) => {
-      const y = 2.7 + i * 0.85;
-      T(s, t.place, { x: 0.7, y, w: 4.6, h: 0.7, fontSize: 19, color: C.cream, valign: "middle" });
-      T(s, `${t.minutes} min`, { x: 5.3, y, w: 1.8, h: 0.7, fontSize: 26, color: C.goldBright, bold: true, align: "right", valign: "middle" });
+      const y = 2.5 + i * 0.6;
+      T(s, t.place, { x: 0.7, y, w: 4.6, h: 0.55, fontSize: 17, color: C.cream, valign: "middle" });
+      const v = travelValue(t);
+      T(s, `${v.value} ${v.unit}`, { x: 5.3, y, w: 1.8, h: 0.55, fontSize: 22, color: C.goldBright, bold: true, align: "right", valign: "middle" });
     });
     T(s, "Future links: " + FUTURE_LINKS.map((f) => `${f.name} (${f.status.toLowerCase()})`).join(" · ") + ". Brochure travel times are indicative. © OpenStreetMap contributors.", { x: 0.7, y: 6.2, w: 6.4, h: 1.1, fontSize: 13, color: C.cream, transparency: 20 });
   }
@@ -263,6 +264,32 @@ export async function exportPptx(): Promise<Blob> {
 ₹${(quote.totalRupees / 100000).toFixed(2)} lakh`, { x: 7.0, y, w: 5.5, h: 0.95, fontSize: 24, color: C.burgundy });
     });
     T(s, "Usable area × ₹10,000 per sq ft + development charges", { x: 0.7, y: 6.45, w: 12, h: 0.3, fontSize: 12, color: C.wineInk });
+  }
+  {
+    const s = add(); s.background = { color: C.cream };
+    discussionHeading(s, "Same road, seven choices", "Competition · where rivals win, where we win, and how we pull ahead in 90 days");
+    const hdr = { bold: true, color: C.cream, fill: { color: C.burgundy }, fontSize: 11 };
+    s.addTable([
+      ["Competitor", "Published price", "Possession", "Their edge"].map((t) => ({ text: t, options: hdr })),
+      ...COMPETITORS.map((c) => [
+        { text: c.name, options: { bold: true, color: C.burgundy, fontSize: 11 } },
+        { text: c.price, options: { fontSize: 10, color: C.wineInk } },
+        { text: c.possession, options: { fontSize: 10, color: C.wineInk } },
+        { text: c.edge, options: { fontSize: 10, color: C.wineInk } },
+      ]),
+    ], { x: 0.7, y: 2.6, w: 6.6, colW: [1.9, 1.7, 1.1, 1.9], rowH: 0.48, border: { type: "solid", color: C.gold, pt: 0.5 }, fontFace: "Aptos" });
+    T(s, "Rival quotes are public, mostly carpet area, excluding charges — not like-for-like.", { x: 0.7, y: 6.05, w: 6.6, h: 0.3, fontSize: 9, color: C.wineInk });
+    s.addShape("rect", { x: 7.6, y: 2.6, w: 5.1, h: 1.75, fill: { color: C.ink } });
+    T(s, "OUR EDGE — SELL THIS FIRST", { x: 7.8, y: 2.65, w: 4.8, h: 0.35, fontSize: 11, color: C.gold, bold: true, charSpacing: 2 });
+    T(s, OUR_EDGE.map((e) => "✦ " + e).join("\n"), { x: 7.8, y: 3.0, w: 4.8, h: 1.3, fontSize: 11, color: C.cream, valign: "top" });
+    T(s, "THEIR EDGE — ACCEPT, DON'T DENY", { x: 7.6, y: 4.45, w: 5.1, h: 0.3, fontSize: 11, color: C.burgundy, bold: true, charSpacing: 2 });
+    T(s, THEIR_EDGE.map((e) => "— " + e).join("\n"), { x: 7.6, y: 4.75, w: 5.1, h: 0.75, fontSize: 10, color: C.wineInk, valign: "top" });
+    BETTER_PLAN.forEach((b, i) => {
+      const x = 7.6 + i * 1.72;
+      s.addShape("rect", { x, y: 5.6, w: 1.62, h: 1.05, fill: { color: "FFFFFF" }, line: { color: C.burgundy, width: 1 } });
+      T(s, `0${i + 1} · ${b.when}\n${b.step}`, { x: x + 0.05, y: 5.62, w: 1.52, h: 1.0, fontSize: 9, color: C.burgundy, bold: true, valign: "top" });
+    });
+    T(s, CP_BROKERAGE_NOTE, { x: 0.7, y: 6.4, w: 6.6, h: 0.45, fontSize: 9, color: C.wineInk });
   }
   {
     const s = add(); s.background = { color: C.cream };

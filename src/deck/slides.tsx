@@ -6,6 +6,7 @@ import { useCountUp } from "@/deck/ScaledSlide";
 import {
   AMENITIES,
   NEARBY_DESTINATIONS,
+  COMPETITORS, OUR_EDGE, THEIR_EDGE, BETTER_PLAN, CP_BROKERAGE_NOTE, travelValue,
   FUTURE_LINKS,
   SITE_MAP_URL,
   calculateUnitQuote,
@@ -163,19 +164,20 @@ function VisionSlide() {
 /* ---------- 03 · Connectivity ---------- */
 
 function ConnectivitySlide() {
-  const icons = [Route, TrainFront, Building2, Building2];
+  const icons = [Route, TrainFront, Building2, Building2, TrainFront, Plane];
   return <div className="slide-content bg-cream text-wine-ink">
     <div className="absolute left-24 top-16 w-[750px]">
       <Kicker tone="wine">Connected Shilphata</Kicker>
       <h2 className="slide-title mt-6 text-burgundy">An address that connects.</h2>
-      <div className="mt-8 space-y-1">{TRAVEL_TIMES.map((t, i) => {
+      <div className="mt-6 space-y-0">{TRAVEL_TIMES.map((t, i) => {
         const Icon = icons[i] ?? Route;
-        return <div key={t.place} className="flex items-center gap-5 border-b border-gold/40 py-4">
-          <Icon size={40} className="shrink-0 text-burgundy" />
-          <span className="slide-body flex-1">{t.place}</span><span className="slide-subtitle text-burgundy">{t.minutes}<small className="slide-caption ml-2">min</small></span>
+        const v = travelValue(t);
+        return <div key={t.place} className="flex items-center gap-5 border-b border-gold/40 py-[10px]">
+          <Icon size={36} className="shrink-0 text-burgundy" />
+          <span className="slide-body flex-1">{t.place}</span><span className="slide-subtitle text-burgundy" style={{ fontSize: 44 }}>{v.value}<small className="slide-caption ml-2">{v.unit}</small></span>
         </div>;
       })}</div>
-      <p className="slide-caption mt-3 text-wine-ink/60">Brochure travel times · indicative, traffic dependent</p>
+      <p className="slide-caption mt-3 text-wine-ink/60">Brochure travel times · km = approx. road distance from site</p>
       <div className="mt-8 border-l-4 border-gold pl-6">
         <p className="slide-kicker text-burgundy">Looking ahead · future links</p>
         <div className="mt-4 space-y-4">{FUTURE_LINKS.map((f) => <div key={f.tag} className="flex items-start gap-4">
@@ -688,12 +690,53 @@ function PriceDiscussionSlide() {
   );
 }
 
+function CompetitionSlide() {
+  return (
+    <div className="slide-content bg-cream text-wine-ink">
+      <DiscussionHeader
+        chapter="COMPETITION · SHILPHATA"
+        title="Same road, seven choices"
+        subtitle="Where rivals win, where we win, and how we pull ahead in the next 90 days."
+      />
+      <div className="absolute left-24 top-[300px] w-[900px]">
+        <table className="w-full border-collapse text-left">
+          <thead><tr className="bg-burgundy text-cream">{["Competitor", "Published price", "Possession", "Their edge"].map((h) => <th key={h} className="px-4 py-3 slide-chrome font-semibold">{h}</th>)}</tr></thead>
+          <tbody>{COMPETITORS.map((c) => <tr key={c.name} className="border-b border-gold/40 odd:bg-white/60">
+            <td className="px-4 py-[14px] font-semibold text-burgundy" style={{ fontSize: 21 }}>{c.name}</td>
+            <td className="px-4 py-[14px]" style={{ fontSize: 19 }}>{c.price}</td>
+            <td className="px-4 py-[14px] whitespace-nowrap" style={{ fontSize: 19 }}>{c.possession}</td>
+            <td className="px-4 py-[14px] text-wine-ink/80" style={{ fontSize: 19 }}>{c.edge}</td>
+          </tr>)}</tbody>
+        </table>
+        <p className="mt-4 text-wine-ink/60" style={{ fontSize: 17 }}>Rival quotes are public, mostly carpet area, excluding charges — not like-for-like. Central Maxima figures indicative.</p>
+      </div>
+      <div className="absolute right-24 top-[300px] w-[760px] space-y-5">
+        <div className="bg-burgundy-ink px-7 py-5 text-cream">
+          <p className="slide-kicker text-gold">Our edge — sell this first</p>
+          <ul className="mt-3 space-y-2">{OUR_EDGE.map((e) => <li key={e} className="flex gap-3" style={{ fontSize: 21 }}><span className="text-gold">✦</span>{e}</li>)}</ul>
+        </div>
+        <div className="border-l-4 border-gold bg-white/70 px-7 py-4">
+          <p className="slide-kicker text-burgundy">Their edge — accept, don't deny</p>
+          <ul className="mt-2 space-y-1">{THEIR_EDGE.map((e) => <li key={e} style={{ fontSize: 19 }}>— {e}</li>)}</ul>
+        </div>
+        <div className="grid grid-cols-3 gap-3">{BETTER_PLAN.map((b, i) => <div key={b.step} className="border-t-4 border-burgundy bg-white/70 px-4 py-3">
+          <p className="slide-chrome font-semibold text-burgundy">0{i + 1} · {b.when}</p>
+          <p className="mt-1 font-semibold" style={{ fontSize: 19 }}>{b.step}</p>
+          <p className="mt-1 text-wine-ink/70" style={{ fontSize: 15 }}>{b.detail}</p>
+        </div>)}</div>
+        <p className="text-wine-ink/70" style={{ fontSize: 16 }}>{CP_BROKERAGE_NOTE}</p>
+      </div>
+      <PageFooter page={11} />
+    </div>
+  );
+}
+
 function SalesStrategySlide() {
 
   return (
     <div className="slide-content bg-cream text-wine-ink">
       <DiscussionHeader
-        chapter="02 / 06 · SALES STRATEGY"
+        chapter="03 / 07 · SALES STRATEGY"
         title="A measured release, with room to grow"
         subtitle="Jan 2027 to Jan 2028 — the rate rises by ₹500 per sq ft at each 35-unit step."
       />
@@ -949,6 +992,7 @@ export const SLIDES = [
   { id: "retail", title: "A Place for Business to Be Seen", Component: RetailSlide },
   { id: "growth", title: "Maximum Growth", Component: GrowthSlide },
   { id: "discussion-pricing", title: "Developer Discussion · Unit Pricing", Component: PriceDiscussionSlide },
+  { id: "discussion-competition", title: "Competition · Shilphata Benchmark", Component: CompetitionSlide },
   { id: "discussion-sales", title: "Sales Strategy · Price Steps", Component: SalesStrategySlide },
   { id: "discussion-marketing", title: "Marketing & Channel Partners", Component: MarketingPartnersSlide },
   { id: "discussion-team", title: "Team Deployment", Component: TeamCommercialSlide },
