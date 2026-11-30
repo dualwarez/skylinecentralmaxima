@@ -14,6 +14,7 @@ import {
   DEVELOPER_ALIGNMENT_ITEMS,
   HOME_FEATURES,
   IMG,
+  COMMON_TEAM_ROLES,
   INITIAL_TEAM_ROLES,
   MARKETING_CHANNELS,
   RETAIL_POINTS,
@@ -43,7 +44,9 @@ function PageFooter({ page, dark }: { page: number; dark?: boolean }) {
       }`}
     >
       <span className="tracking-[0.3em] uppercase">Central Maxima</span>
-      <span className="slide-page">{String(page + (page >= 10 ? 2 : 1)).padStart(2, "0")} / 19</span>
+      <span className={`inline-flex items-center rounded-full px-5 py-2 ${dark ? "" : "bg-burgundy-ink"}`}>
+        <img src={IMG.skylineLogo} alt="Skyline Strategic Partner" className="h-[44px] w-auto object-contain" />
+      </span>
     </div>
   );
 }
@@ -98,7 +101,7 @@ function CoverSlide() {
 
 const VISION_STATS = [
   { value: "2", label: "Magnificent Towers" },
-  { value: "1 & 2", label: "BHK Homes" },
+  { value: "1RK, 1 & 2", label: "BHK Homes" },
   { value: "Retail", label: "Commercial Spaces" },
   { value: "Jodi", label: "Flat Options" },
 ];
@@ -642,13 +645,14 @@ function SalesStrategySlide() {
       <DiscussionHeader
         chapter="02 / 06 · SALES STRATEGY"
         title="A measured release, with room to grow"
-        subtitle="The proposed rate rises by ₹500 per sq ft at each 35-unit step. The supplied schedule currently covers units 1–175."
+        subtitle="Jan 2027 to Jan 2028 — the rate rises by ₹500 per sq ft at each 35-unit step."
       />
       <div className="absolute left-24 right-24 top-[300px]">
         <div className="grid grid-cols-5 gap-5">
           {SALES_BATCHES.map((batch, i) => (
             <div key={batch.label} className="min-h-[245px] border-t-4 border-gold bg-white/70 px-6 py-7 shadow-sm">
               <p className="slide-caption text-wine-ink/55">STEP {String(i + 1).padStart(2, "0")}</p>
+              <p className="slide-caption mt-2 font-semibold text-burgundy">{batch.period}</p>
               <p className="slide-body mt-5 text-wine-ink">{batch.label}</p>
               <p className="slide-subtitle mt-5 text-burgundy">₹{batch.rate.toLocaleString("en-IN")}</p>
               <p className="slide-caption mt-1 text-wine-ink/60">per sq ft</p>
@@ -674,25 +678,26 @@ function MarketingPartnersSlide() {
         <p className="slide-caption mt-3 text-cream/55">03 / 06 · MARKETING &amp; CHANNEL PARTNERS</p>
         <h2 className="slide-title mt-5 text-cream">Build reach, align the spend</h2>
       </div>
-      <div className="absolute left-[49%] right-24 top-[320px] grid grid-cols-2 gap-12">
+      <div className="absolute left-[49%] right-24 top-[290px] grid grid-cols-2 gap-12">
         <div>
           <p className="slide-kicker mb-6 text-gold-bright">Proposed channels</p>
           <ListRows items={MARKETING_CHANNELS} dark />
         </div>
         <div className="border-l border-gold/40 pl-10">
           <p className="slide-kicker mb-6 text-gold-bright">For developer alignment</p>
-          <div className="space-y-8">
+          <div className="space-y-6">
             <div>
               <p className="slide-body-lg text-cream">Marketing spend</p>
               <p className="slide-caption mt-2 text-cream/65">To be aligned to actuals / approved budget</p>
             </div>
             <div>
+              <p className="slide-body-lg text-cream">Offline arrangements</p>
+              <p className="slide-caption mt-2 text-cream/65">Hoardings, kiosks and print materials to be discussed</p>
+            </div>
+            <div>
               <p className="slide-body-lg text-cream">Channel partner brokerage</p>
               <p className="slide-caption mt-2 text-cream/65">As per the developer’s plan; amount to confirm</p>
             </div>
-          </div>
-          <div className="mt-10 inline-flex items-center gap-4 border border-gold/40 px-6 py-4 slide-caption text-gold-bright">
-            Actuals and brokerage remain open for discussion
           </div>
         </div>
       </div>
@@ -703,10 +708,15 @@ function MarketingPartnersSlide() {
 
 function TeamCommercialSlide() {
   const teams = [{ title: "First 35 units", rows: INITIAL_TEAM_ROLES }, { title: "From unit 36", rows: TEAM_ROLES_AFTER_36 }];
+  const cell = "px-5 py-3 slide-body";
   return <div className="slide-content bg-cream text-wine-ink">
     <DiscussionHeader chapter="04 / 06 · TEAM DEPLOYMENT" title="Scale the team with the sales milestone" subtitle="Proposed staffing for the initial release and the next phase." />
-    <div className="absolute left-24 right-24 top-[300px] grid grid-cols-2 gap-16">
-      {teams.map((team) => <div key={team.title}><Kicker tone="wine">{team.title}</Kicker><table className="mt-8 w-full text-left"><thead className="bg-burgundy-ink text-cream"><tr><th className="p-5 slide-caption font-medium">Role</th><th className="p-5 slide-caption font-medium text-right">People</th></tr></thead><tbody>{team.rows.map((item) => <tr key={item.role} className="border-b border-gold/40"><td className="px-5 py-5 slide-body">{item.role}</td><td className="px-5 py-5 slide-body font-semibold text-right text-burgundy">{item.count}</td></tr>)}</tbody></table></div>)}
+    <div className="absolute left-24 right-24 top-[280px] grid grid-cols-2 gap-16">
+      {teams.map((team) => <div key={team.title}><Kicker tone="wine">{team.title}</Kicker><table className="mt-5 w-full text-left"><thead className="bg-burgundy-ink text-cream"><tr><th className="px-5 py-3 slide-caption font-medium">Role</th><th className="px-5 py-3 slide-caption font-medium text-right">People</th></tr></thead><tbody>{team.rows.map((item) => <tr key={item.role} className="border-b border-gold/40"><td className={cell}>{item.role}</td><td className={`${cell} font-semibold text-right text-burgundy`}>{item.count}</td></tr>)}</tbody></table></div>)}
+    </div>
+    <div className="absolute left-24 right-24 bottom-28 flex items-center gap-10 border-t-4 border-gold bg-white/70 px-8 py-5">
+      <p className="slide-kicker shrink-0 text-burgundy">Common · both phases</p>
+      {COMMON_TEAM_ROLES.map((item) => <p key={item.role} className="slide-body text-wine-ink">{item.role} <span className="font-semibold text-burgundy">· {item.count}</span></p>)}
     </div>
     <PageFooter page={13} />
   </div>;
@@ -721,17 +731,13 @@ function RequirementsSupportSlide() {
       </div>
       <div className="absolute left-0 top-0 w-[65%]">
         <DiscussionHeader
-          chapter="05 / 06 · REQUIREMENTS & SITE SUPPORT"
+          chapter="05 / 06 · THE MAXIMA EXPERIENCE CENTRE"
           title="Set the team up to execute"
-          subtitle="Operational support to align before the sales team is deployed."
+          subtitle="Site office, hospitality and visibility support to align before launch."
         />
       </div>
       <div className="absolute bottom-32 left-24 top-[330px] w-[58%]">
         <ListRows items={SITE_SUPPORT_ITEMS} />
-        <div className="mt-10 border-l-2 border-gold pl-6">
-          <p className="slide-caption text-burgundy">Site movement</p>
-          <p className="slide-body mt-2 text-wine-ink/75">Pickup and drop support from Diva and Dombivli</p>
-        </div>
       </div>
       <PageFooter page={14} />
     </div>

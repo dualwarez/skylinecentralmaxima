@@ -13,7 +13,7 @@ import retail from "@/assets/retail.asset.json";
 import gym from "@/assets/gym.asset.json";
 import kidsPlay from "@/assets/kids-play.asset.json";
 import tableTennis from "@/assets/table-tennis.asset.json";
-import skylineLogo from "@/assets/skyline-logo.asset.json";
+import skylineLogo from "@/assets/skyline-logo-v2.asset.json";
 import interiorIso1 from "@/assets/interior-iso-1.asset.json";
 import interiorIso2 from "@/assets/interior-iso-2.asset.json";
 import interiorIso3 from "@/assets/interior-iso-3.asset.json";
@@ -96,18 +96,24 @@ export const SELL_THROUGH_DEADLINE_YEARS = 3;
 export const MANPOWER_COST_PERCENT = 3;
 
 export const SALES_BATCHES = [
-  { label: "Units 1–35", rate: 9_000 },
-  { label: "Units 36–70", rate: 9_500 },
-  { label: "Units 71–105", rate: 10_000 },
-  { label: "Units 106–140", rate: 10_500 },
-  { label: "Units 141–175", rate: 11_000 },
+  { label: "Units 1–35", rate: 9_000, period: "Jan – Apr 2027" },
+  { label: "Units 36–70", rate: 9_500, period: "May – Jul 2027" },
+  { label: "Units 71–105", rate: 10_000, period: "Aug – Sep 2027" },
+  { label: "Units 106–140", rate: 10_500, period: "Oct – Nov 2027" },
+  { label: "Units 141–175", rate: 11_000, period: "Dec 2027 – Jan 2028" },
 ] as const;
 
 export const INITIAL_TEAM_ROLES = [
   { role: "Site Head", count: 1 },
   { role: "Sourcing Manager", count: 1 },
   { role: "Closing Manager", count: 1 },
-  { role: "Telecaller", count: 1 },
+  { role: "Telecallers", count: 2 },
+] as const;
+
+export const COMMON_TEAM_ROLES = [
+  { role: "Management", count: 1 },
+  { role: "CRM Manager", count: 1 },
+  { role: "Bank Loan Person", count: 1 },
 ] as const;
 
 export const TEAM_ROLES_AFTER_36 = [
@@ -115,33 +121,34 @@ export const TEAM_ROLES_AFTER_36 = [
   { role: "Sourcing Managers", count: 2, salary: 30_000 },
   { role: "Closing Managers", count: 2, salary: 35_000 },
   { role: "Telecallers", count: 3, salary: 25_000 },
-  { role: "CRM Manager", count: 1, salary: null },
-  { role: "Bank Loan Person", count: 1, salary: null },
 ] as const;
 
 export const MARKETING_CHANNELS = [
   "Digital campaigns, including Meta",
-  "Property portals such as Housing.com",
+  "Property portals such as 99acres.com",
   "Channel partners for sales reach",
+  "Offline visibility — hoardings and kiosks",
+  "Marketing materials — brochure, opdoc and flyers",
 ] as const;
 
 export const SITE_SUPPORT_ITEMS = [
-  "CRM tool and laptops",
-  "Printer and stationery",
-  "Coffee table, brochure and “oppdoc” (term to confirm)",
-  "Site pickup and drop from Diva and Dombivli",
+  "CRM tool, laptops, printer and stationery",
+  "Hospitality for channel partners and clients",
+  "Walkthrough videos and creatives",
+  "Hoardings and kiosks",
+  "Coffee table, brochure and opdoc",
 ] as const;
 
 export const SKYLINE_PROPOSED_ROLES = [
-  "Sales and marketing coordination",
-  "Channel partner coordination",
-  "Proposed team and on-ground execution",
+  "Sales, marketing and channel partner coordination",
+  "Deploy the phased sales team, CRM and loan support",
+  "Run the experience centre, walkthroughs and client hospitality",
 ] as const;
 
 export const DEVELOPER_ALIGNMENT_ITEMS = [
-  "Confirm approved pricing and brokerage plan",
-  "Align marketing spend to actuals",
-  "Confirm tools, materials and site support",
+  "Confirm approved pricing, timeline and brokerage plan",
+  "Align marketing spend — digital and offline arrangements to be discussed",
+  "Provide hoardings, kiosks, creatives, videos and site office support",
 ] as const;
 
 export function calculateUnitQuote(

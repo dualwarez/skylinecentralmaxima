@@ -3,7 +3,7 @@
 import JSZip from "jszip";
 import {
   AMENITIES,
-  NEARBY_DESTINATIONS, METRO_SOURCE, SALES_BATCHES, INITIAL_TEAM_ROLES, TEAM_ROLES_AFTER_36, MARKETING_CHANNELS, SITE_SUPPORT_ITEMS, SKYLINE_PROPOSED_ROLES, DEVELOPER_ALIGNMENT_ITEMS, UNIT_CONFIG, DEFAULT_RATE_PER_SQFT, TOTAL_UNITS, calculateUnitQuote,
+  NEARBY_DESTINATIONS, METRO_SOURCE, SALES_BATCHES, COMMON_TEAM_ROLES, INITIAL_TEAM_ROLES, TEAM_ROLES_AFTER_36, MARKETING_CHANNELS, SITE_SUPPORT_ITEMS, SKYLINE_PROPOSED_ROLES, DEVELOPER_ALIGNMENT_ITEMS, UNIT_CONFIG, DEFAULT_RATE_PER_SQFT, TOTAL_UNITS, calculateUnitQuote,
   DISCLAIMER,
   HOME_FEATURES,
   IMG,
@@ -75,7 +75,17 @@ export async function exportPptx(): Promise<Blob> {
   const imgs: Record<string, string | undefined> = {};
   await Promise.all(urls.map(async (u) => { imgs[u] = await toDataUrl(u); }));
 
-  const add = () => pptx.addSlide();
+  let slideCount = 0;
+  const add = () => {
+    const slide = pptx.addSlide();
+    slideCount += 1;
+    const logo = imgs[IMG.skylineLogo];
+    if (logo && slideCount > 2 && slideCount < 19) {
+      slide.addShape("roundRect", { x: 11.35, y: 6.92, w: 1.45, h: 0.42, fill: { color: C.ink }, line: { color: C.ink }, rectRadius: 0.2 });
+      slide.addImage({ data: logo, x: 11.45, y: 6.96, w: 1.25, h: 0.34, sizing: { type: "contain", w: 1.25, h: 0.34 } });
+    }
+    return slide;
+  };
   const T = (
     slide: ReturnType<typeof add>,
     text: string,
@@ -116,7 +126,7 @@ export async function exportPptx(): Promise<Blob> {
     T(s, "THE STRUCTURE", { x: 0.7, y: 1.1, w: 5, h: 0.4, fontSize: 12, color: C.burgundy, charSpacing: 4, bold: true });
     T(s, "One address. Multiple possibilities.", { x: 0.65, y: 1.5, w: 6.5, h: 1.5, fontSize: 40, color: C.burgundy, bold: true });
     T(s, "A landmark of excellence, thoughtfully crafted for discerning professionals and forward-thinking families — a Grade A destination in the emerging hub of Shil–Mumbra that empowers every ambition.", { x: 0.7, y: 3.1, w: 6.2, h: 1.8, fontSize: 16, color: C.wineInk });
-    const stats: [string, string][] = [["2", "Magnificent Towers"], ["1 & 2", "BHK Homes"], ["Retail", "Commercial Spaces"], ["Jodi", "Flat Options"]];
+    const stats: [string, string][] = [["2", "Magnificent Towers"], ["1RK, 1 & 2", "BHK Homes"], ["Retail", "Commercial Spaces"], ["Jodi", "Flat Options"]];
     stats.forEach(([v, l], i) => {
       const col = i % 2, row = Math.floor(i / 2);
       T(s, v, { x: 0.7 + col * 3.2, y: 5.0 + row * 1.0, w: 1.4, h: 0.9, fontSize: 30, color: C.burgundy, bold: true, valign: "middle" });
@@ -249,9 +259,10 @@ export async function exportPptx(): Promise<Blob> {
   }
   {
     const s = add(); s.background = { color: C.cream };
-    discussionHeading(s, "A measured release, with room to grow", "Proposed price steps · ₹500 per sq ft increase at each 35-unit milestone");
+    discussionHeading(s, "A measured release, with room to grow", "Jan 2027 to Jan 2028 · ₹500 per sq ft increase at each 35-unit step");
     SALES_BATCHES.forEach((batch, i) => {
       const x = 0.7 + i * 2.55;
+      T(s, batch.period, { x, y: 2.5, w: 2.3, h: 0.4, fontSize: 14, color: C.burgundy, bold: true });
       T(s, batch.label, { x, y: 3.0, w: 2.3, h: 0.6, fontSize: 19, color: C.wineInk });
       T(s, `₹${batch.rate.toLocaleString("en-IN")}`, { x, y: 3.9, w: 2.3, h: 0.7, fontSize: 26, color: C.burgundy });
       T(s, "per sq ft", { x, y: 4.7, w: 2.3, h: 0.4, fontSize: 14, color: C.wineInk });
@@ -262,7 +273,7 @@ export async function exportPptx(): Promise<Blob> {
     const image = imgs[IMG.channelPartners]; if (image) s.addImage({ data: image, x: 0, y: 0, w: 5.7, h: H });
     T(s, "Build reach, align the spend", { x: 6.2, y: 0.7, w: 6.5, h: 1.2, fontSize: 33, color: C.cream });
     rows(s, MARKETING_CHANNELS, 6.2, 2.5, 6.4, true);
-    T(s, "Marketing spend: actuals / approved budget\nChannel partner brokerage: developer’s plan; amount to confirm", { x: 6.2, y: 5.4, w: 6.4, h: 1.3, fontSize: 16, color: C.goldBright });
+    T(s, "Marketing spend: actuals / approved budget\nOffline arrangements: to be discussed\nChannel partner brokerage: developer’s plan; amount to confirm", { x: 6.2, y: 5.6, w: 6.4, h: 1.4, fontSize: 14, color: C.goldBright });
   }
   {
     const s = add(); s.background = { color: C.cream };
@@ -270,12 +281,14 @@ export async function exportPptx(): Promise<Blob> {
     [{ title: "First 35 units", team: INITIAL_TEAM_ROLES }, { title: "From unit 36", team: TEAM_ROLES_AFTER_36 }].forEach((group, i) => {
       const x = 0.7 + i * 6.3;
       T(s, group.title, { x, y: 2.7, w: 5.8, h: 0.6, fontSize: 22, color: C.burgundy });
-      s.addTable([[{ text: "Role" }, { text: "People" }], ...group.team.map((row) => [{ text: row.role }, { text: String(row.count) }])], { x, y: 3.5, w: 5.8, border: { color: C.gold, pt: 0.5 }, color: C.wineInk, fontFace: "Aptos", fontSize: 16, rowH: 0.45, margin: 0.12 });
+      s.addTable([[{ text: "Role" }, { text: "People" }], ...group.team.map((row) => [{ text: row.role }, { text: String(row.count) }])], { x, y: 3.3, w: 5.8, border: { color: C.gold, pt: 0.5 }, color: C.wineInk, fontFace: "Aptos", fontSize: 15, rowH: 0.4, margin: 0.1 });
     });
+    T(s, "COMMON · BOTH PHASES   " + COMMON_TEAM_ROLES.map((r) => `${r.role} · ${r.count}`).join("     "), { x: 0.7, y: 6.3, w: 11.9, h: 0.45, fontSize: 15, color: C.burgundy, bold: true });
   }
   {
     const s = add(); s.background = { color: C.cream };
     const image = imgs[IMG.salesOffice]; if (image) s.addImage({ data: image, x: 8.5, y: 0, w: 4.83, h: H });
+    T(s, "THE MAXIMA EXPERIENCE CENTRE", { x: 0.7, y: 0.45, w: 7.3, h: 0.35, fontSize: 13, color: C.burgundy, bold: true });
     T(s, "Set the team up to execute", { x: 0.7, y: 0.8, w: 7.3, h: 1.2, fontSize: 34, color: C.burgundy });
     rows(s, SITE_SUPPORT_ITEMS, 0.7, 2.5, 7.1);
   }
