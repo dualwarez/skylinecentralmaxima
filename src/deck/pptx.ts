@@ -142,7 +142,7 @@ export async function exportPptx(): Promise<Blob> {
       T(s, t.place, { x: 0.7, y, w: 4.6, h: 0.7, fontSize: 19, color: C.cream, valign: "middle" });
       T(s, `${t.minutes} min`, { x: 5.3, y, w: 1.8, h: 0.7, fontSize: 26, color: C.goldBright, bold: true, align: "right", valign: "middle" });
     });
-    T(s, "Future links: " + FUTURE_LINKS.map((f) => `${f.name} (${f.status.toLowerCase()})`).join(" · ") + ". Brochure travel times are indicative. © OpenStreetMap contributors.", { x: 0.7, y: 6.2, w: 6.4, h: 1.1, fontSize: 13, color: C.cream, transparency: 20 });
+    T(s, "Dombivli Station 11.3 km · Navi Mumbai Intl. Airport ~25 km by road. Future links: " + FUTURE_LINKS.map((f) => `${f.name} (${f.status.toLowerCase()})`).join(" · ") + ". Brochure travel times are indicative. © OpenStreetMap contributors.", { x: 0.7, y: 6.2, w: 6.4, h: 1.1, fontSize: 13, color: C.cream, transparency: 20 });
   }
 
   {

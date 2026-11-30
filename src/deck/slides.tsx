@@ -162,6 +162,18 @@ function VisionSlide() {
 
 /* ---------- 03 · Connectivity ---------- */
 
+// Schematic overlay in % of the map image (OSM tile render); routes are illustrative, not surveyed alignments.
+const MAP_ROUTES = [
+  { name: "Kalyan–Shilphata Road", color: "#D9822B", dashed: false, points: "27.9,49.9 31,40 35,30 40,24 46,20" },
+  { name: "Thane–Belapur / Mahape Road", color: "#2E7D5B", dashed: false, points: "27.9,49.9 24,54 20,60 18,68 19,80" },
+  { name: "Airoli–Katai Naka (upcoming)", color: "#7B3FA0", points: "15,48 20,49 24,49.5 27.9,49.9", dashed: true },
+  { name: "Metro Line 12 (under construction)", color: "#1F6FB8", points: "46,20 44,32 40,44 38,58 36,72 36,79", dashed: true },
+] as const;
+const MAP_POINTS = [
+  { name: "Dombivli Station", km: "11.3 km", x: 37, y: 17, kind: "rail" },
+  { name: "Navi Mumbai Airport", km: "~25 km", x: 20, y: 89, kind: "air" },
+] as const;
+
 function ConnectivitySlide() {
   const icons = [Route, TrainFront, Building2, Building2];
   return <div className="slide-content bg-cream text-wine-ink">
@@ -186,7 +198,19 @@ function ConnectivitySlide() {
     </div>
     <div className="absolute right-16 top-16 bottom-28 w-[930px] overflow-hidden">
       <img src={IMG.regionMap} alt="OpenStreetMap road map of Shilphata, Diva, Mahape and the surrounding region" className="h-full w-full object-cover" />
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        {MAP_ROUTES.map((r) => <polyline key={r.name} points={r.points} fill="none" stroke={r.color} strokeWidth={r.dashed ? 0.9 : 1.1} strokeDasharray={r.dashed ? "2 1.4" : undefined} strokeLinecap="round" strokeLinejoin="round" opacity="0.92" />)}
+      </svg>
+      {MAP_POINTS.map((m) => <div key={m.name} className="absolute flex items-center gap-2" style={{ left: `${m.x}%`, top: `${m.y}%`, transform: "translate(-20px, -50%)" }}>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-burgundy text-cream shadow-md">{m.kind === "air" ? <Plane size={20} /> : <TrainFront size={20} />}</span>
+        <span className="whitespace-nowrap rounded-full bg-cream/95 px-3 py-1 text-[18px] font-semibold text-wine-ink shadow-sm">{m.name} · {m.km}</span>
+      </div>)}
+      <span className="absolute h-6 w-6 rounded-full bg-burgundy ring-4 ring-cream" style={{ left: "27.9%", top: "49.9%", transform: "translate(-50%, -50%)" }} />
+      <div className="absolute flex items-center gap-3 rounded-xl bg-burgundy-ink px-4 py-2 shadow-xl ring-4 ring-gold/60" style={{ left: "29.5%", top: "36%" }}>
+        <img src={IMG.centralMaximaLogo} alt="Central Maxima" className="h-[96px] w-[96px] object-contain" />
+      </div>
       <div className="absolute top-6 left-6 bg-burgundy-ink px-6 py-4 text-cream"><p className="slide-body flex items-center gap-3"><MapPin /> Shilphata region</p></div>
+      <div className="absolute right-4 bottom-20 space-y-2 bg-cream/95 px-5 py-4 shadow-md">{MAP_ROUTES.map((r) => <p key={r.name} className="flex items-center gap-3 text-[18px] font-semibold text-wine-ink"><span className="inline-block h-[5px] w-10 rounded" style={{ background: r.dashed ? `repeating-linear-gradient(90deg, ${r.color} 0 8px, transparent 8px 13px)` : r.color }} />{r.name}</p>)}</div>
       <a href={SITE_MAP_URL} target="_blank" rel="noreferrer" className="absolute bottom-0 left-0 right-0 flex justify-between bg-cream/95 p-4 slide-caption text-wine-ink"><span>© OpenStreetMap contributors</span><span>View map ↗</span></a>
     </div>
     <PageFooter page={3} />
