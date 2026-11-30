@@ -90,8 +90,14 @@ function CoverSlide() {
     <img src={IMG.cinematicDuskHero} alt="Central Maxima tower at dusk" className="absolute inset-0 h-full w-full object-cover kb" />
     <div className="absolute inset-0 bg-gradient-to-t from-burgundy-ink via-burgundy-ink/35 to-burgundy-ink/10" />
     <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-      <Reveal><h1 className="slide-title-lg text-cream">CENTRAL MAXIMA</h1></Reveal>
-      <Reveal delay={0.25}><p className="slide-subtitle mt-5 font-display italic text-gold-bright">Live the Upgrade.</p></Reveal>
+      <Reveal>
+        <img
+          src={IMG.centralMaximaLogo}
+          alt="Central Maxima"
+          className="h-[420px] w-auto object-contain drop-shadow-[0_18px_40px_rgba(20,6,10,0.55)]"
+        />
+      </Reveal>
+      <Reveal delay={0.25}><p className="slide-subtitle mt-6 font-display italic text-gold-bright">Live the Upgrade.</p></Reveal>
       <Reveal delay={0.5}><p className="slide-body mt-10 text-cream">Shilphata</p></Reveal>
     </div>
   </div>;
@@ -848,9 +854,9 @@ function ClosingSlide() {
         </Reveal>
       </div>
       <div className="absolute inset-x-0 bottom-0 z-20 flex h-48 items-center justify-between gap-12 bg-burgundy-ink/85 px-24 text-cream">
-        <div className="max-w-[1220px] pb-2">
-          <p className="slide-page text-cream/65">{DISCLAIMER}</p>
-          <img src={IMG.centralMaximaLogo} alt="Central Maxima" className="mt-3 h-[72px] w-[50px] object-contain" />
+        <div className="flex min-w-0 items-center gap-10 pb-2">
+          <img src={IMG.centralMaximaLogo} alt="Central Maxima" className="h-[132px] w-auto shrink-0 object-contain" />
+          <p className="slide-page max-w-[900px] text-cream/65" style={{ whiteSpace: "normal" }}>{DISCLAIMER}</p>
         </div>
         <div className="flex h-20 w-[250px] shrink-0 items-center justify-center pb-2">
           <img

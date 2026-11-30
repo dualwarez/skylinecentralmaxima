@@ -109,8 +109,8 @@ export async function exportPptx(): Promise<Blob> {
     const s = add();
     bg(s, imgs[IMG.cinematicDuskHero]);
     overlay(s, C.ink, 45);
-    T(s, "CENTRAL MAXIMA", { x: 1.0, y: 2.9, w: 11.33, h: 1.2, fontSize: 58, color: C.cream, bold: true, align: "center" });
-    T(s, "Live the Upgrade.", { x: 2.7, y: 4.15, w: 7.93, h: 0.7, fontSize: 30, italic: true, color: C.goldBright, align: "center" });
+    { const image = imgs[IMG.centralMaximaLogo]; if (image) s.addImage({ data: image, x: 5.72, y: 1.7, w: 1.89, h: 2.81, sizing: { type: "contain", w: 1.89, h: 2.81 } }); }
+    T(s, "Live the Upgrade.", { x: 2.7, y: 4.75, w: 7.93, h: 0.7, fontSize: 30, italic: true, color: C.goldBright, align: "center" });
     T(s, "Shilphata", { x: 2.2, y: 6.7, w: 8.95, h: 0.4, fontSize: 13, color: C.cream, transparency: 20, align: "center" });
   }
 
@@ -327,8 +327,8 @@ export async function exportPptx(): Promise<Blob> {
     T(s, "Shilphata", { x: 0.75, y: 4.65, w: 5.8, h: 0.4, fontSize: 15, color: C.wineInk });
     T(s, "RERA Certificate Approved", { x: 0.75, y: 5.2, w: 5.8, h: 0.4, fontSize: 10, color: C.burgundy });
     s.addShape("rect", { x: 0, y: 6.2, w: W, h: 1.3, fill: { color: C.ink }, line: { color: C.ink } });
-    T(s, DISCLAIMER, { x: 0.75, y: 6.55, w: 8.75, h: 0.55, fontSize: 9, color: C.cream, transparency: 25, fit: "shrink" });
-    { const image = imgs[IMG.centralMaximaLogo]; if (image) s.addImage({ data: image, x: 0.75, y: 7.02, w: 0.23, h: 0.36 }); }
+    T(s, DISCLAIMER, { x: 1.75, y: 6.5, w: 8.4, h: 0.7, fontSize: 9, color: C.cream, transparency: 25, fit: "shrink" });
+    { const image = imgs[IMG.centralMaximaLogo]; if (image) s.addImage({ data: image, x: 0.75, y: 6.32, w: 0.79, h: 1.17, sizing: { type: "contain", w: 0.79, h: 1.17 } }); }
     { const image = imgs[IMG.skylineLogo]; if (image) s.addImage({ data: image, x: 10.55, y: 6.48, w: 2.1, h: 0.7, sizing: { type: "contain", w: 2.1, h: 0.7 } }); }
   }
 
