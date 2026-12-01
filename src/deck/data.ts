@@ -116,7 +116,7 @@ export const INITIAL_TEAM_ROLES = [
 ] as const;
 
 export const COMMON_TEAM_ROLES = [
-  { role: "Management", count: 1 },
+  { role: "Management leadership", count: 1 },
   { role: "CRM Manager", count: 1 },
   { role: "Bank Loan Person", count: 1 },
 ] as const;
