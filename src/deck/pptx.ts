@@ -3,7 +3,7 @@
 import JSZip from "jszip";
 import {
   AMENITIES,
-  NEARBY_DESTINATIONS, FUTURE_LINKS, COMPETITORS, OUR_EDGE, THEIR_EDGE, BETTER_PLAN, CP_BROKERAGE_NOTE, travelValue, SALES_BATCHES, COMMON_TEAM_ROLES, INITIAL_TEAM_ROLES, TEAM_ROLES_AFTER_36, MARKETING_CHANNELS, SITE_SUPPORT_ITEMS, SKYLINE_PROPOSED_ROLES, DEVELOPER_ALIGNMENT_ITEMS, UNIT_CONFIG, DEFAULT_RATE_PER_SQFT, TOTAL_UNITS, calculateUnitQuote,
+  NEARBY_DESTINATIONS, FUTURE_LINKS, COMPETITORS, OUR_EDGE, THEIR_EDGE, BOOKING_ENGINE, travelValue, SALES_BATCHES, COMMON_TEAM_ROLES, INITIAL_TEAM_ROLES, TEAM_ROLES_AFTER_36, MARKETING_CHANNELS, SITE_SUPPORT_ITEMS, SKYLINE_PROPOSED_ROLES, DEVELOPER_ALIGNMENT_ITEMS, UNIT_CONFIG, DEFAULT_RATE_PER_SQFT, TOTAL_UNITS, calculateUnitQuote,
   DISCLAIMER,
   HOME_FEATURES,
   IMG,
@@ -267,7 +267,7 @@ export async function exportPptx(): Promise<Blob> {
   }
   {
     const s = add(); s.background = { color: C.cream };
-    discussionHeading(s, "Same road, seven choices", "Competition · where rivals win, where we win, and how we pull ahead in 90 days");
+    discussionHeading(s, "Same road, six choices", "Central Maxima and five competitors · pricing, possession and each side’s strengths");
     const hdr = { bold: true, color: C.cream, fill: { color: C.burgundy }, fontSize: 11 };
     s.addTable([
       ["Competitor", "Published price", "Possession", "Their edge"].map((t) => ({ text: t, options: hdr })),
@@ -284,12 +284,6 @@ export async function exportPptx(): Promise<Blob> {
     T(s, OUR_EDGE.map((e) => "✦ " + e).join("\n"), { x: 7.8, y: 3.0, w: 4.8, h: 1.3, fontSize: 11, color: C.cream, valign: "top" });
     T(s, "THEIR EDGE — ACCEPT, DON'T DENY", { x: 7.6, y: 4.45, w: 5.1, h: 0.3, fontSize: 11, color: C.burgundy, bold: true, charSpacing: 2 });
     T(s, THEIR_EDGE.map((e) => "— " + e).join("\n"), { x: 7.6, y: 4.75, w: 5.1, h: 0.75, fontSize: 10, color: C.wineInk, valign: "top" });
-    BETTER_PLAN.forEach((b, i) => {
-      const x = 7.6 + i * 1.72;
-      s.addShape("rect", { x, y: 5.6, w: 1.62, h: 1.05, fill: { color: "FFFFFF" }, line: { color: C.burgundy, width: 1 } });
-      T(s, `0${i + 1} · ${b.when}\n${b.step}`, { x: x + 0.05, y: 5.62, w: 1.52, h: 1.0, fontSize: 9, color: C.burgundy, bold: true, valign: "top" });
-    });
-    T(s, CP_BROKERAGE_NOTE, { x: 0.7, y: 6.4, w: 6.6, h: 0.45, fontSize: 9, color: C.wineInk });
   }
   {
     const s = add(); s.background = { color: C.cream };
@@ -301,6 +295,26 @@ export async function exportPptx(): Promise<Blob> {
       T(s, `₹${batch.rate.toLocaleString("en-IN")}`, { x, y: 3.9, w: 2.3, h: 0.7, fontSize: 26, color: C.burgundy });
       T(s, "per sq ft", { x, y: 4.7, w: 2.3, h: 0.4, fontSize: 14, color: C.wineInk });
     });
+  }
+  {
+    const s = add(); s.background = { color: C.cream };
+    T(s, "SALES EXECUTION", { x: 0.7, y: 0.45, w: 8, h: 0.3, fontSize: 12, bold: true, color: C.burgundy });
+    T(s, "How we will build 35 bookings", { x: 0.7, y: 0.95, w: 8.8, h: 0.65, fontSize: 32, bold: true, color: C.burgundy, margin: 0 });
+    T(s, "Channel-led reach, always-on digital and a disciplined conversion engine.", { x: 0.7, y: 1.72, w: 8.5, h: 0.4, fontSize: 15, color: C.wineInk, margin: 0 });
+    T(s, String(BOOKING_ENGINE.monthlyTarget), { x: 10, y: 0.65, w: 1.4, h: 0.9, fontSize: 60, color: C.burgundy, margin: 0 });
+    T(s, "Bookings / month\nProposed target", { x: 11.4, y: 0.85, w: 1.3, h: 0.65, fontSize: 12, color: C.wineInk, margin: 0 });
+    BOOKING_ENGINE.pillars.forEach((pillar, i) => {
+      const x = 0.7 + i * 4.1;
+      s.addShape("rect", { x, y: 2.3, w: 3.7, h: 0.04, fill: { color: C.gold }, line: { color: C.gold } });
+      T(s, `0${i + 1} · ${pillar.title}`, { x, y: 2.5, w: 3.7, h: 0.4, fontSize: 14, bold: true, color: C.burgundy, margin: 0 });
+      T(s, pillar.metric, { x, y: 3.0, w: 3.7, h: 0.6, fontSize: i === 2 ? 28 : 40, color: C.burgundy, margin: 0 });
+      T(s, pillar.label, { x, y: 3.65, w: 3.7, h: 0.3, fontSize: 12, color: C.wineInk, margin: 0 });
+      pillar.points.forEach((point, j) => T(s, point, { x, y: 4.12 + j * 0.58, w: 3.7, h: 0.5, fontSize: 16, color: C.wineInk, margin: 0, valign: "top" }));
+      T(s, pillar.kpi, { x, y: 5.94, w: 3.7, h: 0.45, fontSize: 12, color: C.burgundy, margin: 0 });
+    });
+    T(s, BOOKING_ENGINE.loop.join(" → "), { x: 0.7, y: 6.5, w: 4.7, h: 0.3, fontSize: 16, color: C.burgundy, bold: true, margin: 0 });
+    T(s, BOOKING_ENGINE.review, { x: 5.55, y: 6.45, w: 7.1, h: 0.45, fontSize: 11, color: C.wineInk, margin: 0 });
+    T(s, BOOKING_ENGINE.qualification, { x: 1.45, y: 7.0, w: 9.6, h: 0.28, fontSize: 9, color: C.wineInk, margin: 0 });
   }
   {
     const s = add(); s.background = { color: C.ink };
@@ -403,6 +417,9 @@ export async function exportPptx(): Promise<Blob> {
       const file = zip.file(name);
       if (!file) continue;
       let xml = await file.async("string");
+      const slideDoc = new DOMParser().parseFromString(xml, "application/xml");
+      Array.from(slideDoc.getElementsByTagNameNS("http://schemas.openxmlformats.org/presentationml/2006/main", "cNvPr")).forEach((shape, index) => shape.setAttribute("id", String(index + 1)));
+      xml = new XMLSerializer().serializeToString(slideDoc);
       if (!xml.includes("<p:transition")) {
         const transition = '<p:transition spd="med" advClick="1"><p:fade thruBlk="1"/></p:transition>';
         xml = xml.includes("<p:clrMapOvr")

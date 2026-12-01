@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   UNIT_CONFIG,
+  BOOKING_ENGINE,
+  COMPETITORS,
   DEFAULT_RATE_PER_SQFT,
   calculateManpowerReserve,
   calculateSellThroughUnits,
@@ -8,6 +10,24 @@ import {
 } from "@/deck/data";
 
 describe("developer discussion calculations", () => {
+  it("keeps only Arihant Avanti Palace among the Arihant competitors", () => {
+    expect(COMPETITORS.filter(row => row.name.startsWith("Arihant")).map(row => row.name)).toEqual(["Arihant Avanti Palace"]);
+  });
+  it("uses the supplied monthly booking target of 35", () => {
+    expect(BOOKING_ENGINE.monthlyTarget).toBe(35);
+  });
+  it("keeps the supplied channel partner target range at 15–20", () => {
+    expect(BOOKING_ENGINE.channelPartnerRange).toEqual([15, 20]);
+  });
+  it("keeps the supplied digital target range at 10–15", () => {
+    expect(BOOKING_ENGINE.digitalRange).toEqual([10, 15]);
+  });
+  it("keeps the supplied follow-up window at 24 hours", () => {
+    expect(BOOKING_ENGINE.followUpHours).toBe(24);
+  });
+  it("reviews the operating pipeline every Monday", () => {
+    expect(BOOKING_ENGINE.reviewDay).toBe("Monday");
+  });
   it("prices the supplied 244 sq ft 1 RK with ₹3 lakh development at ₹10,000 per sq ft", () => {
     const config = UNIT_CONFIG["1 RK"];
     expect(config.areasSqFt).toEqual([244]);

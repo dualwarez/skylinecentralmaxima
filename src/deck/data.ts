@@ -77,6 +77,7 @@ export const SLIDE_TITLES = [
   "Developer Discussion · Unit Pricing",
   "Competition · Shilphata Benchmark",
   "Sales Strategy · Price Steps",
+  "How We Will Build 35 Bookings",
   "Marketing & Channel Partners",
   "Team Deployment",
   "Requirements & Site Support",
@@ -196,7 +197,6 @@ export const COMPETITORS = [
   { name: "Arihant Avanti Palace", price: "₹39.69–66.02L", possession: "Dec 2031", edge: "Arihant brand; full clubhouse" },
   { name: "Provident Palm Vista", price: "₹43.72L+ 1BHK", possession: "Oct 2028", edge: "Puravankara trust and scale" },
   { name: "Param Virat Skyros", price: "On request", possession: "2030–Apr 2031", edge: "Larger carpet; 1/2/3 BHK mix" },
-  { name: "Arihant Aarohi Ph I", price: "On request", possession: "Ready", edge: "Ready to move — no wait" },
 ] as const;
 export const OUR_EDGE = [
   "₹27.4L 1RK — the only sub-₹30L entry; widest buyer funnel",
@@ -209,12 +209,51 @@ export const THEIR_EDGE = [
   "Possession 2028–2031 vs our indicative Dec 2032",
   "Larger carpet numbers on paper (up to 705 sq ft)",
 ] as const;
-export const BETTER_PLAN = [
-  { step: "Publish the proof pack", detail: "Dated all-in cost sheet + usable-vs-carpet plan card per unit", when: "15 days" },
-  { step: "Build a verified battlecard", detail: "Dated quote, phase, RERA ID and progress for every rival", when: "30 days" },
-  { step: "Sell the entry funnel", detail: "Lead with ₹/usable sq ft and 1RK; CLP + price protection for 2032", when: "90 days" },
-] as const;
-export const CP_BROKERAGE_NOTE = "CP brokerage: Puravankara 3% · Arihant 2.5% · Urban 2.5% · Central ≈3% — match the market, pay only on booked, registered sales.";
+export const BOOKING_ENGINE = {
+  monthlyTarget: 35,
+  channelPartnerRange: [15, 20],
+  digitalRange: [10, 15],
+  followUpHours: 24,
+  reviewDay: "Monday",
+  pillars: [
+    {
+      title: "Channel partner engine",
+      metric: "15–20",
+      label: "CP-led bookings / month",
+      points: [
+        "Strong KDMC partner reach through active relationships",
+        "Onsite MahaRERA training and partner education",
+        "Certified partner network beyond Shilphata",
+      ],
+      kpi: "Track partner activation and CP-led walk-ins",
+    },
+    {
+      title: "Digital demand engine",
+      metric: "10–15",
+      label: "Digital-led bookings / month",
+      points: [
+        "Always-on Meta Ads and property portals",
+        "Weekly creative and audience improvements",
+        "Lead scoring with follow-up within 24 hours",
+      ],
+      kpi: "Track qualified leads and cost per qualified lead",
+    },
+    {
+      title: "Conversion levers",
+      metric: "1RK → Retail",
+      label: "Multiple entry points",
+      points: [
+        "Lead with the initial pricing advantage",
+        "1RK, 1 & 2 BHK, jodi flats and retail inventory",
+        "Site office, hoardings and road visibility drive walk-ins",
+      ],
+      kpi: "Track walk-in-to-booking conversion separately",
+    },
+  ],
+  loop: ["Plan", "Activate", "Review", "Reallocate"],
+  review: "Every Monday: review CP activation, ad performance, walk-in quality and the booking pipeline; move budget towards what converts.",
+  qualification: "Proposed monthly operating targets, reviewed against actual walk-ins and bookings. Channel contributions are target ranges, not guaranteed results.",
+} as const;
 
 export const HOME_FEATURES = {
   bhk1: [

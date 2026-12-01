@@ -13,3 +13,4 @@
 - Keep developer discussion figures in shared deck data so web calculators and static exports stay aligned; mark inferred roles and unspecified salary periods as unconfirmed.
 - Keep location maps and destination sources in shared deck data; distinguish brochure travel times and measured road distances to avoid presenting estimates as exact routes.
 - Append PPTX footer marks after slide content and normalize exported OOXML references/order before download so logos stay visible and the file validates.
+- Renumber slide-local PPTX shape IDs after all content and footer marks are added to prevent duplicate IDs from table-generated shapes.

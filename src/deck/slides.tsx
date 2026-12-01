@@ -1,4 +1,4 @@
-import { TrainFront, Route, Building2, ShoppingCart, GraduationCap, Hospital, MapPin, Plane } from "lucide-react";
+import { TrainFront, Route, Building2, ShoppingCart, GraduationCap, Hospital, MapPin, Plane, Users, Megaphone, Target, ArrowRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,7 +6,7 @@ import { useCountUp } from "@/deck/ScaledSlide";
 import {
   AMENITIES,
   NEARBY_DESTINATIONS,
-  COMPETITORS, OUR_EDGE, THEIR_EDGE, BETTER_PLAN, CP_BROKERAGE_NOTE, travelValue,
+  COMPETITORS, OUR_EDGE, THEIR_EDGE, BOOKING_ENGINE, travelValue,
   FUTURE_LINKS,
   SITE_MAP_URL,
   calculateUnitQuote,
@@ -695,8 +695,8 @@ function CompetitionSlide() {
     <div className="slide-content bg-cream text-wine-ink">
       <DiscussionHeader
         chapter="COMPETITION · SHILPHATA"
-        title="Same road, seven choices"
-        subtitle="Where rivals win, where we win, and how we pull ahead in the next 90 days."
+        title="Same road, six choices"
+        subtitle="Central Maxima and five competitors — pricing, possession and each side’s strengths."
       />
       <div className="absolute left-24 top-[300px] w-[900px]">
         <table className="w-full border-collapse text-left">
@@ -719,12 +719,6 @@ function CompetitionSlide() {
           <p className="slide-kicker text-burgundy">Their edge — accept, don't deny</p>
           <ul className="mt-2 space-y-1">{THEIR_EDGE.map((e) => <li key={e} style={{ fontSize: 19 }}>— {e}</li>)}</ul>
         </div>
-        <div className="grid grid-cols-3 gap-3">{BETTER_PLAN.map((b, i) => <div key={b.step} className="border-t-4 border-burgundy bg-white/70 px-4 py-3">
-          <p className="slide-chrome font-semibold text-burgundy">0{i + 1} · {b.when}</p>
-          <p className="mt-1 font-semibold" style={{ fontSize: 19 }}>{b.step}</p>
-          <p className="mt-1 text-wine-ink/70" style={{ fontSize: 15 }}>{b.detail}</p>
-        </div>)}</div>
-        <p className="text-wine-ink/70" style={{ fontSize: 16 }}>{CP_BROKERAGE_NOTE}</p>
       </div>
       <PageFooter page={11} />
     </div>
@@ -757,6 +751,39 @@ function SalesStrategySlide() {
       <PageFooter page={11} />
     </div>
   );
+}
+
+function BookingEngineSlide() {
+  const icons = [Users, Megaphone, Target];
+  return <div className="slide-content bg-cream text-wine-ink">
+    <div className="absolute left-24 top-16 right-[550px]">
+      <Kicker tone="wine">Developer discussion · sales execution</Kicker>
+      <h2 className="slide-title mt-5 text-burgundy">How we will build 35 bookings</h2>
+      <p className="slide-caption mt-5 text-wine-ink/70">Channel-led reach, always-on digital and a disciplined conversion engine.</p>
+    </div>
+    <div className="absolute right-24 top-16 flex items-center gap-7 border-l border-gold pl-10">
+      <p className="font-display text-[112px] leading-none text-burgundy">{BOOKING_ENGINE.monthlyTarget}</p>
+      <p className="slide-caption text-wine-ink">Bookings / month<br/><span className="text-burgundy">Proposed target</span></p>
+    </div>
+    <div className="absolute left-24 right-24 top-[320px] grid grid-cols-3 gap-12">
+      {BOOKING_ENGINE.pillars.map((pillar, i) => {
+        const Icon = icons[i] ?? Target;
+        return <div key={pillar.title} className="relative h-[530px] border-t-4 border-gold pt-6">
+          <div className="flex items-center gap-4 text-burgundy"><Icon size={38}/><p className="slide-kicker">0{i + 1} · {pillar.title}</p></div>
+          <p className={`mt-7 font-display leading-none text-burgundy ${i === 2 ? "text-[52px]" : "text-[76px]"}`}>{pillar.metric}</p>
+          <p className="slide-caption mt-3 text-wine-ink/65">{pillar.label}</p>
+          <ul className="mt-6 space-y-4">{pillar.points.map(point => <li key={point} className="flex gap-4 text-[24px] leading-snug"><span className="text-gold">—</span><span>{point}</span></li>)}</ul>
+          <p className="absolute bottom-0 left-0 right-0 h-[62px] border-t border-gold/40 pt-4 text-[21px] text-burgundy">{pillar.kpi}</p>
+        </div>;
+      })}
+    </div>
+    <div className="absolute left-24 right-24 top-[885px] flex items-center gap-12 border-t border-gold/50 pt-6">
+      <div className="flex shrink-0 items-center gap-4 text-burgundy">{BOOKING_ENGINE.loop.map((step, i) => <span key={step} className="flex items-center gap-4 text-[25px] font-semibold">{step}{i < 3 && <ArrowRight size={23} className="text-gold"/>}</span>)}</div>
+      <p className="text-[21px] leading-snug text-wine-ink/75">{BOOKING_ENGINE.review}</p>
+    </div>
+    <p className="absolute bottom-[74px] left-[220px] right-[410px] text-[18px] text-wine-ink/60">{BOOKING_ENGINE.qualification}</p>
+    <PageFooter page={15}/>
+  </div>;
 }
 
 function MarketingPartnersSlide() {
@@ -994,6 +1021,7 @@ export const SLIDES = [
   { id: "discussion-pricing", title: "Developer Discussion · Unit Pricing", Component: PriceDiscussionSlide },
   { id: "discussion-competition", title: "Competition · Shilphata Benchmark", Component: CompetitionSlide },
   { id: "discussion-sales", title: "Sales Strategy · Price Steps", Component: SalesStrategySlide },
+  { id: "discussion-bookings", title: "How We Will Build 35 Bookings", Component: BookingEngineSlide },
   { id: "discussion-marketing", title: "Marketing & Channel Partners", Component: MarketingPartnersSlide },
   { id: "discussion-team", title: "Team Deployment", Component: TeamCommercialSlide },
   { id: "discussion-support", title: "Requirements & Site Support", Component: RequirementsSupportSlide },

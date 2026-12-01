@@ -12,3 +12,8 @@
 - [x] Fit both footer logos with translucent backing; keep the unit mix on one line.
 - [x] Place offline arrangements last and structure shared staff as merged table rows.
 - [x] Verify matching web, PDF and PPTX output.
+
+## Booking-engine update
+- [x] Remove the 15/30/90-day plan and brokerage note; retain only Arihant Avanti Palace among Arihant entries.
+- [x] Insert one polished booking-engine slide after slide 14, excluding The Ask and brokerage percentages.
+- [x] Verify web, PDF and PPTX content, layout and shared target tests.
