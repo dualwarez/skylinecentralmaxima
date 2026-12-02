@@ -168,7 +168,46 @@
   --cm-gold: oklch(0.72 0.09 75);
   --cm-gold-bright: oklch(0.85 0.08 82);
   --cm-wine-ink: oklch(0.24 0.05 12);
+  --map-shopping: oklch(0.48 0.12 165);
+  --map-education: oklch(0.47 0.15 265);
+  --map-healthcare: oklch(0.51 0.19 25);
+  --map-rail: oklch(0.48 0.10 220);
+  --map-airport: oklch(0.46 0.17 315);
 }
+
+.destination-marker[data-category="Shopping"] { --destination-color: var(--map-shopping); }
+.destination-marker[data-category="Education"] { --destination-color: var(--map-education); }
+.destination-marker[data-category="Healthcare"] { --destination-color: var(--map-healthcare); }
+.destination-marker[data-category="Rail"] { --destination-color: var(--map-rail); }
+.destination-marker[data-category="Airport"] { --destination-color: var(--map-airport); }
+.destination-list-icon { color: var(--destination-color); }
+.destination-icon { background-color: var(--destination-color); color: var(--cm-cream); }
+.destination-trigger:hover .destination-icon,
+.destination-trigger:focus-visible .destination-icon { outline: 3px solid var(--destination-color); outline-offset: 4px; }
+.destination-trigger { overflow: visible; }
+.destination-tooltip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 340px;
+  white-space: normal;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--cm-burgundy-ink);
+  color: var(--cm-cream);
+  font-size: 23px;
+  line-height: 1.25;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.destination-trigger:hover, .destination-trigger:focus-within { z-index: 20; }
+.destination-trigger:hover .destination-tooltip,
+.destination-trigger:focus-within .destination-tooltip { opacity: 1; visibility: visible; }
+@media print { .destination-tooltip { display: none; } }
 
 /* ---------- Slide canvas: fixed 1920x1080, scaled to fit ---------- */
 .deck-viewport {

@@ -172,6 +172,17 @@ export async function exportPptx(): Promise<Blob> {
     const cx = 10.1, cy = 3.75, R = 2.9;
     [5, 10, 15].forEach((k) => { const r = (k / 15) * R; s.addShape("ellipse", { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, line: { color: C.gold, width: 1, dashType: "dash" } }); T(s, `${k} km`, { x: cx + 0.4, y: cy - r - 0.25, w: 0.8, h: 0.25, fontSize: 9, color: C.burgundy }); });
     const categoryIcons: Record<string, string> = {};
+    const categoryColors: Record<string, string> = {};
+    const colorCanvas = document.createElement("canvas");
+    colorCanvas.width = 1; colorCanvas.height = 1;
+    const colorContext = colorCanvas.getContext("2d");
+    const tokens = getComputedStyle(document.documentElement);
+    for (const category of ["Shopping", "Education", "Healthcare", "Rail", "Airport"]) {
+      if (!colorContext) continue;
+      colorContext.fillStyle = tokens.getPropertyValue(`--map-${category.toLowerCase()}`).trim();
+      colorContext.fillRect(0, 0, 1, 1);
+      categoryColors[category] = Array.from(colorContext.getImageData(0, 0, 1, 1).data).slice(0, 3).map((value) => value.toString(16).padStart(2, "0")).join("");
+    }
     await Promise.all(Object.entries({ Shopping: ShoppingCart, Education: GraduationCap, Healthcare: Hospital, Rail: TrainFront, Airport: Plane }).map(async ([category, Icon]) => {
       const svg = renderToStaticMarkup(createElement(Icon, { size: 64, color: `#${C.cream}`, strokeWidth: 2 }));
       const image = new Image();
@@ -185,7 +196,8 @@ export async function exportPptx(): Promise<Blob> {
     }));
     NEARBY_DESTINATIONS.filter((d) => d.km <= 15).forEach((d) => {
       const r = (d.km / 15) * R, t = (d.angle * Math.PI) / 180, x = cx + r * Math.cos(t), y = cy + r * Math.sin(t);
-      s.addShape("ellipse", { x: x - 0.15, y: y - 0.15, w: 0.3, h: 0.3, fill: { color: C.burgundy }, line: { color: C.burgundy } });
+      const color = categoryColors[d.category] ?? C.burgundy;
+      s.addShape("ellipse", { x: x - 0.15, y: y - 0.15, w: 0.3, h: 0.3, fill: { color }, line: { color } });
       const icon = categoryIcons[d.category];
       if (icon) s.addImage({ data: icon, x: x - 0.09, y: y - 0.09, w: 0.18, h: 0.18 });
       const right = Math.cos(t) >= 0;
@@ -194,7 +206,8 @@ export async function exportPptx(): Promise<Blob> {
     s.addShape("ellipse", { x: cx - 0.3, y: cy - 0.3, w: 0.6, h: 0.6, fill: { color: C.burgundy }, line: { color: C.gold, width: 3 } });
     const projectLogo = imgs[IMG.centralMaximaLogo];
     if (projectLogo) s.addImage({ data: projectLogo, x: cx - 0.14, y: cy - 0.21, w: 0.28, h: 0.42 });
-    s.addShape("ellipse", { x: 7.3, y: 6.4, w: 0.3, h: 0.3, fill: { color: C.burgundy }, line: { color: C.burgundy } });
+    const airportColor = categoryColors["Airport"] ?? C.burgundy;
+    s.addShape("ellipse", { x: 7.3, y: 6.4, w: 0.3, h: 0.3, fill: { color: airportColor }, line: { color: airportColor } });
     const airportIcon = categoryIcons["Airport"];
     if (airportIcon) s.addImage({ data: airportIcon, x: 7.36, y: 6.46, w: 0.18, h: 0.18 });
     T(s, "~25 km", { x: 7.68, y: 6.4, w: 1, h: 0.3, fontSize: 12, color: C.burgundy, bold: true, margin: 0 });

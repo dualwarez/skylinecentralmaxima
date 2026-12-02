@@ -15,3 +15,4 @@
 - Append PPTX footer marks after slide content and normalize exported OOXML references/order before download so logos stay visible and the file validates.
 - Renumber slide-local PPTX shape IDs after all content and footer marks are added to prevent duplicate IDs from table-generated shapes.
 - Rasterize cropped imagery and category icons in the browser before embedding them in PPTX so offline exports preserve the intended crop and symbols.
+- Resolve destination category colors from the global CSS tokens when exporting PPTX so the map palette matches web and PDF.

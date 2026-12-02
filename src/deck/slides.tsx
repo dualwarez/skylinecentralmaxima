@@ -210,8 +210,8 @@ function NearbyDestinationsSlide() {
       <p className="slide-body mt-6 text-wine-ink/75">Schools, malls, hospitals and stations — measured by road from the project pin.</p>
       <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-2">{NEARBY_DESTINATIONS.map((d) => {
         const Icon = iconFor(d.category);
-        return <div key={d.name} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-gold/30 py-2">
-          <Icon size={22} className="text-burgundy" /><span className="slide-caption truncate" style={{ fontSize: 20 }}>{d.name}</span>
+        return <div key={d.name} data-category={d.category} className="destination-marker grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-gold/30 py-2">
+          <Icon size={22} className="destination-list-icon" /><span className="slide-caption truncate" style={{ fontSize: 20 }}>{d.name}</span>
           <span className="slide-caption font-semibold text-burgundy" style={{ fontSize: 20 }}>{"approx" in d ? "~" : ""}{d.km} km</span>
         </div>;
       })}</div>
@@ -234,15 +234,16 @@ function NearbyDestinationsSlide() {
         const x = cx + r * Math.cos(t), y = cy + r * Math.sin(t);
         const Icon = iconFor(d.category);
         const right = Math.cos(t) >= 0;
-        return <div key={d.name} title={`${d.name} · ${d.km} km`} aria-label={`${d.name} · ${d.km} km`} className="absolute flex items-center gap-2" style={{ left: x, top: y, transform: `translate(${right ? "-22px" : "calc(-100% + 22px)"}, -50%)`, flexDirection: right ? "row" : "row-reverse" }}>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-burgundy text-cream shadow-md"><Icon size={22} /></span>
+        return <Button key={d.name} variant="ghost" aria-label={`${d.name} · ${"approx" in d ? "~" : ""}${d.km} km`} data-category={d.category} className="destination-marker destination-trigger absolute h-auto gap-2 rounded-none p-0 hover:bg-transparent [&_svg]:size-[22px]" style={{ left: x, top: y, transform: `translate(${right ? "-22px" : "calc(-100% + 22px)"}, -50%)`, flexDirection: right ? "row" : "row-reverse" }}>
+          <span className="destination-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-md"><Icon size={22} /></span>
           <span className="whitespace-nowrap rounded-full bg-cream/95 px-3 py-1 text-[20px] font-semibold text-wine-ink shadow-sm">{"approx" in d ? "~" : ""}{d.km} km</span>
-        </div>;
+          <span className="destination-tooltip" aria-hidden="true">{d.name}</span>
+        </Button>;
       })}
       <div className="absolute flex flex-col items-center" style={{ left: cx, top: cy, transform: "translate(-50%, -50%)" }}>
         <span className="flex h-24 w-24 items-center justify-center rounded-full bg-burgundy-ink shadow-xl ring-8 ring-gold/40"><img src={IMG.centralMaximaLogo} alt="Central Maxima" className="h-16 w-16 object-contain" /></span>
       </div>
-      {far.map((d) => <div key={d.name} title={d.name} aria-label={`${d.name} · ~${d.km} km`} className="absolute bottom-2 left-2 flex items-center gap-3 bg-burgundy-ink px-5 py-3 text-cream"><Plane size={26} /><span className="slide-caption">~{d.km} km</span></div>)}
+      {far.map((d) => <Button key={d.name} variant="ghost" data-category={d.category} aria-label={`${d.name} · ~${d.km} km`} className="destination-marker destination-trigger destination-icon absolute bottom-2 left-2 h-auto gap-3 rounded-md px-5 py-3 hover:bg-transparent [&_svg]:size-[26px]"><Plane size={26} /><span className="slide-caption">~{d.km} km</span><span className="destination-tooltip" aria-hidden="true">{d.name}</span></Button>)}
     </div>
     <p className="absolute bottom-36 left-24 w-[720px] slide-caption text-wine-ink/60" style={{ fontSize: 18 }}>Approx. road distances from pin 42WX+55M, checked 30 Nov 2026. ~ alternate route. Map schematic — distance rings to scale, directions illustrative.</p>
     <PageFooter page={4} />
