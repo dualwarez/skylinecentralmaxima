@@ -17,3 +17,8 @@
 - [x] Remove the 15/30/90-day plan and brokerage note; retain only Arihant Avanti Palace among Arihant entries.
 - [x] Insert one polished booking-engine slide after slide 14, excluding The Ask and brokerage percentages.
 - [x] Verify web, PDF and PPTX content, layout and shared target tests.
+
+## Slide visual refinements
+- [x] Enlarge slide 2 logo by 10% and center a tighter tower crop on slide 3.
+- [x] Simplify slide 5 circle to icons and distances, keeping destination names in the list.
+- [x] Verify updated presentation and matching PDF/PPTX layouts; fix crop sizing, distance wrapping and footer collisions.

@@ -95,7 +95,7 @@ function CoverSlide() {
         <img
           src={IMG.centralMaximaLogo}
           alt="Central Maxima"
-          className="h-[420px] w-auto object-contain drop-shadow-[0_18px_40px_rgba(20,6,10,0.55)]"
+          className="h-[462px] w-auto object-contain drop-shadow-[0_18px_40px_rgba(20,6,10,0.55)]"
         />
       </Reveal>
       <Reveal delay={0.25}><p className="slide-subtitle mt-6 font-display italic text-gold-bright">Live the Upgrade.</p></Reveal>
@@ -147,12 +147,12 @@ function VisionSlide() {
           ))}
         </div>
       </div>
-      <Reveal delay={0.5} className="absolute inset-y-0 right-0 w-[52%]">
-        <div className="absolute inset-8 overflow-hidden rounded-3xl shadow-2xl shine">
+      <Reveal delay={0.5} className="absolute top-[130px] right-8 h-[820px] w-[50%]">
+        <div className="h-full w-full overflow-hidden rounded-3xl shadow-2xl shine">
           <img
             src={IMG.towerDay}
             alt="Central Maxima tower"
-            className="kb-slow kb h-full w-full object-cover"
+            className="h-full w-full scale-[1.12] object-cover object-center"
           />
         </div>
       </Reveal>
@@ -234,16 +234,15 @@ function NearbyDestinationsSlide() {
         const x = cx + r * Math.cos(t), y = cy + r * Math.sin(t);
         const Icon = iconFor(d.category);
         const right = Math.cos(t) >= 0;
-        return <div key={d.name} className="absolute flex items-center gap-2" style={{ left: x, top: y, transform: `translate(${right ? "-22px" : "calc(-100% + 22px)"}, -50%)`, flexDirection: right ? "row" : "row-reverse" }}>
+        return <div key={d.name} title={`${d.name} · ${d.km} km`} aria-label={`${d.name} · ${d.km} km`} className="absolute flex items-center gap-2" style={{ left: x, top: y, transform: `translate(${right ? "-22px" : "calc(-100% + 22px)"}, -50%)`, flexDirection: right ? "row" : "row-reverse" }}>
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-burgundy text-cream shadow-md"><Icon size={22} /></span>
-          <span className="whitespace-nowrap rounded-full bg-cream/95 px-3 py-1 text-[17px] font-semibold text-wine-ink shadow-sm">{d.name.split(",")[0]} · {d.km} km</span>
+          <span className="whitespace-nowrap rounded-full bg-cream/95 px-3 py-1 text-[20px] font-semibold text-wine-ink shadow-sm">{"approx" in d ? "~" : ""}{d.km} km</span>
         </div>;
       })}
       <div className="absolute flex flex-col items-center" style={{ left: cx, top: cy, transform: "translate(-50%, -50%)" }}>
         <span className="flex h-24 w-24 items-center justify-center rounded-full bg-burgundy-ink shadow-xl ring-8 ring-gold/40"><img src={IMG.centralMaximaLogo} alt="Central Maxima" className="h-16 w-16 object-contain" /></span>
-        <span className="slide-badge mt-2 bg-burgundy px-4 py-1 font-semibold text-cream">Central Maxima</span>
       </div>
-      {far.map((d) => <div key={d.name} className="absolute bottom-2 left-2 flex items-center gap-3 bg-burgundy-ink px-5 py-3 text-cream"><Plane size={26} /><span className="slide-caption">{d.name} · ~{d.km} km by road</span></div>)}
+      {far.map((d) => <div key={d.name} title={d.name} aria-label={`${d.name} · ~${d.km} km`} className="absolute bottom-2 left-2 flex items-center gap-3 bg-burgundy-ink px-5 py-3 text-cream"><Plane size={26} /><span className="slide-caption">~{d.km} km</span></div>)}
     </div>
     <p className="absolute bottom-36 left-24 w-[720px] slide-caption text-wine-ink/60" style={{ fontSize: 18 }}>Approx. road distances from pin 42WX+55M, checked 30 Nov 2026. ~ alternate route. Map schematic — distance rings to scale, directions illustrative.</p>
     <PageFooter page={4} />

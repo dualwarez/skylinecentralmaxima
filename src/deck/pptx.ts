@@ -1,6 +1,9 @@
 // Builds the PPTX download from the same content as the web deck,
 // then injects a slow fade transition on every slide.
 import JSZip from "jszip";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ShoppingCart, GraduationCap, Hospital, TrainFront, Plane } from "lucide-react";
 import {
   AMENITIES,
   NEARBY_DESTINATIONS, FUTURE_LINKS, COMPETITORS, OUR_EDGE, THEIR_EDGE, BOOKING_ENGINE, travelValue, SALES_BATCHES, COMMON_TEAM_ROLES, INITIAL_TEAM_ROLES, TEAM_ROLES_AFTER_36, MARKETING_CHANNELS, SITE_SUPPORT_ITEMS, SKYLINE_PROPOSED_ROLES, DEVELOPER_ALIGNMENT_ITEMS, UNIT_CONFIG, DEFAULT_RATE_PER_SQFT, TOTAL_UNITS, calculateUnitQuote,
@@ -109,7 +112,7 @@ export async function exportPptx(): Promise<Blob> {
     const s = add();
     bg(s, imgs[IMG.cinematicDuskHero]);
     overlay(s, C.ink, 45);
-    { const image = imgs[IMG.centralMaximaLogo]; if (image) s.addImage({ data: image, x: 5.72, y: 1.7, w: 1.89, h: 2.81, sizing: { type: "contain", w: 1.89, h: 2.81 } }); }
+    { const image = imgs[IMG.centralMaximaLogo]; if (image) s.addImage({ data: image, x: 5.6255, y: 1.5595, w: 2.079, h: 3.091, sizing: { type: "contain", w: 2.079, h: 3.091 } }); }
     T(s, "Live the Upgrade.", { x: 2.7, y: 4.75, w: 7.93, h: 0.7, fontSize: 30, italic: true, color: C.goldBright, align: "center" });
     T(s, "Shilphata", { x: 2.2, y: 6.7, w: 8.95, h: 0.4, fontSize: 13, color: C.cream, transparency: 20, align: "center" });
   }
@@ -127,7 +130,18 @@ export async function exportPptx(): Promise<Blob> {
       T(s, v, { x, y, w: 3.0, h: 0.45, fontSize: i === 1 ? 22 : 26, color: C.burgundy, bold: true, margin: 0 });
       T(s, l.toUpperCase(), { x, y: y + 0.5, w: 3.0, h: 0.3, fontSize: 10, color: C.wineInk, margin: 0 });
     });
-    { const image = imgs[IMG.towerDay]; if (image) s.addImage({ data: image, x: 7.4, y: 0.5, w: 5.4, h: 6.5, sizing: { type: "cover", w: 5.4, h: 6.5 } }); }
+    const towerData = imgs[IMG.towerDay];
+    if (towerData) {
+      const image = new Image(); image.src = towerData; await image.decode();
+      const canvas = document.createElement("canvas"); canvas.width = 820; canvas.height = 820;
+      const context = canvas.getContext("2d");
+      if (context) {
+        const scale = Math.max(canvas.width / image.width, canvas.height / image.height) * 1.12;
+        const width = image.width * scale, height = image.height * scale;
+        context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+        s.addImage({ data: canvas.toDataURL("image/png"), x: 7.4, y: 0.903, w: 5.7, h: 5.694 });
+      }
+    }
   }
 
   /* 03 · Connectivity */
@@ -152,21 +166,39 @@ export async function exportPptx(): Promise<Blob> {
     T(s, "Approx. road distances from the project pin", { x: 0.7, y: 1.45, w: 6, h: 0.4, fontSize: 13, color: C.wineInk });
     NEARBY_DESTINATIONS.forEach((d, i) => {
       const x = 0.7 + (i % 2) * 3.1, y = 2.0 + Math.floor(i / 2) * 0.58;
-      T(s, d.name, { x, y, w: 2.3, h: 0.5, fontSize: 11, color: C.wineInk, valign: "middle" });
-      T(s, `${"approx" in d ? "~" : ""}${d.km} km`, { x: x + 2.2, y, w: 0.8, h: 0.5, fontSize: 12, color: C.burgundy, bold: true, align: "right", valign: "middle" });
+      T(s, d.name, { x, y, w: 2.1, h: 0.5, fontSize: 11, color: C.wineInk, valign: "middle", margin: 0 });
+      T(s, `${"approx" in d ? "~" : ""}${d.km} km`, { x: x + 2.1, y, w: 0.9, h: 0.5, fontSize: 12, color: C.burgundy, bold: true, align: "right", valign: "middle", margin: 0 });
     });
     const cx = 10.1, cy = 3.75, R = 2.9;
-    [5, 10, 15].forEach((k) => { const r = (k / 15) * R; s.addShape("ellipse", { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, line: { color: C.gold, width: 1, dashType: "dash" } }); T(s, `${k} km`, { x: cx + 0.05, y: cy - r - 0.25, w: 0.8, h: 0.25, fontSize: 9, color: C.burgundy }); });
+    [5, 10, 15].forEach((k) => { const r = (k / 15) * R; s.addShape("ellipse", { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, line: { color: C.gold, width: 1, dashType: "dash" } }); T(s, `${k} km`, { x: cx + 0.4, y: cy - r - 0.25, w: 0.8, h: 0.25, fontSize: 9, color: C.burgundy }); });
+    const categoryIcons: Record<string, string> = {};
+    await Promise.all(Object.entries({ Shopping: ShoppingCart, Education: GraduationCap, Healthcare: Hospital, Rail: TrainFront, Airport: Plane }).map(async ([category, Icon]) => {
+      const svg = renderToStaticMarkup(createElement(Icon, { size: 64, color: `#${C.cream}`, strokeWidth: 2 }));
+      const image = new Image();
+      image.src = `data:image/svg+xml;base64,${btoa(svg)}`;
+      await image.decode();
+      const canvas = document.createElement("canvas"); canvas.width = 64; canvas.height = 64;
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.drawImage(image, 0, 0);
+      categoryIcons[category] = canvas.toDataURL("image/png");
+    }));
     NEARBY_DESTINATIONS.filter((d) => d.km <= 15).forEach((d) => {
       const r = (d.km / 15) * R, t = (d.angle * Math.PI) / 180, x = cx + r * Math.cos(t), y = cy + r * Math.sin(t);
-      s.addShape("ellipse", { x: x - 0.09, y: y - 0.09, w: 0.18, h: 0.18, fill: { color: C.burgundy } });
+      s.addShape("ellipse", { x: x - 0.15, y: y - 0.15, w: 0.3, h: 0.3, fill: { color: C.burgundy }, line: { color: C.burgundy } });
+      const icon = categoryIcons[d.category];
+      if (icon) s.addImage({ data: icon, x: x - 0.09, y: y - 0.09, w: 0.18, h: 0.18 });
       const right = Math.cos(t) >= 0;
-      T(s, `${d.name.split(",")[0]} · ${d.km} km`, { x: right ? x + 0.12 : x - 2.12, y: y - 0.15, w: 2, h: 0.3, fontSize: 8, color: C.wineInk, align: right ? "left" : "right" });
+      T(s, `${"approx" in d ? "~" : ""}${d.km} km`, { x: right ? x + 0.18 : x - 0.95, y: y - 0.15, w: 0.77, h: 0.3, fontSize: 10, color: C.wineInk, align: right ? "left" : "right", margin: 0 });
     });
     s.addShape("ellipse", { x: cx - 0.3, y: cy - 0.3, w: 0.6, h: 0.6, fill: { color: C.burgundy }, line: { color: C.gold, width: 3 } });
-    T(s, "CENTRAL MAXIMA", { x: cx - 1, y: cy + 0.32, w: 2, h: 0.3, fontSize: 10, color: C.burgundy, bold: true, align: "center" });
-    T(s, "Navi Mumbai Intl. Airport · ~25 km by road", { x: 7.3, y: 6.85, w: 5, h: 0.3, fontSize: 10, color: C.burgundy, bold: true });
-    T(s, "Checked 30 Nov 2026 from pin 42WX+55M · ~ alternate route · rings to scale, directions illustrative.", { x: 0.7, y: 6.85, w: 6.3, h: 0.3, fontSize: 9, color: C.wineInk });
+    const projectLogo = imgs[IMG.centralMaximaLogo];
+    if (projectLogo) s.addImage({ data: projectLogo, x: cx - 0.14, y: cy - 0.21, w: 0.28, h: 0.42 });
+    s.addShape("ellipse", { x: 7.3, y: 6.4, w: 0.3, h: 0.3, fill: { color: C.burgundy }, line: { color: C.burgundy } });
+    const airportIcon = categoryIcons["Airport"];
+    if (airportIcon) s.addImage({ data: airportIcon, x: 7.36, y: 6.46, w: 0.18, h: 0.18 });
+    T(s, "~25 km", { x: 7.68, y: 6.4, w: 1, h: 0.3, fontSize: 12, color: C.burgundy, bold: true, margin: 0 });
+    T(s, "Checked 30 Nov 2026 from pin 42WX+55M · ~ alternate route · rings to scale, directions illustrative.", { x: 1.5, y: 6.95, w: 8.8, h: 0.24, fontSize: 9, color: C.wineInk, margin: 0 });
   }
 
   /* 04 · Homes */
