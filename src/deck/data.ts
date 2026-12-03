@@ -68,6 +68,7 @@ export const SLIDE_TITLES = [
   "One Address. Multiple Possibilities.",
   "At the Shil–Thane Crossroads",
   "Everyday Destinations",
+  "Everyday Destinations · Full List",
   "Room for the Way You Live",
   "1BHK Floor Plans",
   "2BHK Floor Plans",
@@ -183,6 +184,7 @@ export const TRAVEL_TIMES = [
   { place: "Diva Junction", minutes: 12 },
   { place: "Mahape Business District", minutes: 18 },
   { place: "Airoli IT Parks", minutes: 22 },
+  { place: "Mumbra Railway Station", km: 8.6 },
   { place: "Dombivli Railway Station", km: 11.3 },
   { place: "Navi Mumbai Intl. Airport", km: 25, approx: true },
 ] as { place: string; minutes?: number; km?: number; approx?: boolean }[];
@@ -286,25 +288,30 @@ export const AMENITIES = [
 export const DISCLAIMER =
   "Disclaimer: This presentation is for informational purposes only based on the project brochure. Infrastructure details are based on current MMRDA plans. For final details, please refer to the official RERA registration and sales agreement.";
 
-// Approx. Google Maps road distances from the project pin (42WX+55M), checked 30 Nov 2026 (developer location sheet).
-// "approx" = alternate/approximate mapped route. Angles are schematic placement only, not true bearings.
+// Approx. road distances from the project pin (42WX+55M). Dosti Foundation School and
+// Mumbra Railway Station were measured with OSRM on 3 Dec 2026; other figures are from
+// the developer location sheet checked 30 Nov 2026. Angles are schematic, not bearings.
 export const NEARBY_DESTINATIONS = [
-  { category: "Education", name: "Guardian School", km: 2.5, angle: 200 },
-  { category: "Education", name: "Om Public School", km: 3.2, angle: 345 },
-  { category: "Shopping", name: "Lodha Xperia Mall", km: 4.4, angle: 70 },
-  { category: "Education", name: "Lodha World School", km: 4.4, angle: 115 },
-  { category: "Education", name: "Moonstar Global School", km: 4.6, angle: 245 },
-  { category: "Shopping", name: "SMART Bazaar", km: 5.1, approx: true, angle: 20 },
-  { category: "Healthcare", name: "GHC Hospitals, Kausa", km: 5.7, approx: true, angle: 330 },
-  { category: "Education", name: "Pawar Public School", km: 6.1, approx: true, angle: 150 },
-  { category: "Rail", name: "Diva Junction", km: 6.5, approx: true, angle: 275 },
-  { category: "Healthcare", name: "Jupiter Hospital, Dombivli", km: 7.5, approx: true, angle: 95 },
-  { category: "Shopping", name: "DMart, Dombivli East", km: 7.8, angle: 45 },
-  { category: "Rail", name: "Dombivli Station", km: 11.3, angle: 75 },
-  { category: "Shopping", name: "Vijay Sales", km: 11.7, angle: 175 },
-  { category: "Shopping", name: "Metro Junction Mall", km: 14.1, angle: 125 },
-  { category: "Airport", name: "Navi Mumbai Intl. Airport", km: 25, approx: true, angle: 210 },
+  { category: "Education", name: "Guardian School", km: 2.5, angle: 215 },
+  { category: "Education", name: "Om Public School", km: 3.2, angle: 350 },
+  { category: "Shopping", name: "Lodha Xperia Mall", km: 4.4, angle: 65 },
+  { category: "Education", name: "Dosti Foundation School", km: 4.4, angle: 305 },
+  { category: "Education", name: "Lodha World School", km: 4.4, angle: 125 },
+  { category: "Education", name: "Moonstar Global School", km: 4.6, angle: 240 },
+  { category: "Shopping", name: "SMART Bazaar", km: 5.1, approx: true, angle: 15 },
+  { category: "Healthcare", name: "GHC Hospitals, Kausa", km: 5.7, approx: true, angle: 325 },
+  { category: "Education", name: "Pawar Public School", km: 6.1, approx: true, angle: 165 },
+  { category: "Rail", name: "Diva Junction", km: 6.5, approx: true, angle: 260 },
+  { category: "Healthcare", name: "Jupiter Hospital, Dombivli", km: 7.5, approx: true, angle: 105 },
+  { category: "Shopping", name: "DMart, Dombivli East", km: 7.8, angle: 40 },
+  { category: "Rail", name: "Mumbra Railway Station", km: 8.6, angle: 280 },
+  { category: "Rail", name: "Dombivli Station", km: 11.3, angle: 85 },
+  { category: "Shopping", name: "Vijay Sales", km: 11.7, angle: 185 },
+  { category: "Shopping", name: "Metro Junction Mall", km: 14.1, angle: 145 },
+  { category: "Airport", name: "Navi Mumbai Intl. Airport", km: 25, approx: true, angle: 195 },
 ] as const;
+
+export const DISTANCE_SORTED_DESTINATIONS = [...NEARBY_DESTINATIONS].sort((a, b) => a.km - b.km);
 
 export const FUTURE_LINKS = [
   { tag: "M12", name: "MMRDA Metro Line 12", detail: "23.57 km elevated Kalyan–Taloja corridor via Dombivli MIDC, Nilje and Taloja", status: "Under construction" },

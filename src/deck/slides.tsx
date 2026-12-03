@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useCountUp } from "@/deck/ScaledSlide";
 import {
   AMENITIES,
+  DISTANCE_SORTED_DESTINATIONS,
   NEARBY_DESTINATIONS,
   COMPETITORS, OUR_EDGE, THEIR_EDGE, BOOKING_ENGINE, travelValue,
   FUTURE_LINKS,
@@ -164,7 +165,7 @@ function VisionSlide() {
 /* ---------- 03 · Connectivity ---------- */
 
 function ConnectivitySlide() {
-  const icons = [Route, TrainFront, Building2, Building2, TrainFront, Plane];
+  const icons = [Route, TrainFront, Building2, Building2, TrainFront, TrainFront, Plane];
   return <div className="slide-content bg-cream text-wine-ink">
     <div className="absolute left-24 top-16 w-[750px]">
       <Kicker tone="wine">Connected Shilphata</Kicker>
@@ -188,6 +189,9 @@ function ConnectivitySlide() {
     </div>
     <div className="absolute right-16 top-16 bottom-28 w-[930px] overflow-hidden">
       <img src={IMG.regionMap} alt="OpenStreetMap road map of Shilphata, Diva, Mahape and the surrounding region" className="h-full w-full object-cover" />
+      <div className="absolute flex items-center justify-center rounded-md bg-burgundy-ink px-5 py-2 shadow-lg" style={{ left: "30.5%", top: "39.5%", width: "24%", height: "7%" }}>
+        <img src={IMG.centralMaximaLogo} alt="Central Maxima" className="h-full w-auto object-contain" />
+      </div>
       <div className="absolute top-6 left-6 bg-burgundy-ink px-6 py-4 text-cream"><p className="slide-body flex items-center gap-3"><MapPin /> Shilphata region</p></div>
       <a href={SITE_MAP_URL} target="_blank" rel="noreferrer" className="absolute bottom-0 left-0 right-0 flex justify-between bg-cream/95 p-4 slide-caption text-wine-ink"><span>© OpenStreetMap contributors</span><span>View map ↗</span></a>
     </div>
@@ -197,56 +201,102 @@ function ConnectivitySlide() {
 
 const RINGS_KM = [5, 10, 15];
 const MAP_MAX_KM = 15;
+const destinationIcon = (category: string) => category === "Shopping" ? ShoppingCart : category === "Education" ? GraduationCap : category === "Healthcare" ? Hospital : category === "Rail" ? TrainFront : Plane;
+const destinationDistance = (destination: (typeof NEARBY_DESTINATIONS)[number]) => `${"approx" in destination ? "~" : ""}${destination.km} km`;
 
 function NearbyDestinationsSlide() {
-  const cx = 470, cy = 470, R = 430;
-  const iconFor = (c: string) => c === "Shopping" ? ShoppingCart : c === "Education" ? GraduationCap : c === "Healthcare" ? Hospital : c === "Rail" ? TrainFront : Plane;
-  const within = NEARBY_DESTINATIONS.filter((d) => d.km <= MAP_MAX_KM);
-  const far = NEARBY_DESTINATIONS.filter((d) => d.km > MAP_MAX_KM);
+  const cx = 896, cy = 360, radius = 260;
+  const within = NEARBY_DESTINATIONS.filter((destination) => destination.km <= MAP_MAX_KM);
+  const leftLabels = within.filter((destination) => Math.cos(destination.angle * Math.PI / 180) < 0).sort((a, b) => Math.sin(a.angle * Math.PI / 180) - Math.sin(b.angle * Math.PI / 180));
+  const rightLabels = within.filter((destination) => Math.cos(destination.angle * Math.PI / 180) >= 0).sort((a, b) => Math.sin(a.angle * Math.PI / 180) - Math.sin(b.angle * Math.PI / 180));
+  const labelPositions = new Map<string, { x: number; y: number }>();
+  leftLabels.forEach((destination, index) => labelPositions.set(destination.name, { x: 342, y: 60 + index * 85 }));
+  rightLabels.forEach((destination, index) => labelPositions.set(destination.name, { x: 1450, y: 60 + index * 85 }));
+  const airport = NEARBY_DESTINATIONS.find((destination) => destination.category === "Airport");
   return <div className="slide-content bg-cream text-wine-ink">
-    <div className="absolute left-24 top-16 w-[720px]">
+    <div className="absolute left-24 top-14">
       <Kicker tone="wine">Around Central Maxima</Kicker>
-      <h2 className="slide-title mt-6 text-burgundy">Everything, within reach.</h2>
-      <p className="slide-body mt-6 text-wine-ink/75">Schools, malls, hospitals and stations — measured by road from the project pin.</p>
-      <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-2">{NEARBY_DESTINATIONS.map((d) => {
-        const Icon = iconFor(d.category);
-        return <div key={d.name} data-category={d.category} className="destination-marker grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-gold/30 py-2">
-          <Icon size={22} className="destination-list-icon" /><span className="slide-caption truncate" style={{ fontSize: 20 }}>{d.name}</span>
-          <span className="slide-caption font-semibold text-burgundy" style={{ fontSize: 20 }}>{"approx" in d ? "~" : ""}{d.km} km</span>
-        </div>;
-      })}</div>
+      <h2 className="slide-title mt-4 text-burgundy">Everything, within reach.</h2>
     </div>
-    <div className="absolute right-16 top-14 h-[940px] w-[940px]">
-      <svg viewBox="0 0 940 940" className="absolute inset-0 h-full w-full">
-        <defs><radialGradient id="mapGlow"><stop offset="0%" stopColor="hsl(var(--slide-accent, 37 45% 60%))" stopOpacity="0.28" /><stop offset="100%" stopColor="transparent" stopOpacity="0" /></radialGradient></defs>
-        <circle cx={cx} cy={cy} r={R} fill="url(#mapGlow)" />
-        {RINGS_KM.map((k) => <g key={k}>
-          <circle cx={cx} cy={cy} r={(k / MAP_MAX_KM) * R} fill="none" stroke="#C9A06A" strokeOpacity="0.6" strokeDasharray="6 10" strokeWidth="2" />
-          <text x={cx + 8} y={cy - (k / MAP_MAX_KM) * R - 8} fill="#6E2639" fontSize="20" fontWeight="600">{k} km</text>
+    <div className="absolute right-24 top-16 flex items-center gap-6">
+      {["Shopping", "Education", "Healthcare", "Rail"].map((category) => {
+        const Icon = destinationIcon(category);
+        return <div key={category} data-category={category} className="destination-marker flex items-center gap-2">
+          <span className="destination-icon flex h-9 w-9 items-center justify-center rounded-full"><Icon size={18} /></span>
+          <span className="slide-chrome">{category}</span>
+        </div>;
+      })}
+    </div>
+    {airport && <div data-category="Airport" className="destination-marker absolute right-24 top-[142px] flex items-center gap-3 rounded-full border border-gold/40 px-5 py-2">
+      <Plane size={22} className="destination-list-icon" /><span className="slide-chrome">{airport.name}</span><span className="slide-chrome font-semibold text-burgundy">{destinationDistance(airport)}</span>
+    </div>}
+    <div className="absolute inset-x-16 top-[195px] h-[720px]">
+      <svg viewBox="0 0 1792 720" className="absolute inset-0 h-full w-full">
+        <defs><radialGradient id="mapGlow"><stop offset="0%" stopColor="var(--cm-gold)" stopOpacity="0.24" /><stop offset="100%" stopColor="var(--cm-gold)" stopOpacity="0" /></radialGradient></defs>
+        <circle cx={cx} cy={cy} r={radius} fill="url(#mapGlow)" />
+        {RINGS_KM.map((km) => <g key={km}>
+          <circle cx={cx} cy={cy} r={(km / MAP_MAX_KM) * radius} fill="none" stroke="var(--cm-gold)" strokeOpacity="0.7" strokeDasharray="6 10" strokeWidth="2" />
+          <text x={cx + 8} y={cy - (km / MAP_MAX_KM) * radius - 8} fill="var(--cm-burgundy)" fontSize="18" fontWeight="600">{km} km</text>
         </g>)}
-        {within.map((d) => {
-          const r = (d.km / MAP_MAX_KM) * R, t = (d.angle * Math.PI) / 180;
-          return <line key={d.name} x1={cx} y1={cy} x2={cx + r * Math.cos(t)} y2={cy + r * Math.sin(t)} stroke="#6E2639" strokeOpacity="0.18" strokeWidth="2" />;
+        {within.map((destination) => {
+          const angle = (destination.angle * Math.PI) / 180;
+          const markerRadius = (destination.km / MAP_MAX_KM) * radius;
+          const label = labelPositions.get(destination.name);
+          if (!label) return null;
+          return <g key={destination.name} data-category={destination.category} className="destination-marker">
+            <line x1={cx + markerRadius * Math.cos(angle)} y1={cy + markerRadius * Math.sin(angle)} x2={label.x} y2={label.y} stroke="var(--destination-color)" strokeOpacity="0.38" strokeWidth="2" />
+          </g>;
         })}
       </svg>
-      {within.map((d) => {
-        const r = (d.km / MAP_MAX_KM) * R, t = (d.angle * Math.PI) / 180;
-        const x = cx + r * Math.cos(t), y = cy + r * Math.sin(t);
-        const Icon = iconFor(d.category);
-        const right = Math.cos(t) >= 0;
-        return <Button key={d.name} variant="ghost" aria-label={`${d.name} · ${"approx" in d ? "~" : ""}${d.km} km`} data-category={d.category} className="destination-marker destination-trigger absolute h-auto gap-2 rounded-none p-0 hover:bg-transparent [&_svg]:size-[22px]" style={{ left: x, top: y, transform: `translate(${right ? "-22px" : "calc(-100% + 22px)"}, -50%)`, flexDirection: right ? "row" : "row-reverse" }}>
-          <span className="destination-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-md"><Icon size={22} /></span>
-          <span className="whitespace-nowrap rounded-full bg-cream/95 px-3 py-1 text-[20px] font-semibold text-wine-ink shadow-sm">{"approx" in d ? "~" : ""}{d.km} km</span>
-          <span className="destination-tooltip" aria-hidden="true">{d.name}</span>
-        </Button>;
+      {within.map((destination) => {
+        const angle = (destination.angle * Math.PI) / 180;
+        const markerRadius = (destination.km / MAP_MAX_KM) * radius;
+        const x = cx + markerRadius * Math.cos(angle), y = cy + markerRadius * Math.sin(angle);
+        const label = labelPositions.get(destination.name);
+        if (!label) return null;
+        const right = Math.cos(angle) >= 0;
+        const Icon = destinationIcon(destination.category);
+        return <div key={destination.name} data-category={destination.category} className="destination-marker absolute" style={{ left: x, top: y }}>
+          <span className="destination-icon absolute flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full shadow-md ring-4 ring-cream"><Icon size={18} /></span>
+          <div className="absolute w-[240px] rounded-md bg-cream/95 px-3 py-2 shadow-sm" style={{ left: label.x - x, top: label.y - y, transform: `translate(${right ? "12px" : "calc(-100% - 12px)"}, -50%)`, textAlign: right ? "left" : "right" }}>
+            <p className="text-[19px] font-medium leading-[1.15] text-wine-ink">{destination.name}</p>
+            <p className="destination-list-icon mt-1 text-[19px] font-semibold">{destinationDistance(destination)}</p>
+          </div>
+        </div>;
       })}
-      <div className="absolute flex flex-col items-center" style={{ left: cx, top: cy, transform: "translate(-50%, -50%)" }}>
-        <span className="flex h-24 w-24 items-center justify-center rounded-full bg-burgundy-ink shadow-xl ring-8 ring-gold/40"><img src={IMG.centralMaximaLogo} alt="Central Maxima" className="h-16 w-16 object-contain" /></span>
+      <div className="absolute" style={{ left: cx, top: cy, transform: "translate(-50%, -50%)" }}>
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-burgundy-ink shadow-xl ring-4 ring-gold/40"><img src={IMG.centralMaximaLogo} alt="Central Maxima" className="h-12 w-9 object-contain" /></span>
       </div>
-      {far.map((d) => <Button key={d.name} variant="ghost" data-category={d.category} aria-label={`${d.name} · ~${d.km} km`} className="destination-marker destination-trigger destination-icon absolute bottom-2 left-2 h-auto gap-3 rounded-md px-5 py-3 hover:bg-transparent [&_svg]:size-[26px]"><Plane size={26} /><span className="slide-caption">~{d.km} km</span><span className="destination-tooltip" aria-hidden="true">{d.name}</span></Button>)}
     </div>
-    <p className="absolute bottom-36 left-24 w-[720px] slide-caption text-wine-ink/60" style={{ fontSize: 18 }}>Approx. road distances from pin 42WX+55M, checked 30 Nov 2026. ~ alternate route. Map schematic — distance rings to scale, directions illustrative.</p>
-    <PageFooter page={4} />
+    <p className="absolute bottom-[128px] left-24 right-24 text-center slide-chrome text-wine-ink/60">Approx. road distances from the project pin · ~ route may vary · distance rings to scale; directions illustrative.</p>
+    <PageFooter page={5} />
+  </div>;
+}
+
+function NearbyDestinationsListSlide() {
+  const columns = [DISTANCE_SORTED_DESTINATIONS.slice(0, 6), DISTANCE_SORTED_DESTINATIONS.slice(6, 12), DISTANCE_SORTED_DESTINATIONS.slice(12)];
+  return <div className="slide-content bg-cream text-wine-ink">
+    <div className="absolute left-24 top-14">
+      <Kicker tone="wine">Everything within reach · full list</Kicker>
+      <h2 className="slide-title mt-4 text-burgundy">Everyday essentials, by distance.</h2>
+    </div>
+    <div className="absolute right-24 top-16 flex items-baseline gap-4 text-burgundy"><span className="font-display text-[72px] font-semibold leading-none">{DISTANCE_SORTED_DESTINATIONS.length}</span><span className="slide-chrome uppercase tracking-[0.16em]">Destinations</span></div>
+    <div className="absolute left-24 right-24 top-[290px] grid grid-cols-3 gap-x-12">
+      {columns.map((column, columnIndex) => <div key={columnIndex}>
+        {column.map((destination, rowIndex) => {
+          const Icon = destinationIcon(destination.category);
+          const rank = columnIndex * 6 + rowIndex + 1;
+          return <div key={destination.name} data-category={destination.category} className="destination-marker grid h-[91px] grid-cols-[30px_46px_minmax(0,1fr)_auto] items-center gap-3 border-b border-gold/35">
+            <span className="slide-chrome text-wine-ink/45">{String(rank).padStart(2, "0")}</span>
+            <span className="destination-icon flex h-10 w-10 items-center justify-center rounded-full"><Icon size={19} /></span>
+            <div className="min-w-0"><p className="text-[22px] font-medium leading-[1.15]">{destination.name}</p><p className="destination-list-icon mt-1 text-[15px] uppercase tracking-[0.12em]">{destination.category}</p></div>
+            <span className="whitespace-nowrap text-[24px] font-semibold text-burgundy">{destinationDistance(destination)}</span>
+          </div>;
+        })}
+      </div>)}
+    </div>
+    <p className="absolute bottom-[135px] left-24 slide-chrome text-wine-ink/60">Nearest to farthest · approximate road distance from Central Maxima.</p>
+    <PageFooter page={6} />
   </div>;
 }
 
@@ -992,6 +1042,7 @@ export const SLIDES = [
   { id: "vision", title: "One Address. Multiple Possibilities.", Component: VisionSlide },
   { id: "connectivity", title: "At the Shil–Thane Crossroads", Component: ConnectivitySlide },
   { id: "nearby", title: "Everyday Destinations", Component: NearbyDestinationsSlide },
+  { id: "nearby-list", title: "Everyday Destinations · Full List", Component: NearbyDestinationsListSlide },
   { id: "homes", title: "Room for the Way You Live", Component: HomesSlide },
   { id: "plan-1bhk", title: "1BHK Floor Plans", Component: () => (
       <PlanSlide

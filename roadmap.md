@@ -22,3 +22,9 @@
 - [x] Enlarge slide 2 logo by 10% and center a tighter tower crop on slide 3.
 - [x] Simplify slide 5 circle to icons and distances, keeping destination names in the list.
 - [x] Verify updated presentation and matching PDF/PPTX layouts; fix crop sizing, distance wrapping and footer collisions.
+
+## Everything Within Reach update
+- [ ] Split the nearby-destinations content into a named radial map followed by a distance-sorted full list.
+- [ ] Verify and add useful nearby destinations, including Mumbra Station on both location slides.
+- [ ] Replace the connectivity map's Central Maxima text marker with the project logo.
+- [ ] Verify web, PDF and PPTX output, including focused data tests.

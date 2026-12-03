@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ShoppingCart, GraduationCap, Hospital, TrainFront, Plane } from "lucide-react";
 import {
   AMENITIES,
+  DISTANCE_SORTED_DESTINATIONS,
   NEARBY_DESTINATIONS, FUTURE_LINKS, COMPETITORS, OUR_EDGE, THEIR_EDGE, BOOKING_ENGINE, travelValue, SALES_BATCHES, COMMON_TEAM_ROLES, INITIAL_TEAM_ROLES, TEAM_ROLES_AFTER_36, MARKETING_CHANNELS, SITE_SUPPORT_ITEMS, SKYLINE_PROPOSED_ROLES, DEVELOPER_ALIGNMENT_ITEMS, UNIT_CONFIG, DEFAULT_RATE_PER_SQFT, TOTAL_UNITS, calculateUnitQuote,
   DISCLAIMER,
   HOME_FEATURES,
@@ -149,69 +150,111 @@ export async function exportPptx(): Promise<Blob> {
     const s = add();
     s.background = { color: C.ink };
     { const image = imgs[IMG.regionMap]; if (image) s.addImage({ data: image, x: 7.5, y: 0.5, w: 5.3, h: 6.5 }); }
+    s.addShape("rect", { x: 9.0, y: 3.0, w: 1.45, h: 0.62, fill: { color: C.ink }, line: { color: C.ink } });
+    { const image = imgs[IMG.centralMaximaLogo]; if (image) s.addImage({ data: image, x: 9.52, y: 3.03, w: 0.4, h: 0.56, sizing: { type: "contain", w: 0.4, h: 0.56 } }); }
     T(s, "REGIONAL GROWTH CORRIDOR", { x: 0.7, y: 1.0, w: 6, h: 0.4, fontSize: 12, color: C.gold, charSpacing: 4, bold: true });
     T(s, "At the Shil–Thane crossroads", { x: 0.65, y: 1.4, w: 7, h: 1.0, fontSize: 38, color: C.cream, bold: true });
     TRAVEL_TIMES.forEach((t, i) => {
-      const y = 2.5 + i * 0.6;
-      T(s, t.place, { x: 0.7, y, w: 4.6, h: 0.55, fontSize: 17, color: C.cream, valign: "middle" });
+      const y = 2.35 + i * 0.52;
+      T(s, t.place, { x: 0.7, y, w: 4.6, h: 0.48, fontSize: 16, color: C.cream, valign: "middle" });
       const v = travelValue(t);
-      T(s, `${v.value} ${v.unit}`, { x: 5.3, y, w: 1.8, h: 0.55, fontSize: 22, color: C.goldBright, bold: true, align: "right", valign: "middle" });
+      T(s, `${v.value} ${v.unit}`, { x: 5.3, y, w: 1.8, h: 0.48, fontSize: 20, color: C.goldBright, bold: true, align: "right", valign: "middle" });
     });
-    T(s, "Future links: " + FUTURE_LINKS.map((f) => `${f.name} (${f.status.toLowerCase()})`).join(" · ") + ". Brochure travel times are indicative. © OpenStreetMap contributors.", { x: 0.7, y: 6.2, w: 6.4, h: 1.1, fontSize: 13, color: C.cream, transparency: 20 });
+    T(s, "Future links: " + FUTURE_LINKS.map((f) => `${f.name} (${f.status.toLowerCase()})`).join(" · ") + ". Brochure travel times are indicative. © OpenStreetMap contributors.", { x: 0.7, y: 6.15, w: 6.4, h: 0.95, fontSize: 12, color: C.cream, transparency: 20 });
   }
 
+  const categoryIcons: Record<string, string> = {};
+  const categoryColors: Record<string, string> = {};
+  const colorCanvas = document.createElement("canvas");
+  colorCanvas.width = 1; colorCanvas.height = 1;
+  const colorContext = colorCanvas.getContext("2d");
+  const tokens = getComputedStyle(document.documentElement);
+  for (const category of ["Shopping", "Education", "Healthcare", "Rail", "Airport"]) {
+    if (!colorContext) continue;
+    colorContext.fillStyle = tokens.getPropertyValue(`--map-${category.toLowerCase()}`).trim();
+    colorContext.fillRect(0, 0, 1, 1);
+    categoryColors[category] = Array.from(colorContext.getImageData(0, 0, 1, 1).data).slice(0, 3).map((value) => value.toString(16).padStart(2, "0")).join("");
+  }
+  await Promise.all(Object.entries({ Shopping: ShoppingCart, Education: GraduationCap, Healthcare: Hospital, Rail: TrainFront, Airport: Plane }).map(async ([category, Icon]) => {
+    const svg = renderToStaticMarkup(createElement(Icon, { size: 64, color: `#${C.cream}`, strokeWidth: 2 }));
+    const image = new Image();
+    image.src = `data:image/svg+xml;base64,${btoa(svg)}`;
+    await image.decode();
+    const canvas = document.createElement("canvas"); canvas.width = 64; canvas.height = 64;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    context.drawImage(image, 0, 0);
+    categoryIcons[category] = canvas.toDataURL("image/png");
+  }));
+  const distanceLabel = (destination: (typeof NEARBY_DESTINATIONS)[number]) => `${"approx" in destination ? "~" : ""}${destination.km} km`;
+
+  /* Everything within reach · named radial map */
   {
     const s = add(); s.background = { color: C.cream };
-    T(s, "Everything, within reach.", { x: 0.7, y: 0.6, w: 6, h: 0.9, fontSize: 32, color: C.burgundy, bold: true });
-    T(s, "Approx. road distances from the project pin", { x: 0.7, y: 1.45, w: 6, h: 0.4, fontSize: 13, color: C.wineInk });
-    NEARBY_DESTINATIONS.forEach((d, i) => {
-      const x = 0.7 + (i % 2) * 3.1, y = 2.0 + Math.floor(i / 2) * 0.58;
-      T(s, d.name, { x, y, w: 2.1, h: 0.5, fontSize: 11, color: C.wineInk, valign: "middle", margin: 0 });
-      T(s, `${"approx" in d ? "~" : ""}${d.km} km`, { x: x + 2.1, y, w: 0.9, h: 0.5, fontSize: 12, color: C.burgundy, bold: true, align: "right", valign: "middle", margin: 0 });
+    T(s, "AROUND CENTRAL MAXIMA", { x: 0.7, y: 0.42, w: 5.8, h: 0.28, fontSize: 11, color: C.burgundy, bold: true, charSpacing: 3, margin: 0 });
+    T(s, "Everything, within reach.", { x: 0.65, y: 0.72, w: 7.2, h: 0.65, fontSize: 34, color: C.burgundy, bold: true, margin: 0 });
+    ["Shopping", "Education", "Healthcare", "Rail"].forEach((category, i) => {
+      const x = 7.8 + i * 1.25;
+      const color = categoryColors[category] ?? C.burgundy;
+      s.addShape("ellipse", { x, y: 0.48, w: 0.2, h: 0.2, fill: { color }, line: { color } });
+      const icon = categoryIcons[category]; if (icon) s.addImage({ data: icon, x: x + 0.03, y: 0.51, w: 0.14, h: 0.14 });
+      T(s, category, { x: x + 0.25, y: 0.45, w: 1, h: 0.25, fontSize: 9, color: C.wineInk, margin: 0 });
     });
-    const cx = 10.1, cy = 3.75, R = 2.9;
-    [5, 10, 15].forEach((k) => { const r = (k / 15) * R; s.addShape("ellipse", { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, line: { color: C.gold, width: 1, dashType: "dash" } }); T(s, `${k} km`, { x: cx + 0.4, y: cy - r - 0.25, w: 0.8, h: 0.25, fontSize: 9, color: C.burgundy }); });
-    const categoryIcons: Record<string, string> = {};
-    const categoryColors: Record<string, string> = {};
-    const colorCanvas = document.createElement("canvas");
-    colorCanvas.width = 1; colorCanvas.height = 1;
-    const colorContext = colorCanvas.getContext("2d");
-    const tokens = getComputedStyle(document.documentElement);
-    for (const category of ["Shopping", "Education", "Healthcare", "Rail", "Airport"]) {
-      if (!colorContext) continue;
-      colorContext.fillStyle = tokens.getPropertyValue(`--map-${category.toLowerCase()}`).trim();
-      colorContext.fillRect(0, 0, 1, 1);
-      categoryColors[category] = Array.from(colorContext.getImageData(0, 0, 1, 1).data).slice(0, 3).map((value) => value.toString(16).padStart(2, "0")).join("");
-    }
-    await Promise.all(Object.entries({ Shopping: ShoppingCart, Education: GraduationCap, Healthcare: Hospital, Rail: TrainFront, Airport: Plane }).map(async ([category, Icon]) => {
-      const svg = renderToStaticMarkup(createElement(Icon, { size: 64, color: `#${C.cream}`, strokeWidth: 2 }));
-      const image = new Image();
-      image.src = `data:image/svg+xml;base64,${btoa(svg)}`;
-      await image.decode();
-      const canvas = document.createElement("canvas"); canvas.width = 64; canvas.height = 64;
-      const context = canvas.getContext("2d");
-      if (!context) return;
-      context.drawImage(image, 0, 0);
-      categoryIcons[category] = canvas.toDataURL("image/png");
+    const airport = NEARBY_DESTINATIONS.find((destination) => destination.category === "Airport");
+    if (airport) T(s, `${airport.name}  ${distanceLabel(airport)}`, { x: 8.4, y: 1.1, w: 4.2, h: 0.3, fontSize: 11, color: categoryColors["Airport"] ?? C.burgundy, bold: true, align: "right", margin: 0 });
+    const cx = 6.666, cy = 4.05, radius = 1.85;
+    const within = NEARBY_DESTINATIONS.filter((destination) => destination.km <= 15);
+    const leftLabels = within.filter((destination) => Math.cos(destination.angle * Math.PI / 180) < 0).sort((a, b) => Math.sin(a.angle * Math.PI / 180) - Math.sin(b.angle * Math.PI / 180));
+    const rightLabels = within.filter((destination) => Math.cos(destination.angle * Math.PI / 180) >= 0).sort((a, b) => Math.sin(a.angle * Math.PI / 180) - Math.sin(b.angle * Math.PI / 180));
+    const labelPositions = new Map<string, { x: number; y: number }>();
+    leftLabels.forEach((destination, index) => labelPositions.set(destination.name, { x: 2.35, y: 1.85 + index * 0.58 }));
+    rightLabels.forEach((destination, index) => labelPositions.set(destination.name, { x: 10.85, y: 1.85 + index * 0.58 }));
+    [5, 10, 15].forEach((km) => {
+      const r = (km / 15) * radius;
+      s.addShape("ellipse", { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color: C.cream, transparency: 100 }, line: { color: C.gold, width: 1, dashType: "dash" } });
+      T(s, `${km} km`, { x: cx + 0.06, y: cy - r - 0.22, w: 0.55, h: 0.2, fontSize: 8.5, color: C.burgundy, margin: 0 });
+    });
+    within.forEach((destination) => {
+      const angle = (destination.angle * Math.PI) / 180;
+      const markerRadius = (destination.km / 15) * radius;
+      const x = cx + markerRadius * Math.cos(angle), y = cy + markerRadius * Math.sin(angle);
+      const label = labelPositions.get(destination.name);
+      if (!label) return;
+      const right = Math.cos(angle) >= 0;
+      const color = categoryColors[destination.category] ?? C.burgundy;
+      s.addShape("line", { x: Math.min(x, label.x), y: Math.min(y, label.y), w: Math.abs(label.x - x), h: Math.abs(label.y - y), flipH: (label.x - x) * (label.y - y) < 0, line: { color, width: 0.7, transparency: 65 } });
+      s.addShape("ellipse", { x: x - 0.13, y: y - 0.13, w: 0.26, h: 0.26, fill: { color }, line: { color: C.cream, width: 1 } });
+      const icon = categoryIcons[destination.category]; if (icon) s.addImage({ data: icon, x: x - 0.08, y: y - 0.08, w: 0.16, h: 0.16 });
+      const textX = right ? label.x + 0.1 : label.x - 1.8;
+      const align = right ? "left" : "right";
+      T(s, destination.name, { x: textX, y: label.y - 0.22, w: 1.7, h: 0.25, fontSize: 10, color: C.wineInk, align, margin: 0, fit: "shrink" });
+      T(s, distanceLabel(destination), { x: textX, y: label.y + 0.04, w: 1.7, h: 0.2, fontSize: 10, color, bold: true, align, margin: 0 });
+    });
+    s.addShape("ellipse", { x: cx - 0.26, y: cy - 0.26, w: 0.52, h: 0.52, fill: { color: C.ink }, line: { color: C.gold, width: 2 } });
+    const projectLogo = imgs[IMG.centralMaximaLogo]; if (projectLogo) s.addImage({ data: projectLogo, x: cx - 0.12, y: cy - 0.2, w: 0.24, h: 0.36 });
+    T(s, "Approx. road distances · ~ route may vary · rings to scale; directions illustrative.", { x: 2.2, y: 6.58, w: 8.9, h: 0.2, fontSize: 8.5, color: C.wineInk, align: "center", margin: 0 });
+  }
+
+  /* Everything within reach · complete distance-sorted list */
+  {
+    const s = add(); s.background = { color: C.cream };
+    T(s, "EVERYTHING WITHIN REACH · FULL LIST", { x: 0.7, y: 0.45, w: 7.2, h: 0.3, fontSize: 11, color: C.burgundy, bold: true, charSpacing: 2, margin: 0 });
+    T(s, "Everyday essentials, by distance.", { x: 0.65, y: 0.85, w: 9.6, h: 0.7, fontSize: 34, color: C.burgundy, bold: true, margin: 0 });
+    T(s, String(DISTANCE_SORTED_DESTINATIONS.length), { x: 10.7, y: 0.55, w: 1, h: 0.7, fontSize: 42, color: C.burgundy, bold: true, align: "right", margin: 0 });
+    T(s, "DESTINATIONS", { x: 11.8, y: 0.9, w: 0.9, h: 0.25, fontSize: 9, color: C.wineInk, margin: 0 });
+    const columns = [DISTANCE_SORTED_DESTINATIONS.slice(0, 6), DISTANCE_SORTED_DESTINATIONS.slice(6, 12), DISTANCE_SORTED_DESTINATIONS.slice(12)];
+    columns.forEach((column, columnIndex) => column.forEach((destination, rowIndex) => {
+      const x = 0.7 + columnIndex * 4.12, y = 1.95 + rowIndex * 0.73;
+      const color = categoryColors[destination.category] ?? C.burgundy;
+      T(s, String(columnIndex * 6 + rowIndex + 1).padStart(2, "0"), { x, y: y + 0.12, w: 0.28, h: 0.25, fontSize: 9, color: C.wineInk, transparency: 35, margin: 0 });
+      s.addShape("ellipse", { x: x + 0.35, y: y + 0.08, w: 0.3, h: 0.3, fill: { color }, line: { color } });
+      const icon = categoryIcons[destination.category]; if (icon) s.addImage({ data: icon, x: x + 0.41, y: y + 0.14, w: 0.18, h: 0.18 });
+      T(s, destination.name, { x: x + 0.75, y, w: 2.25, h: 0.3, fontSize: 11.5, color: C.wineInk, margin: 0, fit: "shrink" });
+      T(s, destination.category.toUpperCase(), { x: x + 0.75, y: y + 0.32, w: 2.1, h: 0.2, fontSize: 8, color, margin: 0, charSpacing: 1 });
+      T(s, distanceLabel(destination), { x: x + 3.0, y: y + 0.1, w: 0.85, h: 0.28, fontSize: 12, color: C.burgundy, bold: true, align: "right", margin: 0 });
+      s.addShape("line", { x, y: y + 0.61, w: 3.85, h: 0, line: { color: C.gold, width: 0.5, transparency: 45 } });
     }));
-    NEARBY_DESTINATIONS.filter((d) => d.km <= 15).forEach((d) => {
-      const r = (d.km / 15) * R, t = (d.angle * Math.PI) / 180, x = cx + r * Math.cos(t), y = cy + r * Math.sin(t);
-      const color = categoryColors[d.category] ?? C.burgundy;
-      s.addShape("ellipse", { x: x - 0.15, y: y - 0.15, w: 0.3, h: 0.3, fill: { color }, line: { color } });
-      const icon = categoryIcons[d.category];
-      if (icon) s.addImage({ data: icon, x: x - 0.09, y: y - 0.09, w: 0.18, h: 0.18 });
-      const right = Math.cos(t) >= 0;
-      T(s, `${"approx" in d ? "~" : ""}${d.km} km`, { x: right ? x + 0.18 : x - 0.95, y: y - 0.15, w: 0.77, h: 0.3, fontSize: 10, color: C.wineInk, align: right ? "left" : "right", margin: 0 });
-    });
-    s.addShape("ellipse", { x: cx - 0.3, y: cy - 0.3, w: 0.6, h: 0.6, fill: { color: C.burgundy }, line: { color: C.gold, width: 3 } });
-    const projectLogo = imgs[IMG.centralMaximaLogo];
-    if (projectLogo) s.addImage({ data: projectLogo, x: cx - 0.14, y: cy - 0.21, w: 0.28, h: 0.42 });
-    const airportColor = categoryColors["Airport"] ?? C.burgundy;
-    s.addShape("ellipse", { x: 7.3, y: 6.4, w: 0.3, h: 0.3, fill: { color: airportColor }, line: { color: airportColor } });
-    const airportIcon = categoryIcons["Airport"];
-    if (airportIcon) s.addImage({ data: airportIcon, x: 7.36, y: 6.46, w: 0.18, h: 0.18 });
-    T(s, "~25 km", { x: 7.68, y: 6.4, w: 1, h: 0.3, fontSize: 12, color: C.burgundy, bold: true, margin: 0 });
-    T(s, "Checked 30 Nov 2026 from pin 42WX+55M · ~ alternate route · rings to scale, directions illustrative.", { x: 1.5, y: 6.95, w: 8.8, h: 0.24, fontSize: 9, color: C.wineInk, margin: 0 });
+    T(s, "Nearest to farthest · approximate road distance from Central Maxima.", { x: 0.7, y: 6.45, w: 8.5, h: 0.25, fontSize: 9, color: C.wineInk, margin: 0 });
   }
 
   /* 04 · Homes */

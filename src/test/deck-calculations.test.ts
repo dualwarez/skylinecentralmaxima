@@ -4,12 +4,27 @@ import {
   BOOKING_ENGINE,
   COMPETITORS,
   DEFAULT_RATE_PER_SQFT,
+  DISTANCE_SORTED_DESTINATIONS,
+  NEARBY_DESTINATIONS,
+  TRAVEL_TIMES,
   calculateManpowerReserve,
   calculateSellThroughUnits,
   calculateUnitQuote,
 } from "@/deck/data";
 
 describe("developer discussion calculations", () => {
+  it("shows the measured Mumbra Station distance on connectivity and nearby destinations", () => {
+    expect(TRAVEL_TIMES.find(row => row.place === "Mumbra Railway Station")?.km).toBe(8.6);
+    expect(NEARBY_DESTINATIONS.find(row => row.name === "Mumbra Railway Station")?.km).toBe(8.6);
+  });
+  it("adds Dosti Foundation School at its measured 4.4 km road distance", () => {
+    expect(NEARBY_DESTINATIONS.find(row => row.name === "Dosti Foundation School")?.km).toBe(4.4);
+  });
+  it("orders the complete nearby-destination list from nearest to farthest", () => {
+    const distances = DISTANCE_SORTED_DESTINATIONS.map(row => row.km);
+    expect(distances).toEqual([...distances].sort((a, b) => a - b));
+    expect(distances).toHaveLength(17);
+  });
   it("keeps only Arihant Avanti Palace among the Arihant competitors", () => {
     expect(COMPETITORS.filter(row => row.name.startsWith("Arihant")).map(row => row.name)).toEqual(["Arihant Avanti Palace"]);
   });
