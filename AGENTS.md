@@ -16,3 +16,5 @@
 - Renumber slide-local PPTX shape IDs after all content and footer marks are added to prevent duplicate IDs from table-generated shapes.
 - Rasterize cropped imagery and category icons in the browser before embedding them in PPTX so offline exports preserve the intended crop and symbols.
 - Resolve destination category colors from the global CSS tokens when exporting PPTX so the map palette matches web and PDF.
+
+- Keep regional map imagery free of baked project labels; place the project logo at the shared site pin so web and export markers remain circular.

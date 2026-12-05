@@ -185,6 +185,8 @@
 .destination-trigger:hover .destination-icon,
 .destination-trigger:focus-visible .destination-icon { outline: 3px solid var(--destination-color); outline-offset: 4px; }
 .destination-trigger { overflow: visible; z-index: 10; }
+.destination-trigger.destination-icon:hover,
+.destination-trigger.destination-icon:focus-visible { background-color: var(--destination-color); color: var(--cm-cream); }
 .destination-tooltip {
   position: absolute;
   bottom: calc(100% + 14px);

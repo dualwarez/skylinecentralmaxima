@@ -5,7 +5,7 @@ import skylineOpening from "@/assets/skyline-opening.asset.json";
 import channelPartners from "@/assets/channel-partners.asset.json";
 import salesOffice from "@/assets/sales-office.asset.json";
 import handshake from "@/assets/partnership-handshake.asset.json";
-import regionMap from "@/assets/central-maxima-map.asset.json";
+import regionMap from "@/assets/shilphata-clean-map.asset.json";
 import heroSunset from "@/assets/hero-sunset.asset.json";
 import towerDay from "@/assets/tower-day.asset.json";
 import aerial from "@/assets/aerial.asset.json";
