@@ -173,6 +173,9 @@
   --map-healthcare: oklch(0.51 0.19 25);
   --map-rail: oklch(0.48 0.10 220);
   --map-airport: oklch(0.46 0.17 315);
+  --map-ring-5: oklch(0.87 0.035 65);
+  --map-ring-10: oklch(0.92 0.025 65);
+  --map-ring-15: oklch(0.965 0.013 65);
 }
 
 .destination-marker[data-category="Shopping"] { --destination-color: var(--map-shopping); }

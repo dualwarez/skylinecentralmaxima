@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   UNIT_CONFIG,
+  DESTINATION_CATEGORY_COUNTS,
   BOOKING_ENGINE,
   COMPETITORS,
   DEFAULT_RATE_PER_SQFT,
@@ -13,6 +14,9 @@ import {
 } from "@/deck/data";
 
 describe("developer discussion calculations", () => {
+  it("counts all listed destinations by category without restricting them to a distance ring", () => {
+    expect(DESTINATION_CATEGORY_COUNTS).toEqual({ Shopping: 5, Education: 6, Healthcare: 2, Rail: 3, Airport: 1 });
+  });
   it("shows the measured Mumbra Station distance on connectivity and nearby destinations", () => {
     expect(TRAVEL_TIMES.find(row => row.place === "Mumbra Railway Station")?.km).toBe(8.6);
     expect(NEARBY_DESTINATIONS.find(row => row.name === "Mumbra Railway Station")?.km).toBe(8.6);

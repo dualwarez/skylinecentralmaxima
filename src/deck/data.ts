@@ -322,3 +322,6 @@ export const METRO_SOURCE = "http://www.mmrda.maharashtra.gov.in/en/projects/tra
 
 export const SITE_MAP_URL = "https://maps.app.goo.gl/SBYgstKy4fgff282A";
 export const SITE_COORDINATES = { latitude: 19.1453896, longitude: 73.0480084 } as const;
+
+export const DESTINATION_CATEGORIES = ["Shopping", "Education", "Healthcare", "Rail", "Airport"] as const;
+export const DESTINATION_CATEGORY_COUNTS = Object.fromEntries(DESTINATION_CATEGORIES.map(category => [category, NEARBY_DESTINATIONS.filter(destination => destination.category === category).length]));

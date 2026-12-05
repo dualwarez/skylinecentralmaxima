@@ -18,3 +18,5 @@
 - Resolve destination category colors from the global CSS tokens when exporting PPTX so the map palette matches web and PDF.
 
 - Keep regional map imagery free of baked project labels; place the project logo at the shared site pin so web and export markers remain circular.
+
+- Derive map legend counts from shared destination data and resolve distance-layer colors from CSS tokens in PPTX to keep all presentation formats aligned.

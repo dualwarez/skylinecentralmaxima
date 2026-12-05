@@ -33,3 +33,8 @@
 - [x] Remove arrows and labels from slide 5; enlarge distance rings and show destination names on icon hover.
 - [x] Replace slide 4 rectangular logo panel with a small circular site marker.
 - [x] Verify presentation, PDF and PPTX and save the changes.
+
+## Distance-layer refinement
+- [x] Replace side totals with category counts and enlarge the circle with lightly shaded brown layers.
+- [x] Place the airport icon outside the 15 km circle, keeping its details on hover.
+- [x] Verify web and matching PDF/PPTX downloads.
