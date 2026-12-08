@@ -20,3 +20,7 @@
 - Keep regional map imagery free of baked project labels; place the project logo at the shared site pin so web and export markers remain circular.
 
 - Derive map legend counts from shared destination data and resolve distance-layer colors from CSS tokens in PPTX to keep all presentation formats aligned.
+
+- Keep Skyline Projection data and calculations in `src/projection`, independent of the main deck because the supplied thread uses a different working inventory and commercial model.
+- Keep the projection route unlinked from the deck and noindex; label it unlisted rather than private because URL knowledge does not restrict access.
+- Calculate projection scenarios from proportional usable area with CP payout applied only to CP sales and marketing applied to property sales; round units only for illustrative allocations.

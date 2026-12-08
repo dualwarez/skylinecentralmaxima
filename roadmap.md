@@ -38,3 +38,9 @@
 - [x] Replace side totals with category counts and enlarge the circle with lightly shaded brown layers.
 - [x] Place the airport icon outside the 15 km circle, keeping its details on hover.
 - [x] Verify web and matching PDF/PPTX downloads.
+
+## Skyline Projection
+- [x] Read the shared thread and consolidate its final assumptions into a separate, unlinked report.
+- [x] Add inventory, economics, sourcing scenarios, phased payroll, conditional conclusions and live calculations at `/skyline-projection`.
+- [ ] Verify report calculations, direct URL, mobile layout and unchanged main presentation.
+- [ ] Independently verify original floor-plan inventory and Tower 2 refuge deductions — awaiting the user's original PDF.
