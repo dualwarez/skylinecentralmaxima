@@ -42,5 +42,10 @@
 ## Skyline Projection
 - [x] Read the shared thread and consolidate its final assumptions into a separate, unlinked report.
 - [x] Add inventory, economics, sourcing scenarios, phased payroll, conditional conclusions and live calculations at `/skyline-projection`.
+- [ ] Show large amounts in crores and document Tower 1 refuge flats from the supplied drawing.
+- [ ] Replace the generic monthly booking message with the editable five-phase sales plan.
+- [ ] Make commercial rates, staff roles, salaries and phase headcounts editable, including adding and removing members.
+- [ ] Add Cloud-persisted saved scenarios without displaying team member identities or profile information.
+- [ ] Add a formula-based Excel workbook download and verify the saved file.
 - [ ] Verify report calculations, direct URL, mobile layout and unchanged main presentation.
-- [ ] Independently verify original floor-plan inventory and Tower 2 refuge deductions — awaiting the user's original PDF.
+- [ ] Independently reconcile floor-plan inventory and Tower 2 refuge deductions; Tower 1 refuge labels are confirmed on the supplied drawing.
