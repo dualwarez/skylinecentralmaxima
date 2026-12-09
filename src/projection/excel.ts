@@ -7,7 +7,7 @@ const formula = (f: string, v: number): FormulaCell => ({ t: "n", f, v });
 export function buildProjectionExcel(state: ProjectionState): Blob {
   const result = calculateProjection(state.inputs, state.team);
   const workbook = XLSX.utils.book_new();
-  workbook.Workbook = { CalcPr: { fullCalcOnLoad: true } };
+  workbook.Workbook = { CalcPr: { fullCalcOnLoad: true } } as XLSX.WBProps;
 
   const inputs = XLSX.utils.aoa_to_sheet([
     ["Skyline Projection — editable inputs", "Value"],

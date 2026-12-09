@@ -39,7 +39,7 @@ export function SavedScenarios({ state, dirty, onLoad, onSaved }: Props) {
     setMessage("");
     const { error } = await supabase.from("projection_scenarios").insert({
       name: name.trim(),
-      payload: state as unknown as Json,
+      payload: state as unknown as NonNullable<Json>,
       created_by: user.id,
     });
     if (error) setMessage(error.message);
