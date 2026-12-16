@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Bot, Building2, Check, CheckCircle2, Clipboard, KeyRound, LayoutGrid, LoaderCircle, LogOut, Presentation, RefreshCw, Search, ShieldCheck, Sparkles, UserPlus, Users, X } from "lucide-react";
+import { Bot, Building, Building2, Check, CheckCircle2, Clipboard, KeyRound, LayoutGrid, LoaderCircle, LogOut, Presentation, RefreshCw, Search, ShieldCheck, Sparkles, UserPlus, Users, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { IMG } from "@/deck/data";
@@ -13,6 +13,38 @@ import "./crm.css";
 type Unit = Tables<"crm_units">;
 type Employee = { id: string; username: string; created_at: string; role: CrmRole };
 type Credentials = { username: string; password: string; role: CrmRole };
+type UnitView = "cards" | "chart";
+type FloorGroup = { floor: number; units: Unit[]; available: number };
+type TowerGroup = { tower: string; floors: FloorGroup[]; available: number; booked: number };
+
+const VIEW_STORAGE_KEY = "crm-unit-view";
+
+function floorLabel(floor: number) {
+  return floor === 0 ? "Ground floor" : `Floor ${floor}`;
+}
+
+function groupByTowerAndFloor(units: Unit[]): TowerGroup[] {
+  const towers = new Map<string, Map<number, Unit[]>>();
+  for (const unit of units) {
+    const floors = towers.get(unit.tower) ?? new Map<number, Unit[]>();
+    floors.set(unit.floor, [...(floors.get(unit.floor) ?? []), unit]);
+    towers.set(unit.tower, floors);
+  }
+  return [...towers.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+    .map(([tower, floorMap]) => {
+      const floors = [...floorMap.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([floor, floorUnits]) => ({
+          floor,
+          units: [...floorUnits].sort((a, b) => a.unit_number.localeCompare(b.unit_number, undefined, { numeric: true })),
+          available: floorUnits.filter(unit => unit.status !== "booked").length,
+        }));
+      const available = floors.reduce((sum, floor) => sum + floor.available, 0);
+      const total = floors.reduce((sum, floor) => sum + floor.units.length, 0);
+      return { tower, floors, available, booked: total - available };
+    });
+}
 
 export function CrmApp() {
   const { user, role, signOut } = useCrmAuth();
@@ -29,6 +61,7 @@ export function CrmApp() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [view, setView] = useState<UnitView>("cards");
 
   const loadUnits = useCallback(async () => {
     const { data, error } = await supabase.from("crm_units").select("*").order("tower").order("floor").order("unit_number").limit(500);
@@ -45,14 +78,34 @@ export function CrmApp() {
 
   useEffect(() => { void loadUnits(); }, [loadUnits]);
   useEffect(() => { void loadEmployees(); }, [loadEmployees]);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
+  useEffect(() => { if (window.localStorage.getItem(VIEW_STORAGE_KEY) === "chart") setView("chart"); }, []);
+  useEffect(() => {
+    if (!selected) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape" && !busy) setSelected(null); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [selected, busy]);
 
   const filtered = useMemo(() => units.filter(unit =>
     (tower === "all" || unit.tower === tower) &&
     (status === "all" || unit.status === status) &&
     (!search.trim() || unit.unit_number.includes(search.trim()) || unit.customer_name?.toLowerCase().includes(search.trim().toLowerCase())),
   ), [units, tower, status, search]);
+  const groups = useMemo(() => groupByTowerAndFloor(filtered), [filtered]);
   const booked = units.filter(unit => unit.status === "booked").length;
   const canBook = canManageBookings(role);
+
+  function changeView(next: UnitView) {
+    setView(next);
+    window.localStorage.setItem(VIEW_STORAGE_KEY, next);
+  }
+
+  function unitCard(unit: Unit) {
+    return <button key={unit.id} className={`crm-unit ${unit.status === "booked" ? "is-booked" : "is-available"}`} onClick={() => openUnit(unit)}>
+      <strong>{unit.unit_number}</strong><small>{unit.status === "booked" ? <><Check size={14} /> Booked</> : "Available"}</small>{unit.customer_name && <em>{unit.customer_name}</em>}
+    </button>;
+  }
 
   function openUnit(unit: Unit) {
     setSelected(unit);
@@ -108,12 +161,25 @@ export function CrmApp() {
         <div className="crm-filters">
           <div className="crm-segmented">{[["all", "Both towers"], ["Tower 1", "Tower 1"], ["Tower 2", "Tower 2"]].map(([value, label]) => <button key={value} className={tower === value ? "is-active" : ""} onClick={() => setTower(value ?? "all")}>{label}</button>)}</div>
           <div className="crm-segmented">{[["all", "All"], ["available", "Available"], ["booked", "Booked"]].map(([value, label]) => <button key={value} className={status === value ? "is-active" : ""} onClick={() => setStatus(value ?? "all")}>{label}</button>)}</div>
+          <div className="crm-segmented" role="group" aria-label="Unit view">{([["cards", "Cards", LayoutGrid], ["chart", "Floor chart", Building]] as const).map(([value, label, Icon]) => <button key={value} className={view === value ? "is-active" : ""} aria-pressed={view === value} onClick={() => changeView(value)}><Icon size={14} /> {label}</button>)}</div>
           <label className="crm-search"><Search size={17} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search unit or customer…" aria-label="Search units" /></label>
         </div>
         {message && <p className="crm-toast" role="status"><CheckCircle2 size={17} />{message}<button onClick={() => setMessage("")}><X size={15} /></button></p>}
-        {loading ? <div className="crm-loading"><LoaderCircle className="crm-spin" /> Loading units…</div> : <div className="crm-unit-grid">{filtered.map(unit => <button key={unit.id} className={`crm-unit ${unit.status === "booked" ? "is-booked" : "is-available"}`} onClick={() => openUnit(unit)}>
-          <span>{unit.tower}</span><strong>{unit.unit_number}</strong><small>{unit.status === "booked" ? <><Check size={14} /> Booked</> : "Available"}</small>{unit.customer_name && <em>{unit.customer_name}</em>}
-        </button>)}</div>}
+        {loading ? <div className="crm-loading"><LoaderCircle className="crm-spin" /> Loading units…</div> : view === "cards"
+          ? <div className="crm-tower-groups">{groups.map(group => <section key={group.tower} className="crm-tower-group" aria-label={group.tower}>
+              <header className="crm-tower-head"><h3>{group.tower}</h3><span><b className="is-available">{group.available} available</b> · <b className="is-booked">{group.booked} booked</b></span></header>
+              {group.floors.map(floor => <div key={floor.floor} className="crm-floor-row">
+                <div className="crm-floor-label"><strong>{floorLabel(floor.floor)}</strong><small>{floor.available} of {floor.units.length} available</small></div>
+                <div className="crm-unit-grid">{floor.units.map(unitCard)}</div>
+              </div>)}
+            </section>)}</div>
+          : <div className="crm-stack-grid">{groups.map(group => <section key={group.tower} className="crm-stack" aria-label={`${group.tower} floor chart`}>
+              <header className="crm-tower-head"><h3>{group.tower}</h3><span><b className="is-available">{group.available} available</b> · <b className="is-booked">{group.booked} booked</b></span></header>
+              <div className="crm-stack-rows">{[...group.floors].reverse().map(floor => <div key={floor.floor} className="crm-stack-row">
+                <span className="crm-stack-floor" title={floorLabel(floor.floor)}>{floor.floor === 0 ? "G" : floor.floor}</span>
+                <div className="crm-stack-cells">{floor.units.map(unit => <button key={unit.id} className={`crm-stack-cell ${unit.status === "booked" ? "is-booked" : "is-available"}`} onClick={() => openUnit(unit)} title={`${unit.tower} · ${unit.unit_number} · ${unit.status === "booked" ? `Booked${unit.customer_name ? ` (${unit.customer_name})` : ""}` : "Available"}`}>{unit.unit_number}</button>)}</div>
+              </div>)}</div>
+            </section>)}</div>}
         {!loading && !filtered.length && <div className="crm-empty">No units match this filter.</div>}
         <p className="crm-inventory-note">Working inventory is based on the supplied floor plan. Verify exact unit numbers before a live booking.</p>
       </section>
@@ -125,7 +191,7 @@ export function CrmApp() {
         <span className={`crm-modal-status ${selected.status}`}>{selected.status === "booked" ? "BOOKED UNIT" : "AVAILABLE UNIT"}</span>
         <h2>{selected.tower} · {selected.unit_number}</h2>
         <p>{selected.status === "booked" ? "View the booking details or make this unit available again." : "Customer details are optional. The unit shows as Booked as soon as you confirm."}</p>
-        {selected.status === "available" && canBook && <div className="crm-booking-fields"><label>Customer name <span>optional</span><input value={customerName} onChange={event => setCustomerName(event.target.value)} maxLength={100} placeholder="Customer name" /></label><label>Phone <span>optional</span><input value={customerPhone} onChange={event => setCustomerPhone(event.target.value)} maxLength={20} placeholder="Phone number" /></label></div>}
+        {selected.status === "available" && canBook && <div className="crm-booking-fields"><label><span className="crm-label-row">Customer name <small>optional</small></span><input value={customerName} onChange={event => setCustomerName(event.target.value)} maxLength={100} placeholder="Customer name" /></label><label><span className="crm-label-row">Phone <small>optional</small></span><input value={customerPhone} onChange={event => setCustomerPhone(event.target.value)} maxLength={20} placeholder="Phone number" /></label></div>}
         {selected.status === "booked" && <dl className="crm-booking-details"><div><dt>Customer</dt><dd>{selected.customer_name || "Not added"}</dd></div><div><dt>Phone</dt><dd>{selected.customer_phone || "Not added"}</dd></div><div><dt>Booked on</dt><dd>{selected.booked_at ? new Date(selected.booked_at).toLocaleString("en-IN") : "—"}</dd></div></dl>}
         {canBook ? <button className={selected.status === "booked" ? "crm-secondary-button" : "crm-primary-button"} disabled={busy}>{busy ? <LoaderCircle className="crm-spin" size={18} /> : selected.status === "booked" ? <RefreshCw size={18} /> : <CheckCircle2 size={18} />}{selected.status === "booked" ? "Mark as Available" : "Confirm Booking"}</button> : <p className="crm-viewer-note">The Viewer role is read-only. Ask an admin for booking access.</p>}
       </form>
