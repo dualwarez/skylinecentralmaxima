@@ -62,7 +62,7 @@ function AuthPage() {
   return <main className="crm-auth-page">
     <section className="crm-auth-brand">
       <img src={IMG.skylineLogo} alt="Skyline" />
-      <div><span>CENTRAL MAXIMA</span><h1>Har booking.<br /><em>Ek clear picture.</em></h1><p>Firm ka simple CRM—units, bookings aur team access ek jagah.</p></div>
+      <div><span>CENTRAL MAXIMA</span><h1>Every booking.<br /><em>One clear picture.</em></h1><p>Your firm's simple CRM—units, bookings, and team access in one place.</p></div>
       <small>Secure staff workspace</small>
     </section>
     <section className="crm-auth-form-wrap">
@@ -75,7 +75,7 @@ function AuthPage() {
         <label>Password<div className="crm-input-with-icon"><KeyRound size={18} /><input type="password" value={password} onChange={event => setPassword(event.target.value)} autoComplete={needsSetup ? "new-password" : "current-password"} minLength={8} required /></div></label>
         {error && <p className="crm-form-error" role="alert">{error}</p>}
         <button className="crm-primary-button" disabled={busy || checking || loading} type="submit">{busy || checking ? <LoaderCircle className="crm-spin" size={18} /> : <ShieldCheck size={18} />}{needsSetup ? "Create admin & sign in" : "Sign in to CRM"}</button>
-        <small><ShieldCheck size={14} /> Presentation aur Projection bhi isi login se protected hain.</small>
+        <small><ShieldCheck size={14} /> Presentation and Projection are also protected by this login.</small>
       </form>
     </section>
   </main>;
