@@ -14,6 +14,61 @@ export type Database = {
   }
   public: {
     Tables: {
+      crm_booking_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_username: string | null
+          created_at: string
+          customer_name: string | null
+          customer_phone: string | null
+          id: string
+          tower: string
+          unit_id: string
+          unit_number: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_username?: string | null
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          id?: string
+          tower: string
+          unit_id: string
+          unit_number: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_username?: string | null
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          id?: string
+          tower?: string
+          unit_id?: string
+          unit_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_booking_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_booking_events_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "crm_units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_units: {
         Row: {
           booked_at: string | null

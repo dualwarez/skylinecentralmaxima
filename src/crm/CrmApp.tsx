@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Bot, Building, Building2, Check, CheckCircle2, Clipboard, KeyRound, LayoutGrid, LoaderCircle, LogOut, Presentation, RefreshCw, Search, ShieldCheck, Sparkles, UserPlus, Users, X } from "lucide-react";
+import { Bot, Building, Building2, Check, CheckCircle2, Clipboard, History, KeyRound, LayoutGrid, LoaderCircle, LogOut, Presentation, RefreshCw, Search, ShieldCheck, Sparkles, UserPlus, Users, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { IMG } from "@/deck/data";
@@ -11,6 +11,8 @@ import { CRM_ROLES, canManageBookings, roleLabels, type CrmRole } from "./utils"
 import "./crm.css";
 
 type Unit = Tables<"crm_units">;
+type BookingEvent = Tables<"crm_booking_events">;
+type CrmTab = "units" | "activity" | "team";
 type Employee = { id: string; username: string; created_at: string; role: CrmRole };
 type Credentials = { username: string; password: string; role: CrmRole };
 type UnitView = "cards" | "chart";
@@ -18,6 +20,21 @@ type FloorGroup = { floor: number; units: Unit[]; available: number };
 type TowerGroup = { tower: string; floors: FloorGroup[]; available: number; booked: number };
 
 const VIEW_STORAGE_KEY = "crm-unit-view";
+
+const HISTORY_UNAVAILABLE = "Booking history is not set up yet.";
+
+function formatWhen(value: string) {
+  return new Date(value).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+function actorName(event: BookingEvent, currentUserId: string | undefined) {
+  if (event.actor_id && event.actor_id === currentUserId) return "You";
+  return event.actor_username ?? "A team member";
+}
+
+function EventBadge({ action }: { action: string }) {
+  return <span className={`crm-event-badge ${action === "booked" ? "is-booked" : "is-released"}`}>{action === "booked" ? "Booked" : "Made available"}</span>;
+}
 
 function floorLabel(floor: number) {
   return floor === 0 ? "Ground floor" : `Floor ${floor}`;
@@ -51,7 +68,10 @@ export function CrmApp() {
   const listEmployeesFn = useServerFn(listEmployees);
   const [units, setUnits] = useState<Unit[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
-  const [tab, setTab] = useState<"units" | "team">("units");
+  const [tab, setTab] = useState<CrmTab>("units");
+  const [unitHistory, setUnitHistory] = useState<BookingEvent[] | null>(null);
+  const [historyError, setHistoryError] = useState("");
+  const historyRequest = useRef<string | null>(null);
   const [tower, setTower] = useState("all");
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
@@ -112,7 +132,24 @@ export function CrmApp() {
     setCustomerName(unit.customer_name ?? "");
     setCustomerPhone(unit.customer_phone ?? "");
     setMessage("");
+    setUnitHistory(null);
+    setHistoryError("");
+    historyRequest.current = unit.id;
+    void supabase.from("crm_booking_events").select("*").eq("unit_id", unit.id).order("created_at", { ascending: false }).limit(10)
+      .then(({ data, error }) => {
+        if (historyRequest.current !== unit.id) return;
+        if (error) setHistoryError(HISTORY_UNAVAILABLE);
+        else setUnitHistory(data ?? []);
+      });
   }
+
+  const bookedBy = useMemo(() => {
+    if (!selected || selected.status !== "booked") return null;
+    const event = unitHistory?.find(item => item.action === "booked");
+    if (event) return actorName(event, user?.id);
+    if (selected.booked_by && selected.booked_by === user?.id) return "You";
+    return unitHistory ? "Not recorded" : null;
+  }, [selected, unitHistory, user?.id]);
 
   async function saveBooking(event: FormEvent) {
     event.preventDefault();
@@ -141,6 +178,7 @@ export function CrmApp() {
       <div className="crm-header-brand"><img src={IMG.skylineLogo} alt="Skyline" /><span><Building2 size={15} /> CENTRAL MAXIMA CRM</span></div>
       <nav aria-label="CRM sections">
         <button className={tab === "units" ? "is-active" : ""} onClick={() => setTab("units")}><LayoutGrid size={17} /> Units</button>
+        <button className={tab === "activity" ? "is-active" : ""} onClick={() => setTab("activity")}><History size={17} /> Activity</button>
         {role === "admin" && <button className={tab === "team" ? "is-active" : ""} onClick={() => setTab("team")}><Users size={17} /> Team & AI</button>}
       </nav>
       <div className="crm-header-actions">
@@ -183,7 +221,7 @@ export function CrmApp() {
         {!loading && !filtered.length && <div className="crm-empty">No units match this filter.</div>}
         <p className="crm-inventory-note">Working inventory is based on the supplied floor plan. Verify exact unit numbers before a live booking.</p>
       </section>
-    </div> : <TeamPanel employees={employees} currentUserId={user?.id ?? ""} onChanged={loadEmployees} />}
+    </div> : tab === "activity" ? <ActivityPanel currentUserId={user?.id} /> : <TeamPanel employees={employees} currentUserId={user?.id ?? ""} onChanged={loadEmployees} />}
 
     {selected && <div className="crm-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null); }}>
       <form className="crm-booking-modal" onSubmit={event => void saveBooking(event)}>
@@ -192,11 +230,58 @@ export function CrmApp() {
         <h2>{selected.tower} · {selected.unit_number}</h2>
         <p>{selected.status === "booked" ? "View the booking details or make this unit available again." : "Customer details are optional. The unit shows as Booked as soon as you confirm."}</p>
         {selected.status === "available" && canBook && <div className="crm-booking-fields"><label><span className="crm-label-row">Customer name <small>optional</small></span><input value={customerName} onChange={event => setCustomerName(event.target.value)} maxLength={100} placeholder="Customer name" /></label><label><span className="crm-label-row">Phone <small>optional</small></span><input value={customerPhone} onChange={event => setCustomerPhone(event.target.value)} maxLength={20} placeholder="Phone number" /></label></div>}
-        {selected.status === "booked" && <dl className="crm-booking-details"><div><dt>Customer</dt><dd>{selected.customer_name || "Not added"}</dd></div><div><dt>Phone</dt><dd>{selected.customer_phone || "Not added"}</dd></div><div><dt>Booked on</dt><dd>{selected.booked_at ? new Date(selected.booked_at).toLocaleString("en-IN") : "—"}</dd></div></dl>}
+        {selected.status === "booked" && <dl className="crm-booking-details"><div><dt>Customer</dt><dd>{selected.customer_name || "Not added"}</dd></div><div><dt>Phone</dt><dd>{selected.customer_phone || "Not added"}</dd></div><div><dt>Booked on</dt><dd>{selected.booked_at ? formatWhen(selected.booked_at) : "—"}</dd></div><div><dt>Booked by</dt><dd>{bookedBy ?? "…"}</dd></div></dl>}
+        {unitHistory && unitHistory.length > 0 && <section className="crm-unit-history" aria-label="Unit history">
+          <h3>History</h3>
+          <ol>{unitHistory.map(event => <li key={event.id}><EventBadge action={event.action} /><span>{actorName(event, user?.id)}{event.customer_name ? ` · ${event.customer_name}` : ""}</span><time dateTime={event.created_at}>{formatWhen(event.created_at)}</time></li>)}</ol>
+        </section>}
+        {historyError && <p className="crm-history-note">{historyError}</p>}
         {canBook ? <button className={selected.status === "booked" ? "crm-secondary-button" : "crm-primary-button"} disabled={busy}>{busy ? <LoaderCircle className="crm-spin" size={18} /> : selected.status === "booked" ? <RefreshCw size={18} /> : <CheckCircle2 size={18} />}{selected.status === "booked" ? "Mark as Available" : "Confirm Booking"}</button> : <p className="crm-viewer-note">The Viewer role is read-only. Ask an admin for booking access.</p>}
       </form>
     </div>}
   </main>;
+}
+
+function ActivityPanel({ currentUserId }: { currentUserId: string | undefined }) {
+  const [events, setEvents] = useState<BookingEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [filter, setFilter] = useState<"all" | "booked" | "released">("all");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const { data, error: loadError } = await supabase.from("crm_booking_events").select("*").order("created_at", { ascending: false }).limit(200);
+    if (loadError) setError(HISTORY_UNAVAILABLE);
+    else { setError(""); setEvents(data ?? []); }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const shown = filter === "all" ? events : events.filter(event => event.action === filter);
+
+  return <div className="crm-content">
+    <section className="crm-welcome"><div><p className="crm-eyebrow">BOOKING HISTORY</p><h1>Every change, <em>on record.</em></h1><p>Who booked or released which unit, and when. History cannot be edited.</p></div></section>
+    <section className="crm-inventory">
+      <div className="crm-inventory-top"><div><h2>Recent activity</h2><p>{loading ? "Loading…" : `Latest ${shown.length} ${shown.length === 1 ? "change" : "changes"}`}</p></div><button className="crm-icon-button" onClick={() => void load()} title="Refresh activity"><RefreshCw size={18} /></button></div>
+      <div className="crm-filters">
+        <div className="crm-segmented">{([["all", "All"], ["booked", "Bookings"], ["released", "Made available"]] as const).map(([value, label]) => <button key={value} className={filter === value ? "is-active" : ""} onClick={() => setFilter(value)}>{label}</button>)}</div>
+      </div>
+      {loading ? <div className="crm-loading"><LoaderCircle className="crm-spin" /> Loading activity…</div>
+        : error ? <div className="crm-empty">{error}</div>
+        : !shown.length ? <div className="crm-empty">No bookings yet. Every booking and release will show up here.</div>
+        : <div className="crm-activity-table">
+            <div className="crm-activity-head"><span>When</span><span>Unit</span><span>Change</span><span>Customer</span><span>By</span></div>
+            {shown.map(event => <div key={event.id} className="crm-activity-row">
+              <time dateTime={event.created_at}>{formatWhen(event.created_at)}</time>
+              <strong>{event.tower} · {event.unit_number}</strong>
+              <span><EventBadge action={event.action} /></span>
+              <span>{event.customer_name || "—"}{event.customer_phone ? <small>{event.customer_phone}</small> : null}</span>
+              <span>{actorName(event, currentUserId)}</span>
+            </div>)}
+          </div>}
+    </section>
+  </div>;
 }
 
 function TeamPanel({ employees, currentUserId, onChanged }: { employees: Employee[]; currentUserId: string; onChanged: () => Promise<void> }) {
