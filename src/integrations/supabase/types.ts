@@ -71,6 +71,12 @@ export type Database = {
       }
       crm_units: {
         Row: {
+          block_until: string | null
+          blocked_at: string | null
+          blocked_by: string | null
+          carpet_area_sqft: number | null
+          layout: string | null
+          unit_type: string | null
           booked_at: string | null
           booked_by: string | null
           created_at: string
@@ -85,6 +91,12 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          block_until?: string | null
+          blocked_at?: string | null
+          blocked_by?: string | null
+          carpet_area_sqft?: number | null
+          layout?: string | null
+          unit_type?: string | null
           booked_at?: string | null
           booked_by?: string | null
           created_at?: string
@@ -98,6 +110,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          block_until?: string | null
+          blocked_at?: string | null
+          blocked_by?: string | null
+          carpet_area_sqft?: number | null
+          layout?: string | null
+          unit_type?: string | null
           booked_at?: string | null
           booked_by?: string | null
           created_at?: string
@@ -111,6 +129,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "crm_units_blocked_by_fkey"
+            columns: ["blocked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "crm_units_booked_by_fkey"
             columns: ["booked_by"]
