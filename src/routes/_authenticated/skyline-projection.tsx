@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ProjectionReport } from "@/projection/ProjectionReport";
 
-export const Route = createFileRoute("/skyline-projection")({
+export const Route = createFileRoute("/_authenticated/skyline-projection")({
   component: ProjectionReport,
   head: () => ({
     meta: [

@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { ProjectionAuthProvider } from "@/projection/auth";
+import { CrmAuthProvider } from "@/crm/auth";
 
 function NotFoundComponent() {
   return (
@@ -79,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Central Maxima — Live the Upgrade" },
+      { title: "Central Maxima CRM — Unit Bookings" },
       {
         name: "description",
         content:
@@ -135,10 +135,10 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ProjectionAuthProvider>
+      <CrmAuthProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
-      </ProjectionAuthProvider>
+      </CrmAuthProvider>
     </QueryClientProvider>
   );
 }

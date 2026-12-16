@@ -4,7 +4,7 @@ import { PrintDeck } from "@/deck/PrintDeck";
 
 type Search = { slide?: number; print?: boolean };
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authenticated/presentation")({
   validateSearch: (search: Record<string, unknown>): Search => {
     const n = search["slide"] ? Number(search["slide"]) : undefined;
     const print = search["print"] ? true : undefined;

@@ -49,3 +49,8 @@
 - [ ] Add a formula-based Excel workbook download and verify the saved file.
 - [ ] Verify report calculations, direct URL, mobile layout and unchanged main presentation.
 - [ ] Independently reconcile floor-plan inventory and Tower 2 refuge deductions; Tower 1 refuge labels are confirmed on the supplied drawing.
+
+## Firm CRM
+- [ ] Move the deck to `/presentation`, put an easy unit-booking CRM at `/`, and require login for both protected pages.
+- [ ] Add primary admin setup, employee user ID/password creation, roles, admin password resets and AI-assisted creation.
+- [ ] Seed the 327-unit working inventory and verify admin login, booking, employee login and access rules end to end.

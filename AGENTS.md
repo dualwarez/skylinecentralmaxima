@@ -24,3 +24,6 @@
 - Keep Skyline Projection data and calculations in `src/projection`, independent of the main deck because the supplied thread uses a different working inventory and commercial model.
 - Keep the projection route unlinked from the deck and noindex; label it unlisted rather than private because URL knowledge does not restrict access.
 - Calculate projection scenarios from proportional usable area with CP payout applied only to CP sales and marketing applied to property sales; round units only for illustrative allocations.
+
+- Keep the CRM at `/` and the deck at `/presentation`; gate CRM, deck and projection through the shared CRM auth provider and `_authenticated` layout so employee login covers every working surface.
+- Keep privileged employee administration in server functions that verify the admin role before loading the service-role client; unit booking stays available to admin, manager and sales roles while viewer remains read-only.
