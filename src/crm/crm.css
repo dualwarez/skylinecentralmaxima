@@ -286,3 +286,12 @@
   .crm-header nav button { padding: 10px 10px; }
   .crm-header-brand img { width: 80px; }
 }
+
+/* Room sizes in the unit popup */
+.crm-unit-specs div:nth-child(n+4) dd { font-size: 14px; }
+.crm-room-table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 13px; }
+.crm-room-table caption { text-align: left; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .6; padding-bottom: 6px; }
+.crm-room-table th, .crm-room-table td { padding: 7px 10px; border-bottom: 1px solid var(--cm-cream-dim); text-align: left; }
+.crm-room-table th { font-weight: 500; width: 50%; }
+.crm-room-table td { font-weight: 600; font-variant-numeric: tabular-nums; }
+.crm-room-table tr:nth-child(odd) { background: color-mix(in oklch, var(--cm-cream-dim) 45%, transparent); }

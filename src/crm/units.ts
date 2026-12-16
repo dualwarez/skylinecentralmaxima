@@ -105,3 +105,15 @@ export function actorName(event: BookingEvent, currentUserId: string | undefined
   if (event.actor_id && event.actor_id === currentUserId) return "You";
   return event.actor_username ?? "A team member";
 }
+
+export type UnitRoom = { name: string; size: string };
+
+/** Room list stored on a unit, as printed on the developer's floor plan. */
+export function unitRooms(unit: Pick<Unit, "rooms">): UnitRoom[] {
+  if (!Array.isArray(unit.rooms)) return [];
+  return unit.rooms.flatMap(room => {
+    if (!room || typeof room !== "object" || Array.isArray(room)) return [];
+    const { name, size } = room as Record<string, unknown>;
+    return typeof name === "string" && typeof size === "string" ? [{ name, size }] : [];
+  });
+}

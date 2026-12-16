@@ -71,6 +71,9 @@ export type Database = {
       }
       crm_units: {
         Row: {
+          rera_carpet_sqft: number | null
+          total_area_sqft: number | null
+          rooms: Json | null
           block_until: string | null
           blocked_at: string | null
           blocked_by: string | null
@@ -91,6 +94,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          rera_carpet_sqft?: number | null
+          total_area_sqft?: number | null
+          rooms?: Json | null
           block_until?: string | null
           blocked_at?: string | null
           blocked_by?: string | null
@@ -110,6 +116,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          rera_carpet_sqft?: number | null
+          total_area_sqft?: number | null
+          rooms?: Json | null
           block_until?: string | null
           blocked_at?: string | null
           blocked_by?: string | null

@@ -63,7 +63,7 @@ export function UnitSetupPanel({ units, onSaved }: { units: Unit[]; onSaved: () 
   }
 
   return <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">ADMIN · UNIT SETUP</p><h1>Set each flat <em>once.</em></h1><p>Pick the type, RERA carpet area and layout for each flat position. It applies to that flat on every floor. Single units can still be changed from their popup.</p></div></section>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">ADMIN · UNIT SETUP</p><h1>Set each flat <em>once.</em></h1><p>Pick the type, usable carpet area and layout for each flat position. It applies to that flat on every floor. Single units can still be changed from their popup.</p></div></section>
     <section className="crm-stats crm-stats-2" aria-label="Setup progress">
       <article><span>Units with details</span><strong>{units.length - missing}</strong><small>of {units.length} units</small></article>
       <article className={missing ? "is-blocked" : "is-available"}><span>Still missing</span><strong>{missing}</strong><small>type or carpet area not set</small></article>
@@ -72,7 +72,7 @@ export function UnitSetupPanel({ units, onSaved }: { units: Unit[]; onSaved: () 
     {towers.map(tower => <section key={tower} className="crm-inventory crm-setup">
       <header className="crm-tower-head"><h3>{tower}</h3><span>{rows.filter(row => row.tower === tower).length} flat positions</span></header>
       <div className="crm-setup-table">
-        <div className="crm-setup-head"><span>Flat</span><span>Units</span><span>Type</span><span>RERA carpet (sq ft)</span><span>Layout</span><span /></div>
+        <div className="crm-setup-head"><span>Flat</span><span>Units</span><span>Type</span><span>Usable carpet (sq ft)</span><span>Layout</span><span /></div>
         {rows.filter(row => row.tower === tower).map(row => {
           const draft = draftFor(row);
           const dirty = !!drafts[row.key];

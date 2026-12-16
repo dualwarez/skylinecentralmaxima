@@ -5,7 +5,7 @@ import type { TablesUpdate } from "@/integrations/supabase/types";
 import { canManageBookings, type CrmRole } from "./utils";
 import {
   EVENT_LABELS, LAYOUTS, NO_TYPE, STATUS_LABELS, UNIT_TYPES,
-  actorName, floorLabel, formatArea, formatDate, formatWhen, isBlockExpired, todayIso, unitStatus,
+  actorName, floorLabel, formatArea, formatDate, formatWhen, isBlockExpired, todayIso, unitRooms, unitStatus,
   type BookingEvent, type Unit, type UnitStatus,
 } from "./units";
 
@@ -25,6 +25,7 @@ type Props = {
 
 export function UnitModal({ unit, role, userId, onClose, onChanged }: Props) {
   const status = unitStatus(unit);
+  const rooms = useMemo(() => unitRooms(unit), [unit]);
   const isAdmin = role === "admin";
   const canAct = canManageBookings(role);
   const [customerName, setCustomerName] = useState(unit.customer_name ?? "");
@@ -117,9 +118,16 @@ export function UnitModal({ unit, role, userId, onClose, onChanged }: Props) {
 
       <dl className="crm-unit-specs">
         <div><dt>Type</dt><dd>{unit.unit_type ?? "Not set"}</dd></div>
-        <div><dt>RERA carpet</dt><dd>{formatArea(unit.carpet_area_sqft) ?? "Not set"}</dd></div>
+        <div><dt>Usable carpet</dt><dd>{formatArea(unit.carpet_area_sqft) ?? "Not set"}</dd></div>
         <div><dt>Floor</dt><dd>{floorLabel(unit.floor)}</dd></div>
+        {unit.rera_carpet_sqft != null && <div><dt>RERA carpet</dt><dd>{formatArea(unit.rera_carpet_sqft)}</dd></div>}
+        {unit.total_area_sqft != null && <div><dt>Total area</dt><dd>{formatArea(unit.total_area_sqft)}</dd></div>}
       </dl>
+
+      {rooms.length > 0 && <table className="crm-room-table">
+        <caption>Room sizes (as per developer plan)</caption>
+        <tbody>{rooms.map((room, index) => <tr key={index}><th scope="row">{room.name}</th><td>{room.size}</td></tr>)}</tbody>
+      </table>}
 
       {layout ? <figure className="crm-layout">
         <a href={layout.image} target="_blank" rel="noreferrer" title="Open full size"><img src={layout.image} alt={`${layout.label} layout for ${unit.unit_number}`} /><span><Maximize2 size={14} /> Full size</span></a>
@@ -166,7 +174,7 @@ export function UnitModal({ unit, role, userId, onClose, onChanged }: Props) {
           <h3>Unit details</h3>
           <div className="crm-booking-fields crm-edit-grid">
             <label>Type<select value={editType} onChange={event => setEditType(event.target.value)}><option value={NO_TYPE}>Not set</option>{UNIT_TYPES.map(type => <option key={type} value={type}>{type}</option>)}</select></label>
-            <label>RERA carpet (sq ft)<input type="number" min="1" step="0.01" value={editArea} onChange={event => setEditArea(event.target.value)} placeholder="e.g. 312" /></label>
+            <label>Usable carpet (sq ft)<input type="number" min="1" step="0.01" value={editArea} onChange={event => setEditArea(event.target.value)} placeholder="e.g. 312" /></label>
             <label>Layout<select value={editLayout} onChange={event => setEditLayout(event.target.value)}><option value="">No layout</option>{Object.entries(LAYOUTS).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}</select></label>
           </div>
           <div className="crm-modal-actions">
