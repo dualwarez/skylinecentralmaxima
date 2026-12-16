@@ -5,7 +5,7 @@ describe("interactive Skyline projection rules", () => {
   it("uses the revised thread inventory rather than the superseded 367-flat estimate", () => {
     expect(TOTAL_FLATS).toBe(327);
     expect(TOTAL_AREA).toBe(116242);
-    expect(calculateProjection(DEFAULTS).fullValue).toBeCloseTo(1139171600, 4);
+    expect(calculateProjection(DEFAULTS).fullValue).toBeCloseTo(TOTAL_AREA * 10000, 4);
   });
   it("uses the five actual 35-unit sales phases from Jan 2027 to Jan 2028", () => {
     expect(DEFAULTS.phases.map(phase => phase.units)).toEqual([35, 35, 35, 35, 35]);
@@ -17,7 +17,7 @@ describe("interactive Skyline projection rules", () => {
   it("calculates phase sales from proportional usable area and each editable phase rate", () => {
     const result = calculateProjection(DEFAULTS);
     expect(result.targetArea).toBeCloseTo(116242 * 175 / 327, 6);
-    expect(result.sales).toBeCloseTo(result.targetArea * 9800, 4);
+    expect(result.sales).toBeCloseTo(result.targetArea * 10000, 4);
     expect(result.phases).toHaveLength(5);
   });
   it("recalculates property sales when a phase unit count changes", () => {
