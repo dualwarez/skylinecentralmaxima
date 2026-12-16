@@ -97,7 +97,7 @@ export function CrmApp() {
     </header>
 
     {tab === "units" ? <div className="crm-content">
-      <section className="crm-welcome"><div><p className="crm-eyebrow">UNIT BOOKING WORKSPACE</p><h1>Namaste, <em>{role === "admin" ? "Admin" : "Team"}.</em></h1><p>Available unit par click karke booking mark karein. Bas itna hi.</p></div><span className="crm-role-badge"><ShieldCheck size={16} /> {role ? roleLabels[role] : "Loading role…"}</span></section>
+      <section className="crm-welcome"><div><p className="crm-eyebrow">UNIT BOOKING WORKSPACE</p><h1>Welcome, <em>{role === "admin" ? "Admin" : "Team"}.</em></h1><p>Available unit par click karke booking mark karein. Bas itna hi.</p></div><span className="crm-role-badge"><ShieldCheck size={16} /> {role ? roleLabels[role] : "Loading role…"}</span></section>
       <section className="crm-stats" aria-label="Inventory summary">
         <article><span>Total units</span><strong>{units.length}</strong><small>Working inventory</small></article>
         <article className="is-available"><span>Available</span><strong>{units.length - booked}</strong><small>Booking ke liye ready</small></article>
