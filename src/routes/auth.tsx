@@ -70,7 +70,7 @@ function AuthPage() {
         <div className="crm-auth-icon"><Building2 /></div>
         <p className="crm-eyebrow">CENTRAL MAXIMA CRM</p>
         <h2>{needsSetup ? "Primary admin setup" : "Welcome back"}</h2>
-        <p>{needsSetup ? "Pehli baar admin user ID aur aapka chosen password set karein." : "Apne user ID aur password se login karein."}</p>
+        <p>{needsSetup ? "Pehli baar admin user ID aur aapka chosen password set karein." : "Sign in with your user ID and password."}</p>
         <label>User ID<div className="crm-input-with-icon"><UserRound size={18} /><input value={username} onChange={event => setUsername(event.target.value)} autoComplete="username" required readOnly={needsSetup} /></div></label>
         <label>Password<div className="crm-input-with-icon"><KeyRound size={18} /><input type="password" value={password} onChange={event => setPassword(event.target.value)} autoComplete={needsSetup ? "new-password" : "current-password"} minLength={8} required /></div></label>
         {error && <p className="crm-form-error" role="alert">{error}</p>}
