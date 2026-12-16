@@ -274,3 +274,15 @@
   .crm-unit-specs, .crm-edit-grid, .crm-modal-actions { grid-template-columns: 1fr; }
   .crm-stats-2 { grid-template-columns: 1fr 1fr; }
 }
+
+/* Keep the header on one line now that admins have four tabs */
+.crm-header nav button, .crm-header-actions a, .crm-header-actions button { white-space: nowrap; }
+.crm-header-brand span { white-space: nowrap; }
+@media (max-width: 1500px) {
+  .crm-header-brand span { display: none; }
+  .crm-header-actions span { display: none; }
+}
+@media (max-width: 1100px) and (min-width: 901px) {
+  .crm-header nav button { padding: 10px 10px; }
+  .crm-header-brand img { width: 80px; }
+}
