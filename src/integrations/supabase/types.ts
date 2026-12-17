@@ -69,6 +69,221 @@ export type Database = {
           },
         ]
       }
+      crm_lead_activities: {
+        Row: {
+          actor_username: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          lead_id: string
+          next_follow_up_at: string | null
+          notes: string | null
+          outcome: string | null
+          stage_to: string | null
+          temperature: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_username?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          lead_id: string
+          next_follow_up_at?: string | null
+          notes?: string | null
+          outcome?: string | null
+          stage_to?: string | null
+          temperature?: string | null
+        }
+        Update: {
+          actor_username?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          lead_id?: string
+          next_follow_up_at?: string | null
+          notes?: string | null
+          outcome?: string | null
+          stage_to?: string | null
+          temperature?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_lead_activities_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_lead_activities_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_leads: {
+        Row: {
+          alt_phone: string | null
+          budget: string | null
+          closing_manager_id: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          id: string
+          last_contacted_at: string | null
+          location: string | null
+          lost_reason: string | null
+          name: string
+          next_follow_up_at: string | null
+          notes: string | null
+          owner_id: string | null
+          phone: string
+          requirement: string[]
+          source: string
+          source_detail: string | null
+          stage: string
+          temperature: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alt_phone?: string | null
+          budget?: string | null
+          closing_manager_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          last_contacted_at?: string | null
+          location?: string | null
+          lost_reason?: string | null
+          name: string
+          next_follow_up_at?: string | null
+          notes?: string | null
+          owner_id?: string | null
+          phone: string
+          requirement?: string[]
+          source?: string
+          source_detail?: string | null
+          stage?: string
+          temperature?: string | null
+          updated_at?: string
+        }
+        Update: {
+          alt_phone?: string | null
+          budget?: string | null
+          closing_manager_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          last_contacted_at?: string | null
+          location?: string | null
+          lost_reason?: string | null
+          name?: string
+          next_follow_up_at?: string | null
+          notes?: string | null
+          owner_id?: string | null
+          phone?: string
+          requirement?: string[]
+          source?: string
+          source_detail?: string | null
+          stage?: string
+          temperature?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_leads_closing_manager_id_fkey"
+            columns: ["closing_manager_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_leads_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_leads_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_site_visits: {
+        Row: {
+          checked_in_at: string | null
+          closing_manager_id: string | null
+          created_at: string
+          created_by: string | null
+          feedback: string | null
+          id: string
+          lead_id: string
+          scheduled_at: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_in_at?: string | null
+          closing_manager_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          feedback?: string | null
+          id?: string
+          lead_id: string
+          scheduled_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          checked_in_at?: string | null
+          closing_manager_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          feedback?: string | null
+          id?: string
+          lead_id?: string
+          scheduled_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_site_visits_closing_manager_id_fkey"
+            columns: ["closing_manager_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_site_visits_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_site_visits_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_units: {
         Row: {
           block_until: string | null
@@ -222,6 +437,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      crm_has_any_role: {
+        Args: { _roles: string[]; _user_id: string }
+        Returns: boolean
+      }
+      crm_lookup_phone: {
+        Args: { _phone: string }
+        Returns: {
+          closing_manager_name: string | null
+          created_at: string
+          lead_id: string
+          name: string
+          owner_name: string | null
+          source: string
+          source_detail: string | null
+          stage: string
+        }[]
+      }
+      crm_role_of: { Args: { _user_id: string }; Returns: string }
+      crm_staff_directory: {
+        Args: never
+        Returns: { id: string; role: string | null; username: string }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -232,7 +469,16 @@ export type Database = {
       is_crm_staff: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      app_role: "admin" | "manager" | "sales" | "viewer"
+      app_role:
+        | "admin"
+        | "manager"
+        | "sales"
+        | "viewer"
+        | "site_head"
+        | "closing_manager"
+        | "sourcing_manager"
+        | "tele_caller"
+        | "receptionist"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -360,7 +606,17 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "manager", "sales", "viewer"],
+      app_role: [
+        "admin",
+        "manager",
+        "sales",
+        "viewer",
+        "site_head",
+        "closing_manager",
+        "sourcing_manager",
+        "tele_caller",
+        "receptionist",
+      ],
     },
   },
 } as const

@@ -1,12 +1,20 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Bot, Building, Building2, Check, CheckCircle2, Clipboard, History, KeyRound, LayoutGrid, LoaderCircle, Lock, LogOut, Presentation, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, Sparkles, UserPlus, Users, X } from "lucide-react";
+import { Bot, Building, Building2, CalendarDays, Check, CheckCircle2, Clipboard, ConciergeBell, Gauge, History, KeyRound, LayoutGrid, LoaderCircle, Lock, LogOut, PhoneCall, Presentation, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, Sparkles, UserPlus, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { IMG } from "@/deck/data";
 import { useCrmAuth } from "./auth";
 import { createEmployee, deleteEmployee, listEmployees, parseEmployeeCommand, resetEmployeePassword, updateEmployeeRole } from "./admin.functions";
-import { CRM_ROLES, roleLabels, type CrmRole } from "./utils";
+import { CRM_ROLES, canWorkLeads, roleLabels, type CrmRole } from "./utils";
+import { CallQueue } from "./CallQueue";
+import { Dashboard } from "./Dashboard";
+import { LeadForm } from "./LeadForm";
+import { LeadModal } from "./LeadModal";
+import { LeadsPanel } from "./LeadsPanel";
+import { MyDay } from "./MyDay";
+import { ReceptionDesk } from "./ReceptionDesk";
+import { useLeadData } from "./useLeadData";
 import { EventBadge, UnitModal } from "./UnitModal";
 import { UnitSetupPanel } from "./UnitSetup";
 import {
@@ -16,7 +24,33 @@ import {
 } from "./units";
 import "./crm.css";
 
-type CrmTab = "units" | "activity" | "setup" | "team";
+type CrmTab = "dashboard" | "calls" | "reception" | "myday" | "leads" | "units" | "activity" | "setup" | "team";
+type LeadPanel = "call" | "visit";
+
+const TAB_INFO: Record<CrmTab, { label: string; icon: LucideIcon }> = {
+  dashboard: { label: "Dashboard", icon: Gauge },
+  calls: { label: "Calls", icon: PhoneCall },
+  reception: { label: "Reception", icon: ConciergeBell },
+  myday: { label: "My day", icon: CalendarDays },
+  leads: { label: "Clients", icon: UserRound },
+  units: { label: "Units", icon: LayoutGrid },
+  activity: { label: "Activity", icon: History },
+  setup: { label: "Unit setup", icon: SlidersHorizontal },
+  team: { label: "Team", icon: Users },
+};
+
+/** What each designation sees, in order. The first tab is their home screen. */
+function tabsForRole(role: CrmRole | null): CrmTab[] {
+  switch (role) {
+    case "admin": return ["dashboard", "calls", "reception", "leads", "units", "activity", "setup", "team"];
+    case "site_head": case "manager": return ["dashboard", "leads", "calls", "reception", "units", "activity"];
+    case "closing_manager": case "sales": return ["myday", "leads", "units", "activity"];
+    case "sourcing_manager": return ["leads", "calls", "units"];
+    case "tele_caller": return ["calls", "leads", "units"];
+    case "receptionist": return ["reception", "leads", "units"];
+    default: return ["units", "activity"];
+  }
+}
 type Employee = { id: string; username: string; created_at: string; role: CrmRole };
 type Credentials = { username: string; password: string; role: CrmRole };
 type UnitView = "cards" | "chart";
@@ -44,6 +78,11 @@ export function CrmApp() {
   const [units, setUnits] = useState<Unit[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [tab, setTab] = useState<CrmTab>("units");
+  const tabs = useMemo(() => tabsForRole(role), [role]);
+  const leadData = useLeadData(canWorkLeads(role));
+  const [leadId, setLeadId] = useState<string | null>(null);
+  const [leadPanel, setLeadPanel] = useState<LeadPanel>("call");
+  const [addingLead, setAddingLead] = useState(false);
   const [tower, setTower] = useState("all");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [types, setTypes] = useState<string[]>([]);
@@ -69,9 +108,20 @@ export function CrmApp() {
   useEffect(() => { void loadUnits(); }, [loadUnits]);
   useEffect(() => { void loadEmployees(); }, [loadEmployees]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
+  useEffect(() => { if (role && !tabs.includes(tab)) setTab(tabs[0] ?? "units"); }, [role, tabs, tab]);
   useEffect(() => { if (window.localStorage.getItem(VIEW_STORAGE_KEY) === "chart") setView("chart"); }, []);
 
   const selected = units.find(unit => unit.id === selectedId) ?? null;
+  const selectedLead = leadData.leads.find(lead => lead.id === leadId) ?? null;
+  const openLead = useCallback((id: string, panel: LeadPanel = "call") => {
+    setAddingLead(false);
+    if (!leadData.leads.some(lead => lead.id === id)) { setMessage("This client is on another team member's list. Ask the Site Head to reassign it if needed."); return; }
+    setLeadPanel(panel);
+    setLeadId(id);
+  }, [leadData.leads]);
+  const closeLead = useCallback(() => setLeadId(null), []);
+  const afterLeadChange = useCallback(async (text: string) => { setMessage(text); await leadData.reload(); }, [leadData]);
+  const openUnitById = useCallback((id: string) => { setMessage(""); setSelectedId(id); }, []);
   const totals = useMemo(() => countStatuses(units), [units]);
   const availableByType = useMemo(() => {
     const counts = new Map<string, number>();
@@ -127,10 +177,7 @@ export function CrmApp() {
     <header className="crm-header">
       <div className="crm-header-brand"><img src={IMG.skylineLogo} alt="Skyline" /><span><Building2 size={15} /> CENTRAL MAXIMA CRM</span></div>
       <nav aria-label="CRM sections">
-        <button className={tab === "units" ? "is-active" : ""} onClick={() => setTab("units")}><LayoutGrid size={17} /> Units</button>
-        <button className={tab === "activity" ? "is-active" : ""} onClick={() => setTab("activity")}><History size={17} /> Activity</button>
-        {role === "admin" && <button className={tab === "setup" ? "is-active" : ""} onClick={() => setTab("setup")}><SlidersHorizontal size={17} /> Unit setup</button>}
-        {role === "admin" && <button className={tab === "team" ? "is-active" : ""} onClick={() => setTab("team")}><Users size={17} /> Team & AI</button>}
+        {tabs.map(item => { const { label: text, icon: Icon } = TAB_INFO[item]; return <button key={item} className={tab === item ? "is-active" : ""} onClick={() => setTab(item)} title={text}><Icon size={17} /> <span>{text}</span></button>; })}
       </nav>
       <div className="crm-header-actions">
         <Link to="/presentation" title="Open presentation"><Presentation size={18} /><span>Presentation</span></Link>
@@ -182,9 +229,26 @@ export function CrmApp() {
         <p className="crm-inventory-note">Working inventory is based on the supplied floor plan. Verify exact unit numbers before a live booking.</p>
       </section>
     </div>
+      : tab === "dashboard" ? <Dashboard data={leadData} units={units} onOpen={openLead} onOpenUnit={openUnitById} />
+      : tab === "calls" ? <CallQueue data={leadData} role={role} userId={user?.id} onOpen={openLead} onAdd={() => setAddingLead(true)} />
+      : tab === "reception" ? <ReceptionDesk data={leadData} role={role} userId={user?.id} onOpen={openLead} onMessage={setMessage} />
+      : tab === "myday" ? <MyDay data={leadData} units={units} userId={user?.id} onOpen={openLead} onOpenUnit={openUnitById} onMessage={setMessage} />
+      : tab === "leads" ? <LeadsPanel data={leadData} role={role} userId={user?.id} onOpen={openLead} onAdd={() => setAddingLead(true)} />
       : tab === "activity" ? <ActivityPanel currentUserId={user?.id} />
       : tab === "setup" && role === "admin" ? <UnitSetupPanel units={units} onSaved={loadUnits} />
-      : <TeamPanel employees={employees} currentUserId={user?.id ?? ""} onChanged={loadEmployees} />}
+      : tab === "team" && role === "admin" ? <TeamPanel employees={employees} currentUserId={user?.id ?? ""} onChanged={loadEmployees} />
+      : null}
+
+    {tab !== "units" && message && <p className="crm-toast crm-floating-toast" role="status"><CheckCircle2 size={17} />{message}<button onClick={() => setMessage("")} aria-label="Dismiss"><X size={15} /></button></p>}
+
+    {addingLead && user && <div className="crm-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setAddingLead(false); }}>
+      <div className="crm-booking-modal crm-lead-modal" role="dialog" aria-modal="true" aria-label="Add lead">
+        <LeadForm role={role} userId={user.id} staff={leadData.staff} onCancel={() => setAddingLead(false)} onOpenExisting={id => openLead(id)}
+          onCreated={async lead => { setAddingLead(false); await leadData.reload(); setMessage(`${lead.name} added.`); setLeadPanel("call"); setLeadId(lead.id); }} />
+      </div>
+    </div>}
+
+    {selectedLead && <LeadModal key={selectedLead.id} lead={selectedLead} visits={leadData.visits} staff={leadData.staff} role={role} userId={user?.id} initialPanel={leadPanel} onClose={closeLead} onChanged={afterLeadChange} />}
 
     {selected && <UnitModal key={selected.id} unit={selected} role={role} userId={user?.id} onClose={closeUnit} onChanged={afterUnitChange} />}
   </main>;

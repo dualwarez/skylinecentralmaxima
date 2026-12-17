@@ -4,12 +4,12 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { emailForUsername, passwordSchema, usernameSchema } from "./utils";
+import { ROLE_VALUES, emailForUsername, passwordSchema, usernameSchema } from "./utils";
 
 const credentialsSchema = z.object({
   username: usernameSchema,
   password: passwordSchema,
-  role: z.enum(["admin", "manager", "sales", "viewer"]),
+  role: z.enum(ROLE_VALUES),
 });
 
 type AdminContext = { supabase: SupabaseClient<Database>; userId: string };
@@ -85,7 +85,7 @@ export const listEmployees = createServerFn({ method: "GET" })
 
 export const updateEmployeeRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ userId: z.string().uuid(), role: z.enum(["admin", "manager", "sales", "viewer"]) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ userId: z.string().uuid(), role: z.enum(ROLE_VALUES) }).parse(input))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
     if (data.userId === context.userId && data.role !== "admin") throw new Error("You cannot remove your own admin role");
@@ -127,7 +127,7 @@ export const parseEmployeeCommand = createServerFn({ method: "POST" })
     await requireAdmin(context);
     const stream = await streamResponse({
       model: "openai/gpt-6-astra",
-      instructions: "Extract employee account details from the admin's Hindi, Hinglish or English instruction. Map the requested access to exactly one role: admin for full control, manager for booking management, sales for booking work, viewer for read-only. Return a lowercase username containing only letters, numbers, dot, dash or underscore, 3-32 characters. If no user ID is stated, derive a short one from the instruction. If no password is stated, return an empty password; never invent a weak password.",
+      instructions: "Extract employee account details from the admin's Hindi, Hinglish or English instruction. Map the requested designation to exactly one role: admin for full control, site_head for the Site Head, closing_manager for a Closing Manager, sourcing_manager for a Sourcing Manager (channel partners), tele_caller for a Tele Caller, receptionist for Reception, viewer for read-only. Return a lowercase username containing only letters, numbers, dot, dash or underscore, 3-32 characters. If no user ID is stated, derive a short one from the instruction. If no password is stated, return an empty password; never invent a weak password.",
       input: [{ role: "user", content: data.command }],
       text: {
         format: {
@@ -139,7 +139,7 @@ export const parseEmployeeCommand = createServerFn({ method: "POST" })
             properties: {
               username: { type: "string" },
               password: { type: "string" },
-              role: { type: "string", enum: ["admin", "manager", "sales", "viewer"] },
+              role: { type: "string", enum: ["admin", "site_head", "closing_manager", "sourcing_manager", "tele_caller", "receptionist", "viewer"] },
             },
             required: ["username", "password", "role"],
             additionalProperties: false,

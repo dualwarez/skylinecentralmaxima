@@ -160,7 +160,7 @@ export function UnitModal({ unit, role, userId, onClose, onChanged }: Props) {
       {status === "booked" && (isAdmin
         ? <button type="button" className="crm-secondary-button crm-wide" disabled={busy} onClick={() => void changeStatus("available")}><Undo2 size={18} /> Undo sale (admin)</button>
         : <p className="crm-viewer-note">This unit is sold. Only an admin can undo a sale.</p>)}
-      {!canAct && status !== "booked" && <p className="crm-viewer-note">The Viewer role is read-only. Ask an admin for booking access.</p>}
+      {!canAct && status !== "booked" && <p className="crm-viewer-note">Your designation can view units only. A Closing Manager or the Site Head blocks and sells.</p>}
 
       {error && <p className="crm-form-error" role="alert">{error}</p>}
 

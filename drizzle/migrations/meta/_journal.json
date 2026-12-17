@@ -43,6 +43,20 @@
       "when": 1797500000000,
       "tag": "0005_staff_only_data_access",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797500000006,
+      "tag": "0006_designation_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797500000007,
+      "tag": "0007_leads_calls_visits",
+      "breakpoints": true
     }
   ]
 }

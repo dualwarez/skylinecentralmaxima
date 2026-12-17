@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import type { CrmRole } from "./utils";
+import { ROLE_PRIORITY, type CrmRole } from "./utils";
 
 type AuthValue = {
   user: User | null;
@@ -25,7 +25,7 @@ export function CrmAuthProvider({ children }: { children: ReactNode }) {
   const loadRole = useCallback(async (userId: string) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
     const roles = data?.map(row => row.role) ?? [];
-    setRole((["admin", "manager", "sales", "viewer"] as CrmRole[]).find(item => roles.includes(item)) ?? null);
+    setRole(ROLE_PRIORITY.find(item => roles.includes(item)) ?? null);
   }, []);
 
   useEffect(() => {
