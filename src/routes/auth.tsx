@@ -9,10 +9,13 @@ import { emailForUsername } from "@/crm/utils";
 import { IMG } from "@/deck/data";
 import "@/crm/crm.css";
 
-type Search = { redirect: string };
+type Search = { redirect: string; denied?: boolean };
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): Search => ({ redirect: typeof search["redirect"] === "string" && search["redirect"].startsWith("/") ? search["redirect"] : "/" }),
+  validateSearch: (search: Record<string, unknown>): Search => ({
+    redirect: typeof search["redirect"] === "string" && search["redirect"].startsWith("/") ? search["redirect"] : "/",
+    ...(search["denied"] === true || search["denied"] === "true" ? { denied: true } : {}),
+  }),
   head: () => ({ meta: [
     { title: "Central Maxima CRM — Secure Login" },
     { name: "description", content: "Secure staff login for Central Maxima unit bookings and administration." },
@@ -22,7 +25,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { redirect } = Route.useSearch();
+  const { redirect, denied } = Route.useSearch();
   const navigate = useNavigate();
   const { user, loading } = useCrmAuth();
   const bootstrapAdminFn = useServerFn(bootstrapAdmin);
@@ -31,7 +34,7 @@ function AuthPage() {
   const [needsSetup, setNeedsSetup] = useState(false);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(denied ? "This account has no CRM access. Ask the admin to create your login." : "");
 
   useEffect(() => {
     void getCrmSetupStatus().then(result => setNeedsSetup(result.needsSetup)).catch(() => setError("Setup status could not be checked. Please refresh.")).finally(() => setChecking(false));

@@ -6,6 +6,12 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth", search: { redirect: location.href } });
+    // A login without a CRM role (for example a self sign-up) gets no access.
+    const { data: roles, error } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id).limit(1);
+    if (error || !roles.length) {
+      await supabase.auth.signOut();
+      throw redirect({ to: "/auth", search: { redirect: "/", denied: true } });
+    }
   },
   component: () => <Outlet />,
 });
