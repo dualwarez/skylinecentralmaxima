@@ -14,7 +14,7 @@ type Props = {
   userId: string;
   staff: StaffMember[];
   initialPhone?: string;
-  defaultSource?: LeadSource;
+  defaultSource?: LeadSource | undefined;
   title?: string;
   submitLabel?: string;
   onCreated: (lead: Lead) => Promise<void> | void;

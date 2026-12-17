@@ -115,7 +115,7 @@ export function Dashboard({ data, units, onOpen, onOpenUnit }: Props) {
       </section>
 
       <section className="crm-inventory">
-        <div className="crm-inventory-top"><div><h2><BarChart3 size={20} /> Sales funnel</h2><p>{data.leads.length} clients in the CRM</p></div></div>
+        <div className="crm-inventory-top"><div><h2><BarChart3 size={20} /> Sales funnel</h2><p>{data.leads.length} {data.leads.length === 1 ? "client" : "clients"} in the CRM</p></div></div>
         <div className="crm-funnel">{funnel.map(({ stage, count }) => <div key={stage} className="crm-funnel-row">
           <StageBadge stage={stage} /><div className="crm-funnel-bar"><span className={`is-${stage}`} style={{ width: `${(count / maxFunnel) * 100}%` }} /></div><b>{count}</b>
         </div>)}</div>

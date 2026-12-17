@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Bot, Building, Building2, CalendarDays, Check, CheckCircle2, Clipboard, ConciergeBell, Gauge, History, KeyRound, LayoutGrid, LoaderCircle, Lock, LogOut, PhoneCall, Presentation, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, Sparkles, UserPlus, UserRound, Users, X, type LucideIcon } from "lucide-react";
@@ -108,7 +108,13 @@ export function CrmApp() {
   useEffect(() => { void loadUnits(); }, [loadUnits]);
   useEffect(() => { void loadEmployees(); }, [loadEmployees]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
-  useEffect(() => { if (role && !tabs.includes(tab)) setTab(tabs[0] ?? "units"); }, [role, tabs, tab]);
+  // Open each designation's home screen once its role is known after login.
+  const homeFor = useRef<CrmRole | null>(null);
+  useEffect(() => {
+    if (!role) return;
+    if (homeFor.current !== role) { homeFor.current = role; setTab(tabs[0] ?? "units"); }
+    else if (!tabs.includes(tab)) setTab(tabs[0] ?? "units");
+  }, [role, tabs, tab]);
   useEffect(() => { if (window.localStorage.getItem(VIEW_STORAGE_KEY) === "chart") setView("chart"); }, []);
 
   const selected = units.find(unit => unit.id === selectedId) ?? null;
@@ -243,7 +249,7 @@ export function CrmApp() {
 
     {addingLead && user && <div className="crm-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setAddingLead(false); }}>
       <div className="crm-booking-modal crm-lead-modal" role="dialog" aria-modal="true" aria-label="Add lead">
-        <LeadForm role={role} userId={user.id} staff={leadData.staff} onCancel={() => setAddingLead(false)} onOpenExisting={id => openLead(id)}
+        <LeadForm role={role} userId={user.id} staff={leadData.staff} defaultSource={tab === "calls" ? "tele_calling" : undefined} onCancel={() => setAddingLead(false)} onOpenExisting={id => openLead(id)}
           onCreated={async lead => { setAddingLead(false); await leadData.reload(); setMessage(`${lead.name} added.`); setLeadPanel("call"); setLeadId(lead.id); }} />
       </div>
     </div>}

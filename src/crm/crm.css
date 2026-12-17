@@ -298,6 +298,7 @@
 
 /* Designation-wise screens: clients, calls, reception, my day, dashboard */
 .crm-app { --crm-green: var(--map-shopping, oklch(0.55 0.12 150)); --crm-red: oklch(0.55 0.18 25); --crm-blue: oklch(0.52 0.11 245); }
+@media (max-width: 1800px) { .crm-header-brand span { display: none; } }
 @media (max-width: 1450px) { .crm-header nav button:not(.is-active) span { display: none; } }
 @media (max-width: 900px) { .crm-header nav button span { display: none; } .crm-header nav { overflow-x: auto; } }
 .crm-welcome-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

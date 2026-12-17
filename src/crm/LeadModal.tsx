@@ -31,6 +31,8 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
   const [history, setHistory] = useState<LeadActivity[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Bumped after each save so the open form starts fresh.
+  const [formKey, setFormKey] = useState(0);
   const canWork = canWorkLeads(role);
   const canAssign = isManagerRole(role) || role === "receptionist";
   const showPhone = canSeePhone(lead, userId, role);
@@ -53,6 +55,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
     setError("");
     try {
       const message = await action();
+      setFormKey(key => key + 1);
       await loadHistory();
       await onChanged(message);
     } catch (cause) {
@@ -93,9 +96,9 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
           {([["call", "Log call", PhoneCall], ["visit", "Site visit", CalendarPlus], ["stage", "Stage", Tags], ["edit", "Edit", Pencil]] as const).map(([value, text, Icon]) =>
             <button key={value} role="tab" aria-selected={panel === value} className={panel === value ? "is-active" : ""} onClick={() => { setPanel(value); setError(""); }}><Icon size={14} /> {text}</button>)}
         </div>
-        {panel === "call" && <CallForm lead={lead} busy={busy} onSubmit={values => run(() => saveCall(lead, values, userId!))} />}
-        {panel === "visit" && <VisitForm lead={lead} staff={staff} canAssign={canAssign} busy={busy} onSubmit={values => run(() => bookVisit(lead, values, userId!))} />}
-        {panel === "stage" && <StageForm lead={lead} busy={busy} onSubmit={values => run(async () => {
+        {panel === "call" && <CallForm key={formKey} lead={lead} busy={busy} onSubmit={values => run(() => saveCall(lead, values, userId!))} />}
+        {panel === "visit" && <VisitForm key={formKey} lead={lead} staff={staff} canAssign={canAssign} busy={busy} onSubmit={values => run(() => bookVisit(lead, values, userId!))} />}
+        {panel === "stage" && <StageForm key={formKey} lead={lead} busy={busy} onSubmit={values => run(async () => {
           await setLeadStage(lead, values.stage, userId!, {
             lost_reason: values.stage === "lost" ? values.reason : null,
             ...(values.stage === "lost" || values.stage === "sold" ? { next_follow_up_at: null } : {}),
@@ -103,7 +106,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
           if (values.notes) await addActivity({ lead_id: lead.id, kind: "note", notes: values.notes }, userId!);
           return `${lead.name} moved to ${STAGE_LABELS[values.stage]}.`;
         })} />}
-        {panel === "edit" && <EditForm lead={lead} staff={staff} canAssign={canAssign} busy={busy} onSubmit={values => run(() => saveEdit(lead, values, staff, userId!))} />}
+        {panel === "edit" && <EditForm key={formKey} lead={lead} staff={staff} canAssign={canAssign} busy={busy} onSubmit={values => run(() => saveEdit(lead, values, staff, userId!))} />}
       </>}
       {error && <p className="crm-form-error" role="alert">{error}</p>}
 
