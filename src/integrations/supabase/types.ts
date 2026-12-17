@@ -71,70 +71,70 @@ export type Database = {
       }
       crm_units: {
         Row: {
-          rera_carpet_sqft: number | null
-          total_area_sqft: number | null
-          rooms: Json | null
           block_until: string | null
           blocked_at: string | null
           blocked_by: string | null
-          carpet_area_sqft: number | null
-          layout: string | null
-          unit_type: string | null
           booked_at: string | null
           booked_by: string | null
+          carpet_area_sqft: number | null
           created_at: string
           customer_name: string | null
           customer_phone: string | null
           floor: number
           id: string
+          layout: string | null
+          rera_carpet_sqft: number | null
+          rooms: Json | null
           status: string
+          total_area_sqft: number | null
           tower: string
           unit_number: string
+          unit_type: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
-          rera_carpet_sqft?: number | null
-          total_area_sqft?: number | null
-          rooms?: Json | null
           block_until?: string | null
           blocked_at?: string | null
           blocked_by?: string | null
-          carpet_area_sqft?: number | null
-          layout?: string | null
-          unit_type?: string | null
           booked_at?: string | null
           booked_by?: string | null
+          carpet_area_sqft?: number | null
           created_at?: string
           customer_name?: string | null
           customer_phone?: string | null
           floor: number
           id?: string
+          layout?: string | null
+          rera_carpet_sqft?: number | null
+          rooms?: Json | null
           status?: string
+          total_area_sqft?: number | null
           tower: string
           unit_number: string
+          unit_type?: string | null
           updated_at?: string
         }
         Update: {
-          rera_carpet_sqft?: number | null
-          total_area_sqft?: number | null
-          rooms?: Json | null
           block_until?: string | null
           blocked_at?: string | null
           blocked_by?: string | null
-          carpet_area_sqft?: number | null
-          layout?: string | null
-          unit_type?: string | null
           booked_at?: string | null
           booked_by?: string | null
+          carpet_area_sqft?: number | null
           created_at?: string
           customer_name?: string | null
           customer_phone?: string | null
           floor?: number
           id?: string
+          layout?: string | null
+          rera_carpet_sqft?: number | null
+          rooms?: Json | null
           status?: string
+          total_area_sqft?: number | null
           tower?: string
           unit_number?: string
+          unit_type?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -229,6 +229,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_crm_staff: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "manager" | "sales" | "viewer"
