@@ -87,6 +87,10 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
   const [error, setError] = useState("");
   const [savedCode, setSavedCode] = useState<string | null>(null);
   const lookedUpCode = useRef("");
+  const shellRef = useRef<HTMLDivElement>(null);
+  // A new step or mode starts at the top of the screen.
+  useEffect(() => { shellRef.current?.scrollTo({ top: 0, behavior: "smooth" }); }, [mode, step]);
+  const jumpTo = (id: string) => shellRef.current?.querySelector(`#svf-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const isClient = mode === "client";
   const canOffice = role === "admin" || role === "site_head" || role === "manager" || role === "receptionist";
@@ -382,7 +386,7 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
   // Client tablet mode -----------------------------------------------------
   if (isClient) {
     const done = step >= CLIENT_STEPS.length;
-    return <div className="svf-shell is-client" role="dialog" aria-modal="true" aria-label="Site visit form">
+    return <div ref={shellRef} className="svf-shell is-client" role="dialog" aria-modal="true" aria-label="Site visit form">
       {header}
       <main className="svf-client">
         {!done && <ol className="svf-steps">{CLIENT_STEPS.map((name, index) => <li key={name} className={index === step ? "is-current" : index < step ? "is-done" : ""}><span>{index < step ? <Check size={12} /> : index + 1}</span>{name}</li>)}</ol>}
@@ -416,7 +420,7 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
   // Reception (full form) --------------------------------------------------
   const number = (index: number) => String(index + 1).padStart(2, "0");
   const prefilledCount = [...prefilled].filter(key => key !== "code").length;
-  return <div className="svf-shell" role="dialog" aria-modal="true" aria-label="Site visit form">
+  return <div ref={shellRef} className="svf-shell" role="dialog" aria-modal="true" aria-label="Site visit form">
     {header}
     <div className="svf-body">
       <main className="svf-main">
@@ -440,7 +444,7 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
           <p className="svf-rail-meta">{lead ? "Registered client" : "Not in the CRM yet"}{values.code && isVisitCode(values.code) ? <> · <b className="svf-code-chip">{values.code}</b></> : null}</p>
           {prefilledCount > 0 && <p className="svf-rail-note"><Sparkles size={13} /> {prefilledCount} details filled from {codeState === "found" ? "the visit code" : "their record"}</p>}
           <ol className="svf-progress">{sections.map((section, index) => <li key={section.id} className={section.done ? "is-done" : ""}>
-            <a href={`#svf-${section.id}`}><span>{section.done ? <Check size={12} strokeWidth={3} /> : number(index)}</span>{section.title}</a></li>)}</ol>
+            <button type="button" onClick={() => jumpTo(section.id)}><span>{section.done ? <Check size={12} strokeWidth={3} /> : number(index)}</span>{section.title}</button></li>)}</ol>
           {error && <p className="svf-error" role="alert">{error}</p>}
           <button type="button" className="svf-primary is-block" disabled={busy} onClick={() => void save()}>{busy ? <LoaderCircle className="crm-spin" size={18} /> : <Check size={18} />} {visit?.profile_done_at ? "Save changes" : "Save & check in"}</button>
           <p className="svf-rail-foot">Saving checks the client in and assigns the closing manager. Time out is recorded when Reception marks the visit over.</p>

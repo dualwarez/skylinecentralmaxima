@@ -567,8 +567,9 @@
 .svf-rail-meta { margin: 0; font-size: 13px; opacity: .75; }
 .svf-rail-note { display: flex; align-items: center; gap: 7px; margin: 14px 0 0; padding: 9px 12px; border-radius: 10px; font-size: 13px; background: var(--svf-gold-soft); color: var(--cm-burgundy-deep); }
 .svf-progress { list-style: none; margin: 18px 0; padding: 16px 0 0; border-top: 1px solid var(--svf-line); display: grid; gap: 4px; }
-.svf-progress a { display: flex; align-items: center; gap: 11px; padding: 7px 6px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 14px; }
-.svf-progress a:hover { background: color-mix(in oklch, var(--cm-burgundy) 6%, transparent); }
+.svf-progress button { width: 100%; border: 0; background: transparent; text-align: left; }
+.svf-progress a, .svf-progress button { display: flex; align-items: center; gap: 11px; padding: 7px 6px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 14px; }
+.svf-progress button:hover { background: color-mix(in oklch, var(--cm-burgundy) 6%, transparent); }
 .svf-progress span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; border: 1px solid var(--svf-line); color: var(--cm-burgundy); }
 .svf-progress .is-done span { background: var(--crm-green, oklch(0.55 0.12 150)); border-color: transparent; color: white; }
 .svf-rail-foot { margin: 12px 0 0; font-size: 12px; line-height: 1.5; opacity: .65; }

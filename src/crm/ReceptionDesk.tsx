@@ -136,7 +136,7 @@ export function ReceptionDesk({ data, role, userId, onOpen, onMessage }: Props) 
         : <div className="crm-activity-table crm-visit-table">
             <div className="crm-activity-head"><span>Time</span><span>Client</span><span>Status</span><span>Closing manager</span><span>Action</span></div>
             {todayVisits.map(visit => { const lead = leadOf(visit); return <div key={visit.id} className="crm-activity-row">
-              <span className="crm-visit-when"><time dateTime={visit.scheduled_at}>{new Date(visit.scheduled_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</time>{visit.visit_code && <small className="svf-code-chip">{visit.visit_code}</small>}</span>
+              <span className="crm-visit-when"><time dateTime={visit.checked_in_at ?? visit.scheduled_at} title={visit.checked_in_at ? "Arrived" : "Booked for"}>{new Date(visit.checked_in_at ?? visit.scheduled_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</time>{visit.visit_code && <small className="svf-code-chip">{visit.visit_code}</small>}</span>
               <button className="crm-link-button" onClick={() => lead && onOpen(lead.id)}><strong>{lead?.name ?? "Client"}</strong><small>{lead ? maskPhone(lead.phone) : ""}</small></button>
               <span><span className={`crm-visit-status is-${visit.status}`}>{label(VISIT_STATUS_LABELS, visit.status)}</span></span>
               <span>{staffName(data.staff, visit.closing_manager_id)}</span>
