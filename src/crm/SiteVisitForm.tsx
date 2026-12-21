@@ -44,7 +44,6 @@ const EMPTY: Values = {
 const BEFORE_VISIT: LeadStage[] = ["new", "contacted", "interested", "visit_scheduled", "lost"];
 const SOURCE_THROUGH: Record<string, VisitThrough> = { channel_partner: "CP", tele_calling: "CL", sourcing: "ST", closing: "CT" };
 const CONSENT_TEXT = "I confirm that the details provided above are accurate and authorize the Central Maxima developer desk and its authorized mandate representatives to contact me via Phone Call, WhatsApp, SMS, or Email regarding this project, pricing updates, and site visit follow-ups. I understand I may opt out at any time.";
-const CLIENT_STEPS = ["Welcome", "About you", "Your home", "Consent"] as const;
 
 /** What we already know about a client, in form fields. Empty values are left out. */
 function knownValues(lead: Lead, visit: SiteVisit | null, visits: SiteVisit[], staff: StaffMember[]): Partial<Values> {
@@ -82,14 +81,15 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
   const [visit, setVisit] = useState<SiteVisit | null>(null);
   const [prefilled, setPrefilled] = useState<Set<Key>>(new Set());
   const [codeState, setCodeState] = useState<"idle" | "loading" | "found" | "missing">("idle");
-  const [step, setStep] = useState(0);
+  // gate: enter a code or start without one; form: the form itself; done: client thank-you.
+  const [stage, setStage] = useState<"gate" | "form" | "done">(initialLeadId || initialVisitId ? "form" : "gate");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [savedCode, setSavedCode] = useState<string | null>(null);
   const lookedUpCode = useRef("");
   const shellRef = useRef<HTMLDivElement>(null);
   // A new step or mode starts at the top of the screen.
-  useEffect(() => { shellRef.current?.scrollTo({ top: 0, behavior: "smooth" }); }, [mode, step]);
+  useEffect(() => { shellRef.current?.scrollTo({ top: 0, behavior: "smooth" }); }, [mode, stage]);
   const jumpTo = (id: string) => shellRef.current?.querySelector(`#svf-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const isClient = mode === "client";
@@ -120,7 +120,6 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
       const today = startVisit ?? data.visits.find(item => item.lead_id === startLead.id && item.status === "scheduled" && new Date(item.scheduled_at).toDateString() === new Date().toDateString()) ?? null;
       applyRecord(startLead, today);
       if (today?.visit_code) { lookedUpCode.current = today.visit_code; setCodeState("found"); }
-      if (initialMode === "client") setStep(1);
     }
     // Runs once when the form opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -197,7 +196,7 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
         company: values.company.trim() || null, designation: values.designation.trim() || null,
         requirement: values.configurations, parking: values.parking || null, purpose: values.purpose || null, funding: values.funding || null,
         budget_range: values.budgetRange || null, budget: optionLabel(BUDGET_RANGES, values.budgetRange) ?? lead?.budget ?? null, timeline: values.timeline || null,
-        heard_from: values.heardFrom, heard_other: values.heardFrom.includes("other") ? values.heardOther.trim() || null : null,
+        heard_from: values.through === "DR" ? values.heardFrom : [], heard_other: values.through === "DR" && values.heardFrom.includes("other") ? values.heardOther.trim() || null : null,
         cp_firm: values.cpFirm.trim() || null, cp_executive: values.cpExecutive.trim() || null, cp_mobile: values.cpMobile ? normalizePhone(values.cpMobile) : null, cp_rera: values.cpRera.trim() || null,
         notes: values.notes.trim() || null, consent_at: lead?.consent_at ?? now,
         ...(office ? {
@@ -255,7 +254,7 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
       lookedUpCode.current = savedVisit.visit_code ?? "";
       setValues(current => ({ ...current, code: savedVisit.visit_code ?? current.code }));
       await data.reload();
-      if (isClient) { setSavedCode(savedVisit.visit_code); setStep(CLIENT_STEPS.length); }
+      if (isClient) { setSavedCode(savedVisit.visit_code); setStage("done"); }
       else { onMessage(`${saved.name}'s site visit form is saved. Visit code ${savedVisit.visit_code}.`); onClose(); }
     } catch (cause) {
       setError(errorText(cause));
@@ -264,12 +263,6 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
     }
   }
 
-  function next() {
-    const problem = step === 1 ? problems("about") : "";
-    if (problem) { setError(problem); return; }
-    setError("");
-    setStep(current => current + 1);
-  }
 
   // Pieces -----------------------------------------------------------------
   const filled = (key: Key) => prefilled.has(key) && (Array.isArray(values[key]) ? (values[key] as string[]).length > 0 : !!values[key]);
@@ -293,8 +286,8 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
       <p className="svf-kicker"><KeyRound size={14} /> VISIT CODE</p>
       <h3>{codeState === "found" ? `Welcome${lead ? `, ${optionLabel(SALUTATIONS, lead.salutation) ?? ""} ${lead.name}`.replace(/\s+/g, " ") : ""}` : "Have a visit code?"}</h3>
       <p>{codeState === "found" ? `Details from the booking are filled in and marked with a spark. Please check them.`
-        : codeState === "missing" ? "No booked visit has this code. Check it, or continue without one."
-        : "Type the 6-character code shared at booking, like CP1234. No code? Just continue."}</p>
+        : codeState === "missing" ? "No booked visit has this code. Please check it, or start without a code."
+        : "Type the 6-character code shared at booking, like CP1234."}</p>
     </div>
     <label className="svf-code-cells" aria-label="Visit code">
       <input value={values.code} disabled={!!visit?.visit_code && codeState === "found"} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={6}
@@ -308,7 +301,7 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
   const visitSection = <>
     {group("visitType", "Visit type", chips("visitType", VISIT_TYPES))}
     {group("through", "Visited through", chips("through", VISIT_THROUGH.map(option => ({ value: option.value, label: `${option.label} (${option.value})` }))))}
-    {group("heardFrom", "How did you hear about us?", <>{chips("heardFrom", HEARD_FROM, true)}
+    {values.through === "DR" && group("heardFrom", "How did you hear about us?", <>{chips("heardFrom", HEARD_FROM, true)}
       {values.heardFrom.includes("other") && <div className="svf-grid">{field("heardOther", "Please tell us where", text("heardOther", { maxLength: 120, placeholder: "e.g. Friend at office" }), true)}</div>}</>)}
   </>;
 
@@ -378,63 +371,80 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
     <div className="svf-top-actions">
       {isClient
         ? <button type="button" className="svf-staff-switch" onClick={() => setMode("staff")}><Lock size={14} /> Reception</button>
-        : <button type="button" className="svf-staff-switch" onClick={() => { setMode("client"); setStep(lead ? 1 : 0); }}><MonitorSmartphone size={15} /> Client tablet mode</button>}
+        : <button type="button" className="svf-staff-switch" onClick={() => setMode("client")}><MonitorSmartphone size={15} /> Client tablet mode</button>}
       {!isClient && <button type="button" className="svf-close" onClick={onClose} aria-label="Close form"><X size={20} /></button>}
     </div>
   </header>;
 
-  // Client tablet mode -----------------------------------------------------
+  const number = (index: number) => String(index + 1).padStart(2, "0");
+  const prefilledCount = [...prefilled].filter(key => key !== "code").length;
+  const sectionBody = (id: string) => <>
+    {id === "visit" && visitSection}
+    {id === "client" && clientSection}
+    {id === "needs" && needsSection}
+    {id === "cp" && cpSection}
+    {id === "office" && officeSection}
+    {id === "consent" && consentSection}
+  </>;
+
+  // First screen: a visit code, or start without one ----------------------
+  if (stage === "gate") {
+    return <div ref={shellRef} className={`svf-shell${isClient ? " is-client" : ""}`} role="dialog" aria-modal="true" aria-label="Site visit form">
+      {header}
+      <main className="svf-client">
+        <section className="svf-card svf-welcome">
+          <p className="svf-kicker">{isClient ? "WELCOME TO CENTRAL MAXIMA" : "NEW SITE VISIT"}</p>
+          <h3 className="svf-display">{isClient ? <>We're glad you're <em>here.</em></> : <>Who's <em>visiting?</em></>}</h3>
+          <p className="svf-lede">{isClient ? "If our team shared a visit code with you, enter it below and your details will be ready. No code? That's fine too." : "Enter the visit code from the booking to fill the form, or start without one for a walk-in."}</p>
+          {codeBox}
+          <div className="svf-gate-actions">
+            <button type="button" className="svf-primary" disabled={codeState !== "found"} onClick={() => setStage("form")}><KeyRound size={18} /> Continue with code</button>
+            <span className="svf-or">or</span>
+            <button type="button" className="svf-ghost is-strong" onClick={() => { setValues(current => ({ ...current, code: "" })); setStage("form"); }}>Start without code <ArrowRight size={17} /></button>
+          </div>
+        </section>
+      </main>
+    </div>;
+  }
+
+  // Client tablet mode: one scrolling page, no office part ----------------
   if (isClient) {
-    const done = step >= CLIENT_STEPS.length;
+    const clientSections = sections.filter(section => section.id !== "office");
     return <div ref={shellRef} className="svf-shell is-client" role="dialog" aria-modal="true" aria-label="Site visit form">
       {header}
       <main className="svf-client">
-        {!done && <ol className="svf-steps">{CLIENT_STEPS.map((name, index) => <li key={name} className={index === step ? "is-current" : index < step ? "is-done" : ""}><span>{index < step ? <Check size={12} /> : index + 1}</span>{name}</li>)}</ol>}
-        {step === 0 && <section className="svf-card svf-welcome">
-          <p className="svf-kicker">WELCOME TO CENTRAL MAXIMA</p>
-          <h3 className="svf-display">We're glad you're <em>here.</em></h3>
-          <p className="svf-lede">A few details help our team show you the right homes. It takes about two minutes.</p>
-          {codeBox}
-        </section>}
-        {step === 1 && <section className="svf-card"><h3 className="svf-card-title">About you</h3>{clientSection}{visitSection}{values.through === "CP" && <><h4 className="svf-sub">Your channel partner</h4>{cpSection}</>}</section>}
-        {step === 2 && <section className="svf-card"><h3 className="svf-card-title">The home you're looking for</h3>{needsSection}</section>}
-        {step === 3 && <section className="svf-card"><h3 className="svf-card-title">One last thing</h3>{consentSection}</section>}
-        {done && <section className="svf-card svf-thanks">
+        {stage === "done" ? <section className="svf-card svf-thanks">
           <span className="svf-seal"><Check size={34} /></span>
           <h3 className="svf-display">Thank you, <em>{values.name.split(" ")[0]}.</em></h3>
           <p className="svf-lede">Your visit is registered{savedCode ? <> under code <b className="svf-code-chip">{savedCode}</b></> : null}. Our team will be with you in a moment.</p>
           <p className="svf-handback">Please hand the tablet back to reception.</p>
-          {canOffice && <button type="button" className="svf-ghost" onClick={() => setMode("staff")}><Lock size={14} /> Reception: complete the sales desk part</button>}
-        </section>}
-        {error && <p className="svf-error" role="alert">{error}</p>}
-        {!done && <nav className="svf-client-nav">
-          {step > 0 ? <button type="button" className="svf-ghost" onClick={() => { setError(""); setStep(step - 1); }}><ArrowLeft size={16} /> Back</button> : <span />}
-          {step < CLIENT_STEPS.length - 1
-            ? <button type="button" className="svf-primary" onClick={next}>{step === 0 ? (codeState === "found" ? "Check my details" : "Start") : "Continue"} <ArrowRight size={18} /></button>
-            : <button type="button" className="svf-primary" disabled={busy || !values.consent} onClick={() => void save()}>{busy ? <LoaderCircle className="crm-spin" size={18} /> : <Check size={18} />} Submit</button>}
-        </nav>}
+          {canOffice && <button type="button" className="svf-ghost" onClick={() => { setMode("staff"); setStage("form"); }}><Lock size={14} /> Reception: complete the sales desk part</button>}
+        </section> : <>
+          {codeState === "found" && <p className="svf-welcome-strip"><BadgeCheck size={18} /> Welcome{lead ? `, ${lead.name}` : ""}. Your details from the booking are filled in. Please check them.</p>}
+          {clientSections.map((section, index) => <section key={section.id} className="svf-card">
+            <div className="svf-card-head"><span className="svf-num">{number(index)}</span><h3 className="svf-card-title">{section.title}</h3></div>
+            {sectionBody(section.id)}
+          </section>)}
+          {error && <p className="svf-error" role="alert">{error}</p>}
+          <nav className="svf-client-nav">
+            <button type="button" className="svf-ghost" onClick={() => { setError(""); setStage("gate"); }}><ArrowLeft size={16} /> Back</button>
+            <button type="button" className="svf-primary" disabled={busy || !values.consent} onClick={() => void save()}>{busy ? <LoaderCircle className="crm-spin" size={18} /> : <Check size={18} />} Submit</button>
+          </nav>
+        </>}
       </main>
     </div>;
   }
 
   // Reception (full form) --------------------------------------------------
-  const number = (index: number) => String(index + 1).padStart(2, "0");
-  const prefilledCount = [...prefilled].filter(key => key !== "code").length;
   return <div ref={shellRef} className="svf-shell" role="dialog" aria-modal="true" aria-label="Site visit form">
     {header}
     <div className="svf-body">
       <main className="svf-main">
-        {codeBox}
         {sections.map((section, index) => <section key={section.id} id={`svf-${section.id}`} className="svf-card">
           <div className="svf-card-head"><span className="svf-num">{number(index)}</span><h3 className="svf-card-title">{section.title}</h3>
             {section.id === "office" && <span className="svf-office-tag"><Lock size={12} /> Office use only</span>}
             {section.id === "cp" && <span className="svf-office-tag">Tagging & protection</span>}</div>
-          {section.id === "visit" && visitSection}
-          {section.id === "client" && clientSection}
-          {section.id === "needs" && needsSection}
-          {section.id === "cp" && cpSection}
-          {section.id === "office" && officeSection}
-          {section.id === "consent" && consentSection}
+          {sectionBody(section.id)}
         </section>)}
       </main>
       <aside className="svf-rail">
@@ -442,6 +452,7 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
           <p className="svf-kicker">THIS VISIT</p>
           <h4>{values.name.trim() || "New visitor"}</h4>
           <p className="svf-rail-meta">{lead ? "Registered client" : "Not in the CRM yet"}{values.code && isVisitCode(values.code) ? <> · <b className="svf-code-chip">{values.code}</b></> : null}</p>
+          {!visit?.visit_code && <button type="button" className="svf-link" onClick={() => setStage("gate")}><KeyRound size={13} /> Enter a visit code</button>}
           {prefilledCount > 0 && <p className="svf-rail-note"><Sparkles size={13} /> {prefilledCount} details filled from {codeState === "found" ? "the visit code" : "their record"}</p>}
           <ol className="svf-progress">{sections.map((section, index) => <li key={section.id} className={section.done ? "is-done" : ""}>
             <button type="button" onClick={() => jumpTo(section.id)}><span>{section.done ? <Check size={12} strokeWidth={3} /> : number(index)}</span>{section.title}</button></li>)}</ol>

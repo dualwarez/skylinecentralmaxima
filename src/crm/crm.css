@@ -615,3 +615,10 @@
   .svf-top { flex-wrap: wrap; }
   .svf-top .svf-kicker { font-size: 9px; letter-spacing: .12em; }
 }
+
+.svf-gate-actions { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+.svf-or { font: italic 500 20px "Cormorant Garamond", serif; color: var(--cm-gold); }
+.svf-ghost.is-strong { min-height: 54px; padding: 0 26px; font-weight: 600; font-size: 16px; border-color: var(--cm-burgundy); }
+.svf-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 0; border: 0; background: transparent; color: var(--cm-burgundy); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.svf-welcome-strip { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 14px 18px; border-radius: 14px; background: var(--svf-gold-soft); color: var(--cm-burgundy-deep); border: 1px solid color-mix(in oklch, var(--cm-gold) 45%, transparent); }
+.svf-client .svf-client-nav { margin-top: 8px; }
