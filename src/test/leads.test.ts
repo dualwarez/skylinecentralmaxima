@@ -41,3 +41,14 @@ describe("follow-ups", () => {
     expect(later.getHours()).toBe(11);
   });
 });
+
+describe("visit codes", () => {
+  it("cleans typed codes", async () => {
+    const { normalizeVisitCode, isVisitCode } = await import("@/crm/leads");
+    expect(normalizeVisitCode(" cp-12 34x")).toBe("CP1234");
+    expect(isVisitCode("CP1234")).toBe(true);
+    expect(isVisitCode("DR0007")).toBe(true);
+    expect(isVisitCode("XX1234")).toBe(false);
+    expect(isVisitCode("CP123")).toBe(false);
+  });
+});

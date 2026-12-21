@@ -477,3 +477,140 @@
   .crm-mini-table { display: block; overflow-x: auto; }
   .crm-funnel-row { grid-template-columns: 105px 1fr 32px; }
 }
+
+/* Site Visit & Client Profiling Form ---------------------------------------- */
+.crm-svf-launch { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 22px; padding: 28px 32px; border-radius: 20px; color: var(--cm-cream);
+  background: radial-gradient(120% 140% at 100% 0%, color-mix(in oklch, var(--cm-gold) 26%, transparent) 0%, transparent 55%), linear-gradient(135deg, var(--cm-burgundy-deep), var(--cm-burgundy)); box-shadow: 0 18px 40px color-mix(in oklch, var(--cm-burgundy-deep) 28%, transparent); }
+.crm-svf-launch .crm-eyebrow { color: var(--cm-gold-bright); display: flex; align-items: center; gap: 7px; }
+.crm-svf-launch h2 { margin: 0; font: 600 clamp(28px, 3vw, 38px)/1.1 "Cormorant Garamond", serif; }
+.crm-svf-launch h2 em { color: var(--cm-gold-bright); font-weight: 500; }
+.crm-svf-launch p:last-child { margin: 8px 0 0; opacity: .8; max-width: 560px; }
+.crm-svf-launch-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.crm-svf-launch-main, .crm-svf-launch-alt { min-height: 50px; padding: 0 22px; border-radius: 999px; display: inline-flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: .01em; }
+.crm-svf-launch-main { border: 0; background: var(--cm-gold-bright); color: var(--cm-burgundy-deep); box-shadow: 0 8px 22px color-mix(in oklch, var(--cm-gold) 40%, transparent); }
+.crm-svf-launch-alt { border: 1px solid color-mix(in oklch, var(--cm-gold-bright) 60%, transparent); background: transparent; color: var(--cm-cream); }
+.crm-found-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.crm-visit-when { display: grid; gap: 4px; justify-items: start; }
+.svf-code-chip { display: inline-block; padding: 2px 8px; border-radius: 6px; font: 600 12px/1.5 "Outfit", sans-serif; letter-spacing: .12em; background: color-mix(in oklch, var(--cm-gold) 22%, var(--cm-cream)); color: var(--cm-burgundy-deep); border: 1px solid color-mix(in oklch, var(--cm-gold) 55%, transparent); }
+
+.svf-shell { --svf-paper: color-mix(in oklch, var(--cm-cream) 55%, white); --svf-line: color-mix(in oklch, var(--cm-burgundy) 16%, transparent); --svf-gold-soft: color-mix(in oklch, var(--cm-gold) 12%, var(--svf-paper));
+  position: fixed; inset: 0; z-index: 80; overflow-y: auto; color: var(--cm-wine-ink); font-family: "Outfit", sans-serif;
+  background: radial-gradient(70% 50% at 100% 0%, color-mix(in oklch, var(--cm-gold) 14%, transparent), transparent), radial-gradient(60% 50% at 0% 100%, color-mix(in oklch, var(--cm-burgundy) 8%, transparent), transparent), var(--cm-cream); }
+.svf-shell button, .svf-shell input, .svf-shell select, .svf-shell textarea { font: inherit; }
+.svf-shell button { cursor: pointer; }
+.svf-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px clamp(18px, 4vw, 56px);
+  background: var(--cm-burgundy-deep); color: var(--cm-cream); border-bottom: 1px solid var(--cm-gold); box-shadow: 0 10px 30px color-mix(in oklch, var(--cm-burgundy-deep) 25%, transparent); }
+.svf-top h2 { margin: 2px 0 0; font: 600 clamp(26px, 3vw, 36px)/1.05 "Cormorant Garamond", serif; }
+.svf-top h2 em { color: var(--cm-gold-bright); font-weight: 500; }
+.svf-kicker { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .18em; color: var(--cm-burgundy); display: flex; align-items: center; gap: 7px; }
+.svf-kicker.is-gold { color: var(--cm-gold-bright); }
+.svf-top-actions { display: flex; align-items: center; gap: 10px; }
+.svf-staff-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid color-mix(in oklch, var(--cm-gold-bright) 55%, transparent); background: transparent; color: var(--cm-cream); font-size: 13px; }
+.svf-close { width: 42px; height: 42px; border-radius: 50%; border: 1px solid color-mix(in oklch, var(--cm-cream) 30%, transparent); background: transparent; color: var(--cm-cream); display: grid; place-items: center; }
+
+.svf-body { width: min(1280px, calc(100% - 36px)); margin: 0 auto; padding: 32px 0 80px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
+.svf-card { background: var(--svf-paper); border: 1px solid var(--svf-line); border-radius: 22px; padding: clamp(20px, 3vw, 34px); margin-bottom: 18px; box-shadow: 0 1px 0 white inset, 0 14px 34px color-mix(in oklch, var(--cm-burgundy-deep) 7%, transparent); scroll-margin-top: 110px; }
+.svf-card-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--svf-line); }
+.svf-num { font: 500 40px/1 "Cormorant Garamond", serif; color: var(--cm-gold); font-style: italic; }
+.svf-card-title { margin: 0; font: 600 28px/1.1 "Cormorant Garamond", serif; color: var(--cm-burgundy-deep); }
+.svf-sub { margin: 26px 0 12px; font: 600 22px "Cormorant Garamond", serif; color: var(--cm-burgundy-deep); }
+.svf-office-tag { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--cm-burgundy); padding: 5px 10px; border-radius: 999px; background: color-mix(in oklch, var(--cm-burgundy) 8%, transparent); }
+
+.svf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; margin-bottom: 18px; }
+.svf-field { display: grid; gap: 7px; align-content: start; }
+.svf-field.is-wide { grid-column: 1 / -1; }
+.svf-field > span, .svf-group-label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in oklch, var(--cm-wine-ink) 75%, transparent); }
+.svf-field i, .svf-group-label i { display: inline-grid; place-items: center; color: var(--cm-gold); font-style: normal; }
+.svf-field input, .svf-field select, .svf-field textarea { width: 100%; min-height: 50px; padding: 12px 15px; border-radius: 12px; border: 1px solid color-mix(in oklch, var(--cm-burgundy) 20%, transparent); background: white; color: var(--cm-wine-ink); outline: none; transition: border-color .15s, box-shadow .15s; }
+.svf-field textarea { resize: vertical; min-height: 90px; }
+.svf-field input:focus, .svf-field select:focus, .svf-field textarea:focus { border-color: var(--cm-gold); box-shadow: 0 0 0 4px color-mix(in oklch, var(--cm-gold) 20%, transparent); }
+.svf-field input[readonly] { background: var(--svf-gold-soft); }
+.svf-field.is-prefilled input, .svf-field.is-prefilled select, .svf-field.is-prefilled textarea { border-color: color-mix(in oklch, var(--cm-gold) 70%, transparent); background: var(--svf-gold-soft); }
+.svf-inline { display: flex; gap: 8px; }
+.svf-mini { flex: none; border: 1px solid var(--svf-line); background: transparent; border-radius: 10px; padding: 0 12px; font-size: 12px; color: var(--cm-burgundy); }
+
+.svf-group { margin-bottom: 20px; display: grid; gap: 10px; }
+.svf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+.svf-chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.svf-chips button { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px 0 11px; border-radius: 999px; border: 1px solid color-mix(in oklch, var(--cm-burgundy) 22%, transparent); background: white; color: var(--cm-wine-ink); font-size: 14px; transition: background .15s, border-color .15s, transform .1s; }
+.svf-chips button:hover { border-color: var(--cm-burgundy); }
+.svf-chips button:active { transform: scale(.98); }
+.svf-chips button.is-on { background: var(--cm-burgundy); border-color: var(--cm-burgundy); color: var(--cm-cream); box-shadow: 0 6px 16px color-mix(in oklch, var(--cm-burgundy) 25%, transparent); }
+.svf-chips.is-prefilled button.is-on { box-shadow: 0 0 0 2px var(--cm-gold), 0 6px 16px color-mix(in oklch, var(--cm-burgundy) 25%, transparent); }
+.svf-tick { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid color-mix(in oklch, var(--cm-burgundy) 30%, transparent); }
+.is-on .svf-tick, .svf-agree[aria-pressed="true"] .svf-tick { border-color: var(--cm-gold-bright); background: var(--cm-gold-bright); color: var(--cm-burgundy-deep); }
+
+.svf-code { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 18px; padding: 26px 30px; border-radius: 22px; color: var(--cm-cream);
+  background: radial-gradient(90% 120% at 100% 0%, color-mix(in oklch, var(--cm-gold) 30%, transparent), transparent 60%), linear-gradient(140deg, var(--cm-burgundy-deep), var(--cm-burgundy)); box-shadow: 0 18px 40px color-mix(in oklch, var(--cm-burgundy-deep) 25%, transparent); }
+.svf-code .svf-kicker { color: var(--cm-gold-bright); }
+.svf-code h3 { margin: 6px 0 4px; font: 600 30px/1.1 "Cormorant Garamond", serif; }
+.svf-code p:last-child { margin: 0; opacity: .8; max-width: 420px; font-size: 14px; }
+.svf-code.is-missing p:last-child { color: var(--cm-gold-bright); opacity: 1; }
+.svf-code-cells { position: relative; display: flex; gap: 8px; cursor: text; }
+.svf-code-cells input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; text-transform: uppercase; }
+.svf-code-cells span { width: 52px; height: 64px; border-radius: 12px; display: grid; place-items: center; font: 600 32px "Cormorant Garamond", serif; background: color-mix(in oklch, var(--cm-cream) 12%, transparent); border: 1px solid color-mix(in oklch, var(--cm-cream) 28%, transparent); }
+.svf-code-cells span.is-letter { background: color-mix(in oklch, var(--cm-gold) 26%, transparent); border-color: color-mix(in oklch, var(--cm-gold-bright) 60%, transparent); color: var(--cm-gold-bright); }
+.svf-code-cells span:nth-child(4) { margin-right: 10px; }
+.svf-code-cells:focus-within span.is-caret { border-color: var(--cm-gold-bright); box-shadow: 0 0 0 3px color-mix(in oklch, var(--cm-gold-bright) 30%, transparent); }
+.svf-code-state { position: absolute; right: -32px; top: 50%; translate: 0 -50%; }
+.svf-code-state.is-ok { color: var(--cm-gold-bright); }
+
+.svf-consent { padding: 20px 22px; border-radius: 14px; border-left: 4px solid var(--cm-burgundy); background: color-mix(in oklch, var(--cm-burgundy) 5%, white); line-height: 1.6; }
+.svf-consent p { margin: 0 0 10px; }
+.svf-consent p:first-child { display: flex; align-items: center; gap: 8px; color: var(--cm-burgundy-deep); }
+.svf-agree { display: inline-flex; align-items: center; gap: 11px; min-height: 48px; margin-top: 6px; padding: 0 20px 0 14px; border-radius: 999px; border: 1px solid var(--cm-burgundy); background: white; color: var(--cm-burgundy-deep); font-weight: 600; }
+.svf-agree[aria-pressed="true"] { background: var(--cm-burgundy); color: var(--cm-cream); }
+
+.svf-rail { position: sticky; top: 104px; }
+.svf-rail-card { background: var(--svf-paper); border: 1px solid var(--svf-line); border-radius: 22px; padding: 24px; box-shadow: 0 14px 34px color-mix(in oklch, var(--cm-burgundy-deep) 8%, transparent); }
+.svf-rail-card h4 { margin: 8px 0 4px; font: 600 26px/1.1 "Cormorant Garamond", serif; color: var(--cm-burgundy-deep); }
+.svf-rail-meta { margin: 0; font-size: 13px; opacity: .75; }
+.svf-rail-note { display: flex; align-items: center; gap: 7px; margin: 14px 0 0; padding: 9px 12px; border-radius: 10px; font-size: 13px; background: var(--svf-gold-soft); color: var(--cm-burgundy-deep); }
+.svf-progress { list-style: none; margin: 18px 0; padding: 16px 0 0; border-top: 1px solid var(--svf-line); display: grid; gap: 4px; }
+.svf-progress a { display: flex; align-items: center; gap: 11px; padding: 7px 6px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 14px; }
+.svf-progress a:hover { background: color-mix(in oklch, var(--cm-burgundy) 6%, transparent); }
+.svf-progress span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; border: 1px solid var(--svf-line); color: var(--cm-burgundy); }
+.svf-progress .is-done span { background: var(--crm-green, oklch(0.55 0.12 150)); border-color: transparent; color: white; }
+.svf-rail-foot { margin: 12px 0 0; font-size: 12px; line-height: 1.5; opacity: .65; }
+.svf-primary { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; padding: 0 28px; border: 0; border-radius: 999px; font-weight: 600; font-size: 16px; color: var(--cm-cream);
+  background: linear-gradient(135deg, var(--cm-burgundy), var(--cm-burgundy-deep)); box-shadow: 0 12px 26px color-mix(in oklch, var(--cm-burgundy) 30%, transparent); }
+.svf-primary:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+.svf-primary.is-block { width: 100%; }
+.svf-ghost { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--svf-line); background: transparent; color: var(--cm-burgundy-deep); }
+.svf-error { margin: 12px 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; color: var(--crm-red, #a33); background: color-mix(in oklch, var(--crm-red, #a33) 9%, white); }
+
+/* Client tablet mode */
+.svf-shell.is-client .svf-top h2 { font-size: clamp(24px, 2.6vw, 32px); }
+.svf-client { width: min(860px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 60px; }
+.svf-client .svf-card { padding: clamp(22px, 4vw, 44px); }
+.svf-client .svf-card-title { font-size: 34px; margin-bottom: 22px; }
+.svf-client .svf-field input, .svf-client .svf-field select { min-height: 58px; font-size: 17px; }
+.svf-client .svf-chips button { min-height: 52px; font-size: 16px; padding: 0 20px 0 13px; }
+.svf-steps { list-style: none; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 0 0 22px; padding: 0; }
+.svf-steps li { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; font-size: 14px; color: color-mix(in oklch, var(--cm-wine-ink) 55%, transparent); }
+.svf-steps span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; border: 1px solid var(--svf-line); }
+.svf-steps .is-current { background: var(--svf-paper); color: var(--cm-burgundy-deep); box-shadow: 0 6px 18px color-mix(in oklch, var(--cm-burgundy-deep) 8%, transparent); }
+.svf-steps .is-current span { background: var(--cm-burgundy); color: var(--cm-cream); border-color: transparent; }
+.svf-steps .is-done span { background: var(--cm-gold-bright); color: var(--cm-burgundy-deep); border-color: transparent; }
+.svf-display { margin: 10px 0 12px; font: 600 clamp(36px, 5vw, 54px)/1.05 "Cormorant Garamond", serif; color: var(--cm-burgundy-deep); }
+.svf-display em { color: var(--cm-burgundy); font-weight: 500; }
+.svf-lede { margin: 0 0 26px; font-size: 18px; line-height: 1.55; opacity: .8; }
+.svf-welcome .svf-code { margin: 0; }
+.svf-client-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.svf-thanks { text-align: center; padding-block: 56px; }
+.svf-seal { width: 84px; height: 84px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; color: var(--cm-burgundy-deep);
+  background: radial-gradient(circle at 30% 30%, var(--cm-gold-bright), var(--cm-gold)); box-shadow: 0 0 0 8px color-mix(in oklch, var(--cm-gold) 18%, transparent); }
+.svf-handback { margin: 0 0 22px; font-weight: 600; color: var(--cm-burgundy); letter-spacing: .02em; }
+
+@media (max-width: 1040px) {
+  .svf-body { grid-template-columns: 1fr; }
+  .svf-rail { position: static; order: -1; }
+  .svf-progress { display: none; }
+}
+@media (max-width: 640px) {
+  .svf-grid, .svf-pair { grid-template-columns: 1fr; }
+  .svf-code { padding: 22px; }
+  .svf-code-cells span { width: 42px; height: 54px; font-size: 26px; }
+  .svf-top { flex-wrap: wrap; }
+  .svf-top .svf-kicker { font-size: 9px; letter-spacing: .12em; }
+}

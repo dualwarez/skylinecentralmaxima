@@ -20,11 +20,11 @@ export const STAGE_LABELS: Record<LeadStage, string> = {
 /** Stages where the client is still being worked. */
 export const OPEN_STAGES: LeadStage[] = ["new", "contacted", "interested", "visit_scheduled", "visited", "negotiation", "blocked"];
 
-export const LEAD_SOURCES = ["walk_in", "tele_calling", "channel_partner", "digital", "referral", "hoarding", "other"] as const;
+export const LEAD_SOURCES = ["walk_in", "tele_calling", "channel_partner", "digital", "referral", "hoarding", "sourcing", "closing", "other"] as const;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 export const SOURCE_LABELS: Record<LeadSource, string> = {
   walk_in: "Walk-in", tele_calling: "Tele-calling", channel_partner: "Channel partner", digital: "Digital / online",
-  referral: "Referral", hoarding: "Hoarding / banner", other: "Other",
+  referral: "Referral", hoarding: "Hoarding / banner", sourcing: "Sourcing team", closing: "Closing team", other: "Other",
 };
 
 export const TEMPERATURES = ["hot", "warm", "cold"] as const;
@@ -41,6 +41,51 @@ export const OUTCOME_LABELS: Record<CallOutcome, string> = {
 export const NO_ANSWER_OUTCOMES: CallOutcome[] = ["not_reachable", "busy", "switched_off"];
 
 export const LOST_REASONS = ["Budget", "Location", "Bought elsewhere", "Possession timeline", "Not a genuine buyer", "Loan not approved", "Family decision", "Other"];
+
+// Site Visit & Client Profiling Form ------------------------------------------
+type Options<T extends string> = { value: T; label: string }[];
+export const VISIT_THROUGH: Options<"DR" | "CP" | "CL" | "ST" | "CT"> = [
+  { value: "DR", label: "Direct" }, { value: "CP", label: "Channel Partner" }, { value: "CL", label: "Telecaller" },
+  { value: "ST", label: "Sourcing Team" }, { value: "CT", label: "Closing Team" },
+];
+export type VisitThrough = (typeof VISIT_THROUGH)[number]["value"];
+/** Lead source that matches how the client came in. */
+export const THROUGH_SOURCE: Record<VisitThrough, LeadSource> = { DR: "walk_in", CP: "channel_partner", CL: "tele_calling", ST: "sourcing", CT: "closing" };
+export const VISIT_TYPES: Options<"first" | "revisit" | "family" | "booking"> = [
+  { value: "first", label: "First visit" }, { value: "revisit", label: "Re-visit" }, { value: "family", label: "Family visit" }, { value: "booking", label: "Booking / token" },
+];
+export const HEARD_FROM: Options<string> = [
+  { value: "hoarding", label: "Hoardings / site branding" }, { value: "digital", label: "Digital (FB / Insta / Google)" },
+  { value: "portal", label: "Property portals" }, { value: "newspaper", label: "Newspaper / pamphlet" },
+  { value: "reference", label: "Reference" }, { value: "other", label: "Other" },
+];
+export const SALUTATIONS: Options<"mr" | "ms" | "mrs" | "dr"> = [{ value: "mr", label: "Mr." }, { value: "ms", label: "Ms." }, { value: "mrs", label: "Mrs." }, { value: "dr", label: "Dr." }];
+export const OCCUPATIONS: Options<string> = [
+  { value: "salaried", label: "Salaried" }, { value: "business", label: "Business owner" }, { value: "professional", label: "Self-employed professional" },
+  { value: "nri", label: "NRI" }, { value: "retired", label: "Retired" },
+];
+export const CONFIGURATIONS = ["1 RK", "1 BHK", "2 BHK", "Jodi 1+1", "Jodi 2+1", "Jodi 2+2", "Ground shop", "Office (1st / 2nd floor)"];
+export const PARKING: Options<string> = [{ value: "none", label: "No parking" }, { value: "stack", label: "Stack car parking" }, { value: "podium", label: "Podium car parking" }];
+export const PURPOSES: Options<string> = [{ value: "self_use", label: "Self-use" }, { value: "investment", label: "Investment" }, { value: "upgrade", label: "Upgrade" }];
+export const FUNDING: Options<string> = [{ value: "home_loan", label: "Home loan" }, { value: "self", label: "Self-funded" }, { value: "both", label: "Both" }];
+export const BUDGET_RANGES: Options<string> = [
+  { value: "40_50", label: "₹40L – ₹50L" }, { value: "50_65", label: "₹50L – ₹65L" }, { value: "65_75", label: "₹65L – ₹75L" },
+  { value: "75_100", label: "₹75L – ₹1 Cr" }, { value: "100_plus", label: "₹1 Cr+ (Jodi / commercial)" },
+];
+export const TIMELINES: Options<string> = [
+  { value: "immediate", label: "Immediate (0–30 days)" }, { value: "1_3", label: "1–3 months" }, { value: "3_6", label: "3–6 months" }, { value: "exploring", label: "Just exploring" },
+];
+export function optionLabel(options: { value: string; label: string }[], value: string | null | undefined) {
+  return options.find(option => option.value === value)?.label ?? null;
+}
+
+/** Visit codes look like CP1234: who brought the client, then 4 digits. */
+export function normalizeVisitCode(value: string) {
+  return value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+}
+export function isVisitCode(value: string) {
+  return /^(CP|CL|CT|ST|DR)[0-9]{4}$/.test(value);
+}
 
 export const VISIT_STATUS_LABELS: Record<string, string> = {
   scheduled: "Scheduled", checked_in: "With client", done: "Done", no_show: "No-show", cancelled: "Cancelled",

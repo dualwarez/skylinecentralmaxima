@@ -129,6 +129,24 @@ export type Database = {
       }
       crm_leads: {
         Row: {
+          budget_range: string | null
+          company: string | null
+          consent_at: string | null
+          cp_executive: string | null
+          cp_firm: string | null
+          cp_mobile: string | null
+          cp_rera: string | null
+          designation: string | null
+          funding: string | null
+          heard_from: string[]
+          heard_other: string | null
+          occupation: string | null
+          parking: string | null
+          purpose: string | null
+          salutation: string | null
+          sourcing_manager_id: string | null
+          timeline: string | null
+          whatsapp: string | null
           alt_phone: string | null
           budget: string | null
           closing_manager_id: string | null
@@ -153,6 +171,24 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          budget_range?: string | null
+          company?: string | null
+          consent_at?: string | null
+          cp_executive?: string | null
+          cp_firm?: string | null
+          cp_mobile?: string | null
+          cp_rera?: string | null
+          designation?: string | null
+          funding?: string | null
+          heard_from?: string[]
+          heard_other?: string | null
+          occupation?: string | null
+          parking?: string | null
+          purpose?: string | null
+          salutation?: string | null
+          sourcing_manager_id?: string | null
+          timeline?: string | null
+          whatsapp?: string | null
           alt_phone?: string | null
           budget?: string | null
           closing_manager_id?: string | null
@@ -176,6 +212,24 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          budget_range?: string | null
+          company?: string | null
+          consent_at?: string | null
+          cp_executive?: string | null
+          cp_firm?: string | null
+          cp_mobile?: string | null
+          cp_rera?: string | null
+          designation?: string | null
+          funding?: string | null
+          heard_from?: string[]
+          heard_other?: string | null
+          occupation?: string | null
+          parking?: string | null
+          purpose?: string | null
+          salutation?: string | null
+          sourcing_manager_id?: string | null
+          timeline?: string | null
+          whatsapp?: string | null
           alt_phone?: string | null
           budget?: string | null
           closing_manager_id?: string | null
@@ -199,6 +253,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "crm_leads_sourcing_manager_id_fkey"
+            columns: ["sourcing_manager_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "crm_leads_closing_manager_id_fkey"
             columns: ["closing_manager_id"]
@@ -224,6 +285,12 @@ export type Database = {
       }
       crm_site_visits: {
         Row: {
+          checked_out_at: string | null
+          consent_at: string | null
+          profile_done_at: string | null
+          visit_code: string | null
+          visit_type: string | null
+          visited_through: string | null
           checked_in_at: string | null
           closing_manager_id: string | null
           created_at: string
@@ -237,6 +304,12 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          checked_out_at?: string | null
+          consent_at?: string | null
+          profile_done_at?: string | null
+          visit_code?: string | null
+          visit_type?: string | null
+          visited_through?: string | null
           checked_in_at?: string | null
           closing_manager_id?: string | null
           created_at?: string
@@ -249,6 +322,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          checked_out_at?: string | null
+          consent_at?: string | null
+          profile_done_at?: string | null
+          visit_code?: string | null
+          visit_type?: string | null
+          visited_through?: string | null
           checked_in_at?: string | null
           closing_manager_id?: string | null
           created_at?: string

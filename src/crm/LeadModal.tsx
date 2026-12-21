@@ -6,7 +6,7 @@ import { StageBadge, TempBadge } from "./LeadBadges";
 import { canWorkLeads, isManagerRole, roleShortLabels, type CrmRole } from "./utils";
 import {
   ACTIVITY_LABELS, CALL_OUTCOMES, LEAD_SOURCES, LEAD_STAGES, LOST_REASONS, NO_ANSWER_OUTCOMES, OUTCOME_LABELS, SOURCE_LABELS, STAGE_LABELS,
-  TEMPERATURES, TEMPERATURE_LABELS, VISIT_STATUS_LABELS,
+  TEMPERATURES, TEMPERATURE_LABELS, VISIT_STATUS_LABELS, FUNDING, HEARD_FROM, OCCUPATIONS, PARKING, PURPOSES, TIMELINES, optionLabel,
   addActivity, canSeePhone, formatPhone, fromLocalInput, isValidPhone, label, maskPhone, normalizePhone, relativeDay, setLeadStage, staffName,
   suggestedFollowUp, toLocalInput,
   type CallOutcome, type Lead, type LeadActivity, type LeadStage, type SiteVisit, type StaffMember,
@@ -88,6 +88,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
         <div><dt>Last call</dt><dd>{relativeDay(lead.last_contacted_at)}</dd></div>
         <div><dt>Added</dt><dd>{formatWhen(lead.created_at)} · {staffName(staff, lead.created_by)}</dd></div>
         {lead.stage === "lost" && <div><dt>Lost because</dt><dd>{lead.lost_reason || "—"}</dd></div>}
+        {profileFacts(lead).map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
         {lead.notes && <div className="is-wide"><dt>Notes</dt><dd>{lead.notes}</dd></div>}
       </dl>
 
@@ -113,7 +114,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
       <section className="crm-unit-history crm-lead-history">
         <h3>History</h3>
         {leadVisits.length > 0 && <ul className="crm-visit-list">{leadVisits.map(visit => <li key={visit.id}>
-          <CalendarPlus size={14} /> <strong>Site visit {relativeDay(visit.scheduled_at)}</strong>
+          <CalendarPlus size={14} /> <strong>Site visit {relativeDay(visit.scheduled_at)}</strong>{visit.visit_code && <b className="svf-code-chip">{visit.visit_code}</b>}
           <span className={`crm-visit-status is-${visit.status}`}>{label(VISIT_STATUS_LABELS, visit.status)}</span>
           {visit.closing_manager_id && <small>with {staffName(staff, visit.closing_manager_id)}</small>}
           {visit.feedback && <p>{visit.feedback}</p>}
@@ -221,8 +222,9 @@ function VisitForm({ lead, staff, canAssign, busy, onSubmit }: { lead: Lead; sta
 async function bookVisit(lead: Lead, values: VisitValues, userId: string) {
   const when = fromLocalInput(values.when);
   if (!when) throw new Error("Choose the visit date and time.");
-  const { error } = await supabase.from("crm_site_visits").insert({ lead_id: lead.id, scheduled_at: when, closing_manager_id: values.closingManagerId || null, created_by: userId });
+  const { data: booked, error } = await supabase.from("crm_site_visits").insert({ lead_id: lead.id, scheduled_at: when, closing_manager_id: values.closingManagerId || null, created_by: userId }).select("visit_code").single();
   if (error) throw error;
+  const code = booked.visit_code;
   const visitAt = new Date(when);
   const reminder = new Date(visitAt);
   reminder.setDate(reminder.getDate() - 1);
@@ -234,9 +236,9 @@ async function bookVisit(lead: Lead, values: VisitValues, userId: string) {
     ...(values.closingManagerId ? { closing_manager_id: values.closingManagerId } : {}),
   }).eq("id", lead.id);
   if (leadError) throw leadError;
-  await addActivity({ lead_id: lead.id, kind: "visit", notes: `Site visit booked for ${relativeDay(when)}${values.notes.trim() ? `. ${values.notes.trim()}` : ""}`, next_follow_up_at: followUp.toISOString() }, userId);
+  await addActivity({ lead_id: lead.id, kind: "visit", notes: `Site visit booked for ${relativeDay(when)}${code ? ` (code ${code})` : ""}${values.notes.trim() ? `. ${values.notes.trim()}` : ""}`, next_follow_up_at: followUp.toISOString() }, userId);
   if (stage !== lead.stage) await addActivity({ lead_id: lead.id, kind: "stage", stage_to: stage }, userId);
-  return `Site visit booked for ${relativeDay(when)}.`;
+  return `Site visit booked for ${relativeDay(when)}.${code ? ` Visit code ${code}: share it with the client.` : ""}`;
 }
 
 // Stage change --------------------------------------------------------------
@@ -297,4 +299,19 @@ async function saveEdit(lead: Lead, values: EditValues, staff: StaffMember[], us
   if (values.closing_manager_id !== lead.closing_manager_id) changes.push(`closing manager ${staffName(staff, values.closing_manager_id)}`);
   if (changes.length) await addActivity({ lead_id: lead.id, kind: "assign", notes: `Now ${changes.join(", ")}` }, userId);
   return `Details saved for ${values.name.trim()}.`;
+}
+
+/** Site visit form answers, shown only when filled. */
+function profileFacts(lead: Lead): [string, string][] {
+  const rows: [string, string | null][] = [
+    ["Occupation", [optionLabel(OCCUPATIONS, lead.occupation), lead.company, lead.designation].filter(Boolean).join(" · ") || null],
+    ["Purpose", optionLabel(PURPOSES, lead.purpose)],
+    ["Funding", optionLabel(FUNDING, lead.funding)],
+    ["Buying timeline", optionLabel(TIMELINES, lead.timeline)],
+    ["Parking", optionLabel(PARKING, lead.parking)],
+    ["Heard about us", lead.heard_from.map(value => value === "other" ? lead.heard_other || "Other" : optionLabel(HEARD_FROM, value)).filter(Boolean).join(", ") || null],
+    ["Channel partner", [lead.cp_firm, lead.cp_executive, lead.cp_mobile, lead.cp_rera ? `RERA ${lead.cp_rera}` : null].filter(Boolean).join(" · ") || null],
+    ["Email", lead.email],
+  ];
+  return rows.filter((row): row is [string, string] => !!row[1]);
 }
