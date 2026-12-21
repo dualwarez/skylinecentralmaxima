@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { CalendarPlus, LoaderCircle, MessageCircle, Pencil, Phone, PhoneCall, Save, Tags, X } from "lucide-react";
+import { BadgeCheck, CalendarPlus, Handshake, LoaderCircle, MessageCircle, Pencil, Phone, PhoneCall, Save, Tags, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatWhen, UNIT_TYPES } from "./units";
 import { StageBadge, TempBadge } from "./LeadBadges";
-import { canWorkLeads, isManagerRole, roleShortLabels, type CrmRole } from "./utils";
+import { canManageBookings, canWorkLeads, isManagerRole, roleShortLabels, type CrmRole } from "./utils";
+import { BookingPanel } from "./LeadBooking";
+import { tagDaysLeft } from "./partners";
 import {
   ACTIVITY_LABELS, CALL_OUTCOMES, LEAD_SOURCES, LEAD_STAGES, LOST_REASONS, NO_ANSWER_OUTCOMES, OUTCOME_LABELS, SOURCE_LABELS, STAGE_LABELS,
   TEMPERATURES, TEMPERATURE_LABELS, VISIT_STATUS_LABELS, FUNDING, HEARD_FROM, OCCUPATIONS, PARKING, PURPOSES, TIMELINES, optionLabel,
@@ -12,7 +14,7 @@ import {
   type CallOutcome, type Lead, type LeadActivity, type LeadStage, type SiteVisit, type StaffMember,
 } from "./leads";
 
-type Panel = "call" | "visit" | "stage" | "edit";
+type Panel = "call" | "visit" | "stage" | "edit" | "booking";
 type Props = {
   lead: Lead;
   visits: SiteVisit[];
@@ -87,6 +89,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
         <div><dt>Closing manager</dt><dd>{staffName(staff, lead.closing_manager_id)}</dd></div>
         <div><dt>Last call</dt><dd>{relativeDay(lead.last_contacted_at)}</dd></div>
         <div><dt>Added</dt><dd>{formatWhen(lead.created_at)} · {staffName(staff, lead.created_by)}</dd></div>
+        {lead.cp_id && <div><dt><Handshake size={12} /> Partner tag</dt><dd>{partnerTag(lead.cp_tag_until)}</dd></div>}
         {lead.stage === "lost" && <div><dt>Lost because</dt><dd>{lead.lost_reason || "—"}</dd></div>}
         {profileFacts(lead).map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
         {lead.notes && <div className="is-wide"><dt>Notes</dt><dd>{lead.notes}</dd></div>}
@@ -94,7 +97,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
 
       {canWork && <>
         <div className="crm-segmented crm-lead-tabs" role="tablist">
-          {([["call", "Log call", PhoneCall], ["visit", "Site visit", CalendarPlus], ["stage", "Stage", Tags], ["edit", "Edit", Pencil]] as const).map(([value, text, Icon]) =>
+          {([["call", "Log call", PhoneCall], ["visit", "Site visit", CalendarPlus], ["stage", "Stage", Tags], ["edit", "Edit", Pencil], ...(canManageBookings(role) ? [["booking", "Booking", BadgeCheck] as const] : [])] as const).map(([value, text, Icon]) =>
             <button key={value} role="tab" aria-selected={panel === value} className={panel === value ? "is-active" : ""} onClick={() => { setPanel(value); setError(""); }}><Icon size={14} /> {text}</button>)}
         </div>
         {panel === "call" && <CallForm key={formKey} lead={lead} busy={busy} onSubmit={values => run(() => saveCall(lead, values, userId!))} />}
@@ -107,6 +110,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
           if (values.notes) await addActivity({ lead_id: lead.id, kind: "note", notes: values.notes }, userId!);
           return `${lead.name} moved to ${STAGE_LABELS[values.stage]}.`;
         })} />}
+        {panel === "booking" && <BookingPanel key={formKey} lead={lead} busy={busy} onSaved={message => run(async () => message)} />}
         {panel === "edit" && <EditForm key={formKey} lead={lead} staff={staff} canAssign={canAssign} busy={busy} onSubmit={values => run(() => saveEdit(lead, values, staff, userId!))} />}
       </>}
       {error && <p className="crm-form-error" role="alert">{error}</p>}
@@ -135,6 +139,13 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
       </section>
     </div>
   </div>;
+}
+
+function partnerTag(until: string | null) {
+  const days = tagDaysLeft(until);
+  if (days === Infinity) return "Booked: stays with the partner";
+  if (days === null) return "Ended (client is the company's)";
+  return `${days} day${days === 1 ? "" : "s"} left`;
 }
 
 // Call feedback -------------------------------------------------------------

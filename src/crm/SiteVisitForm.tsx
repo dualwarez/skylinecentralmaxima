@@ -27,7 +27,7 @@ type Values = {
   salutation: string; name: string; phone: string; whatsapp: string; email: string; location: string;
   occupation: string; company: string; designation: string;
   configurations: string[]; parking: string; purpose: string; funding: string; budgetRange: string; timeline: string; notes: string;
-  cpFirm: string; cpExecutive: string; cpMobile: string; cpRera: string;
+  cpId: string; cpFirm: string; cpExecutive: string; cpMobile: string; cpRera: string;
   temperature: string; followUp: string; sourcingManagerId: string; closingManagerId: string; feedback: string;
   consent: boolean;
 };
@@ -37,7 +37,7 @@ const EMPTY: Values = {
   code: "", visitType: "first", through: "DR", heardFrom: [], heardOther: "",
   salutation: "", name: "", phone: "", whatsapp: "", email: "", location: "", occupation: "", company: "", designation: "",
   configurations: [], parking: "", purpose: "", funding: "", budgetRange: "", timeline: "", notes: "",
-  cpFirm: "", cpExecutive: "", cpMobile: "", cpRera: "",
+  cpId: "", cpFirm: "", cpExecutive: "", cpMobile: "", cpRera: "",
   temperature: "", followUp: "", sourcingManagerId: "", closingManagerId: "", feedback: "", consent: false,
 };
 
@@ -58,6 +58,7 @@ function knownValues(lead: Lead, visit: SiteVisit | null, visits: SiteVisit[], s
     occupation: lead.occupation ?? "", company: lead.company ?? "", designation: lead.designation ?? "",
     configurations: lead.requirement, parking: lead.parking ?? "", purpose: lead.purpose ?? "", funding: lead.funding ?? "",
     budgetRange: lead.budget_range ?? "", timeline: lead.timeline ?? "", notes: lead.notes ?? "",
+    cpId: visit?.cp_id ?? (lead.cp_id && lead.cp_tag_until && (lead.cp_tag_until === "infinity" || new Date(lead.cp_tag_until) > new Date()) ? lead.cp_id : ""),
     cpFirm: lead.cp_firm ?? (lead.source === "channel_partner" ? lead.source_detail ?? "" : ""), cpExecutive: lead.cp_executive ?? "", cpMobile: lead.cp_mobile ?? "", cpRera: lead.cp_rera ?? "",
     temperature: lead.temperature ?? "", followUp: lead.next_follow_up_at ? toLocalInput(new Date(lead.next_follow_up_at)) : "",
     sourcingManagerId: lead.sourcing_manager_id ?? (ownerIsSourcing ? lead.owner_id ?? "" : ""),
@@ -87,6 +88,11 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
   const [error, setError] = useState("");
   const [savedCode, setSavedCode] = useState<string | null>(null);
   const lookedUpCode = useRef("");
+  const [partners, setPartners] = useState<{ id: string; firm_name: string; contact_name: string; mobile: string; rera_no: string | null }[]>([]);
+  useEffect(() => {
+    void supabase.from("crm_channel_partners").select("id, firm_name, contact_name, mobile, rera_no").eq("status", "active").order("firm_name").limit(2000)
+      .then(({ data: rows }) => setPartners(rows ?? []));
+  }, []);
   const shellRef = useRef<HTMLDivElement>(null);
   // A new step or mode starts at the top of the screen.
   useEffect(() => { shellRef.current?.scrollTo({ top: 0, behavior: "smooth" }); }, [mode, stage]);
@@ -224,7 +230,7 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
       }
 
       const visitFields = {
-        visited_through: values.through, visit_type: values.visitType || null, consent_at: visit?.consent_at ?? now, profile_done_at: now,
+        visited_through: values.through, visit_type: values.visitType || null, cp_id: values.through === "CP" ? values.cpId || null : null, consent_at: visit?.consent_at ?? now, profile_done_at: now,
         ...(office ? { closing_manager_id: values.closingManagerId || null, feedback: values.feedback.trim() || null } : {}),
       };
       let savedVisit: SiteVisit;
@@ -332,7 +338,21 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
     <div className="svf-grid">{field("notes", "Preferences / notes", <textarea rows={3} maxLength={1000} value={values.notes} onChange={event => set("notes", event.target.value)} placeholder="Floor, view, vastu, anything that matters" />, true)}</div>
   </>;
 
+  const taggedTo = lead?.cp_id && lead.cp_tag_until && (lead.cp_tag_until === "infinity" || new Date(lead.cp_tag_until) > new Date()) ? partners.find(item => item.id === lead.cp_id) : undefined;
   const cpSection = <div className="svf-grid">
+    {partners.length > 0 && <div className={`svf-field is-wide${filled("cpId") ? " is-prefilled" : ""}`}>
+      <span>Registered partner</span>
+      <select aria-label="Registered partner" value={values.cpId} onChange={event => {
+        const picked = partners.find(item => item.id === event.target.value);
+        setValues(current => ({ ...current, cpId: picked?.id ?? "", ...(picked ? { cpFirm: picked.firm_name, cpExecutive: current.cpExecutive || picked.contact_name, cpMobile: picked.mobile, cpRera: picked.rera_no ?? current.cpRera } : {}) }));
+      }}>
+        <option value="">Not in our list</option>
+        {partners.map(item => <option key={item.id} value={item.id}>{item.firm_name} · {item.contact_name}</option>)}
+      </select>
+      {taggedTo && values.cpId && values.cpId !== taggedTo.id ? <small className="svf-warn">This client is tagged to {taggedTo.firm_name}{lead?.cp_tag_until && lead.cp_tag_until !== "infinity" ? ` until ${new Date(lead.cp_tag_until).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}. Saving moves the client to {partners.find(item => item.id === values.cpId)?.firm_name}; the change is kept in the history.</small>
+        : values.cpId ? <small>The client is tagged to this partner for 45 days from today.</small>
+          : <small>Pick the partner so the client is tagged to them and their brokerage is tracked.</small>}
+    </div>}
     {field("cpFirm", "CP firm name", text("cpFirm", { maxLength: 120 }))}
     {field("cpExecutive", "CP executive name", text("cpExecutive", { maxLength: 80 }))}
     {field("cpMobile", "CP mobile number", text("cpMobile", { inputMode: "tel", maxLength: 16 }))}

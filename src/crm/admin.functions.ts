@@ -77,7 +77,9 @@ export const listEmployees = createServerFn({ method: "GET" })
       context.supabase.from("user_roles").select("user_id, role").limit(500),
     ]);
     if (profileError || roleError) throw new Error("Could not load employees");
-    return profiles.map(profile => ({
+    // Channel partner logins are managed from the Channel partners screen.
+    const partners = new Set(roles.filter(row => row.role === "channel_partner").map(row => row.user_id));
+    return profiles.filter(profile => !partners.has(profile.id)).map(profile => ({
       ...profile,
       role: roles.find(row => row.user_id === profile.id)?.role ?? "viewer",
     }));

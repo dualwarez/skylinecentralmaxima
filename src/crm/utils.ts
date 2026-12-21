@@ -7,7 +7,7 @@ export const ROLE_VALUES = ["admin", "site_head", "closing_manager", "sourcing_m
 // older roles kept only so existing logins keep working.
 export const CRM_ROLES: CrmRole[] = ["admin", "site_head", "closing_manager", "sourcing_manager", "tele_caller", "receptionist", "viewer"];
 // When a login has more than one role, the first one in this order wins.
-export const ROLE_PRIORITY: CrmRole[] = ["admin", "site_head", "manager", "closing_manager", "sales", "sourcing_manager", "tele_caller", "receptionist", "viewer"];
+export const ROLE_PRIORITY: CrmRole[] = ["admin", "site_head", "manager", "closing_manager", "sales", "sourcing_manager", "tele_caller", "receptionist", "viewer", "channel_partner"];
 
 export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9._-]{2,31}$/, "User ID: 3–32 letters, numbers, dot, dash or underscore");
 export const passwordSchema = z.string().min(8, "Password must be at least 8 characters").max(72, "Password must be at most 72 characters");
@@ -34,7 +34,12 @@ export function isManagerRole(role: CrmRole | null) {
 
 /** Can add leads, log calls and book visits. */
 export function canWorkLeads(role: CrmRole | null) {
-  return role !== null && role !== "viewer";
+  return role !== null && role !== "viewer" && role !== "channel_partner";
+}
+
+/** Registers channel partners and gives them logins. */
+export function canManagePartners(role: CrmRole | null) {
+  return role === "admin" || role === "site_head" || role === "manager" || role === "sourcing_manager";
 }
 
 export const roleLabels: Record<CrmRole, string> = {
@@ -47,9 +52,10 @@ export const roleLabels: Record<CrmRole, string> = {
   viewer: "Viewer · read only",
   manager: "Manager (old role)",
   sales: "Sales (old role)",
+  channel_partner: "Channel Partner",
 };
 
 export const roleShortLabels: Record<CrmRole, string> = {
   admin: "Admin", site_head: "Site Head", closing_manager: "Closing Mgr", sourcing_manager: "Sourcing Mgr",
-  tele_caller: "Tele Caller", receptionist: "Reception", viewer: "Viewer", manager: "Manager", sales: "Sales",
+  tele_caller: "Tele Caller", receptionist: "Reception", viewer: "Viewer", manager: "Manager", sales: "Sales", channel_partner: "Partner",
 };

@@ -127,8 +127,205 @@ export type Database = {
           },
         ]
       }
+      crm_bookings: {
+        Row: {
+          agreement_value: number
+          booked_on: string
+          brokerage_pct_override: number | null
+          brokerage_released_at: string | null
+          brokerage_released_by: string | null
+          brokerage_status: string
+          cp_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          lead_id: string
+          notes: string | null
+          payment_received: number
+          unit_id: string | null
+          unit_label: string | null
+          updated_at: string
+        }
+        Insert: {
+          agreement_value: number
+          booked_on?: string
+          brokerage_pct_override?: number | null
+          brokerage_released_at?: string | null
+          brokerage_released_by?: string | null
+          brokerage_status?: string
+          cp_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lead_id: string
+          notes?: string | null
+          payment_received?: number
+          unit_id?: string | null
+          unit_label?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agreement_value?: number
+          booked_on?: string
+          brokerage_pct_override?: number | null
+          brokerage_released_at?: string | null
+          brokerage_released_by?: string | null
+          brokerage_status?: string
+          cp_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lead_id?: string
+          notes?: string | null
+          payment_received?: number
+          unit_id?: string | null
+          unit_label?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_channel_partners: {
+        Row: {
+          area: string | null
+          brokerage_pct: number | null
+          contact_name: string
+          created_at: string
+          created_by: string | null
+          email: string | null
+          firm_name: string
+          id: string
+          mobile: string
+          notes: string | null
+          rera_no: string | null
+          sourcing_manager_id: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          area?: string | null
+          brokerage_pct?: number | null
+          contact_name: string
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          firm_name: string
+          id?: string
+          mobile: string
+          notes?: string | null
+          rera_no?: string | null
+          sourcing_manager_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          area?: string | null
+          brokerage_pct?: number | null
+          contact_name?: string
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          firm_name?: string
+          id?: string
+          mobile?: string
+          notes?: string | null
+          rera_no?: string | null
+          sourcing_manager_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      crm_cp_offers: {
+        Row: {
+          active: boolean
+          cp_ids: string[]
+          created_at: string
+          created_by: string | null
+          ends_on: string
+          id: string
+          name: string
+          notes: string | null
+          slabs: Json
+          starts_on: string
+        }
+        Insert: {
+          active?: boolean
+          cp_ids?: string[]
+          created_at?: string
+          created_by?: string | null
+          ends_on: string
+          id?: string
+          name: string
+          notes?: string | null
+          slabs?: Json
+          starts_on: string
+        }
+        Update: {
+          active?: boolean
+          cp_ids?: string[]
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          slabs?: Json
+          starts_on?: string
+        }
+        Relationships: []
+      }
+      crm_cp_submissions: {
+        Row: {
+          cp_feedback: string | null
+          cp_feedback_at: string | null
+          cp_follow_up_at: string | null
+          cp_id: string
+          cp_temperature: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          lead_id: string | null
+          name: string | null
+          phone: string
+          status: string
+        }
+        Insert: {
+          cp_feedback?: string | null
+          cp_feedback_at?: string | null
+          cp_follow_up_at?: string | null
+          cp_id: string
+          cp_temperature?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lead_id?: string | null
+          name?: string | null
+          phone: string
+          status: string
+        }
+        Update: {
+          cp_feedback?: string | null
+          cp_feedback_at?: string | null
+          cp_follow_up_at?: string | null
+          cp_id?: string
+          cp_temperature?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lead_id?: string | null
+          name?: string | null
+          phone?: string
+          status?: string
+        }
+        Relationships: []
+      }
       crm_leads: {
         Row: {
+          cp_id: string | null
+          cp_tag_until: string | null
           budget_range: string | null
           company: string | null
           consent_at: string | null
@@ -171,6 +368,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cp_id?: string | null
+          cp_tag_until?: string | null
           budget_range?: string | null
           company?: string | null
           consent_at?: string | null
@@ -212,6 +411,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          cp_id?: string | null
+          cp_tag_until?: string | null
           budget_range?: string | null
           company?: string | null
           consent_at?: string | null
@@ -285,6 +486,7 @@ export type Database = {
       }
       crm_site_visits: {
         Row: {
+          cp_id: string | null
           checked_out_at: string | null
           consent_at: string | null
           profile_done_at: string | null
@@ -304,6 +506,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cp_id?: string | null
           checked_out_at?: string | null
           consent_at?: string | null
           profile_done_at?: string | null
@@ -322,6 +525,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          cp_id?: string | null
           checked_out_at?: string | null
           consent_at?: string | null
           profile_done_at?: string | null
@@ -362,6 +566,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      crm_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
       }
       crm_units: {
         Row: {
@@ -516,6 +741,80 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      crm_can_manage_cp: { Args: { _cp_id: string }; Returns: boolean }
+      crm_cp_book_visit: {
+        Args: { _note: string; _row_id: string; _when: string }
+        Returns: string
+      }
+      crm_cp_bookings: {
+        Args: { _cp_id?: string }
+        Returns: {
+          agreement_value: number
+          booked_on: string
+          brokerage_pct_override: number | null
+          brokerage_released_at: string | null
+          brokerage_status: string
+          client_name: string
+          cp_id: string
+          id: string
+          payment_received: number
+          unit_label: string | null
+        }[]
+      }
+      crm_cp_check: {
+        Args: { _phones: string[] }
+        Returns: { phone: string; result: string }[]
+      }
+      crm_cp_dashboard: {
+        Args: { _cp_id?: string }
+        Returns: {
+          booked_on: string | null
+          booked_value: number | null
+          call_count: number | null
+          cp_feedback: string | null
+          cp_feedback_at: string | null
+          cp_follow_up_at: string | null
+          cp_temperature: string | null
+          given_at: string
+          kind: string
+          last_called_at: string | null
+          last_outcome: string | null
+          name: string | null
+          next_follow_up_at: string | null
+          phone: string
+          row_id: string
+          stage: string | null
+          tag_state: string
+          tag_until: string | null
+          temperature: string | null
+          visit_at: string | null
+          visit_code: string | null
+          visit_status: string | null
+        }[]
+      }
+      crm_cp_feedback: {
+        Args: { _follow_up: string | null; _note: string; _row_id: string; _temperature: string | null }
+        Returns: undefined
+      }
+      crm_cp_profile: {
+        Args: never
+        Returns: {
+          area: string | null
+          contact_name: string
+          email: string | null
+          firm_name: string
+          id: string
+          mobile: string
+          rera_no: string | null
+          sourcing_manager: string | null
+        }[]
+      }
+      crm_cp_submit: {
+        Args: { _rows: Json }
+        Returns: { name: string | null; phone: string; result: string }[]
+      }
+      crm_cp_terms: { Args: { _cp_id?: string }; Returns: Json }
+      crm_current_cp: { Args: never; Returns: string }
       crm_has_any_role: {
         Args: { _roles: string[]; _user_id: string }
         Returns: boolean
@@ -558,6 +857,7 @@ export type Database = {
         | "sourcing_manager"
         | "tele_caller"
         | "receptionist"
+        | "channel_partner"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -695,6 +995,7 @@ export const Constants = {
         "sourcing_manager",
         "tele_caller",
         "receptionist",
+        "channel_partner",
       ],
     },
   },

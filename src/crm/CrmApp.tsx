@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Bot, Building, Building2, CalendarDays, Check, CheckCircle2, Clipboard, ConciergeBell, Gauge, History, KeyRound, LayoutGrid, LoaderCircle, Lock, LogOut, PhoneCall, Presentation, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, Sparkles, UserPlus, UserRound, Users, X, type LucideIcon } from "lucide-react";
+import { Bot, Building, Building2, CalendarDays, Check, CheckCircle2, Clipboard, ConciergeBell, Gauge, Handshake, History, KeyRound, LayoutGrid, LoaderCircle, Lock, LogOut, PhoneCall, Presentation, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, Sparkles, UserPlus, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { IMG } from "@/deck/data";
 import { useCrmAuth } from "./auth";
 import { createEmployee, deleteEmployee, listEmployees, parseEmployeeCommand, resetEmployeePassword, updateEmployeeRole } from "./admin.functions";
-import { CRM_ROLES, canWorkLeads, roleLabels, type CrmRole } from "./utils";
+import { CRM_ROLES, canManagePartners, canWorkLeads, roleLabels, type CrmRole } from "./utils";
 import { CallQueue } from "./CallQueue";
 import { Dashboard } from "./Dashboard";
 import { LeadForm } from "./LeadForm";
 import { LeadModal } from "./LeadModal";
 import { LeadsPanel } from "./LeadsPanel";
 import { MyDay } from "./MyDay";
+import { PartnerPortal } from "./PartnerPortal";
+import { PartnersPanel } from "./PartnersPanel";
 import { ReceptionDesk } from "./ReceptionDesk";
 import { useLeadData } from "./useLeadData";
 import { EventBadge, UnitModal } from "./UnitModal";
@@ -24,7 +26,7 @@ import {
 } from "./units";
 import "./crm.css";
 
-type CrmTab = "dashboard" | "calls" | "reception" | "myday" | "leads" | "units" | "activity" | "setup" | "team";
+type CrmTab = "dashboard" | "calls" | "reception" | "myday" | "leads" | "units" | "activity" | "partners" | "setup" | "team";
 type LeadPanel = "call" | "visit";
 
 const TAB_INFO: Record<CrmTab, { label: string; icon: LucideIcon }> = {
@@ -35,6 +37,7 @@ const TAB_INFO: Record<CrmTab, { label: string; icon: LucideIcon }> = {
   leads: { label: "Clients", icon: UserRound },
   units: { label: "Units", icon: LayoutGrid },
   activity: { label: "Activity", icon: History },
+  partners: { label: "Partners", icon: Handshake },
   setup: { label: "Unit setup", icon: SlidersHorizontal },
   team: { label: "Team", icon: Users },
 };
@@ -42,10 +45,10 @@ const TAB_INFO: Record<CrmTab, { label: string; icon: LucideIcon }> = {
 /** What each designation sees, in order. The first tab is their home screen. */
 function tabsForRole(role: CrmRole | null): CrmTab[] {
   switch (role) {
-    case "admin": return ["dashboard", "calls", "reception", "leads", "units", "activity", "setup", "team"];
-    case "site_head": case "manager": return ["dashboard", "leads", "calls", "reception", "units", "activity"];
+    case "admin": return ["dashboard", "calls", "reception", "leads", "partners", "units", "activity", "setup", "team"];
+    case "site_head": case "manager": return ["dashboard", "leads", "calls", "reception", "partners", "units", "activity"];
     case "closing_manager": case "sales": return ["myday", "leads", "units", "activity"];
-    case "sourcing_manager": return ["leads", "calls", "units"];
+    case "sourcing_manager": return ["partners", "leads", "calls", "units"];
     case "tele_caller": return ["calls", "leads", "units"];
     case "receptionist": return ["reception", "leads", "units"];
     default: return ["units", "activity"];
@@ -129,6 +132,7 @@ export function CrmApp() {
   const afterLeadChange = useCallback(async (text: string) => { setMessage(text); await leadData.reload(); }, [leadData]);
   const openUnitById = useCallback((id: string) => { setMessage(""); setSelectedId(id); }, []);
   const totals = useMemo(() => countStatuses(units), [units]);
+  const leadNames = useMemo(() => new Map(leadData.leads.map(lead => [lead.id, lead.name])), [leadData.leads]);
   const availableByType = useMemo(() => {
     const counts = new Map<string, number>();
     for (const unit of units) if (unitStatus(unit) === "available") counts.set(unit.unit_type ?? NO_TYPE, (counts.get(unit.unit_type ?? NO_TYPE) ?? 0) + 1);
@@ -178,6 +182,8 @@ export function CrmApp() {
       {unitState !== "available" && unit.customer_name && <em>{unit.customer_name}</em>}
     </button>;
   }
+
+  if (role === "channel_partner") return <PartnerPortal onSignOut={signOut} />;
 
   return <main className="crm-app">
     <header className="crm-header">
@@ -241,6 +247,7 @@ export function CrmApp() {
       : tab === "myday" ? <MyDay data={leadData} units={units} userId={user?.id} onOpen={openLead} onOpenUnit={openUnitById} onMessage={setMessage} />
       : tab === "leads" ? <LeadsPanel data={leadData} role={role} userId={user?.id} onOpen={openLead} onAdd={() => setAddingLead(true)} />
       : tab === "activity" ? <ActivityPanel currentUserId={user?.id} />
+      : tab === "partners" && canManagePartners(role) ? <PartnersPanel role={role} userId={user?.id} staff={leadData.staff} leadNames={leadNames} onMessage={setMessage} />
       : tab === "setup" && role === "admin" ? <UnitSetupPanel units={units} onSaved={loadUnits} />
       : tab === "team" && role === "admin" ? <TeamPanel employees={employees} currentUserId={user?.id ?? ""} onChanged={loadEmployees} />
       : null}

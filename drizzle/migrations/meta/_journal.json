@@ -64,6 +64,20 @@
       "when": 1797500000008,
       "tag": "0008_site_visit_form",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797500000009,
+      "tag": "0009_channel_partner_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797500000010,
+      "tag": "0010_channel_partners",
+      "breakpoints": true
     }
   ]
 }
