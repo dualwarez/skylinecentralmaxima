@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brokerageFor, cleanMobile, parseSlabs, rowsFromTable, rowsFromText, tagDaysLeft } from "@/crm/partners";
+import { brokerageFor, cleanMobile, linesFromPieces, parseSlabs, rowsFromTable, rowsFromText, tagDaysLeft } from "@/crm/partners";
 
 describe("partner lists", () => {
   it("cleans Indian mobiles", () => {
@@ -16,6 +16,37 @@ describe("partner lists", () => {
       { name: "Sunita", phone: "9876543210" },
       { name: "", phone: "9123456789" },
     ]);
+  });
+
+  it("sorts out a messy list with wrong, swapped and unnamed rows", () => {
+    expect(rowsFromText([
+      "Client list 2026", "Date: 22-12-2026  (TEST data)", "Sr  Client Name  Mobile No  Need  Remark",
+      "1)  ramesh PATIL test  +91 99999-00021  1 bhk  budget 45 lakh, wants Sunday visit",
+      "2  0 99999 00022  call after 6 pm, no answer in morning",
+      "3.  99999.00023  Sunita Jadhav TEST  2BHK  husband name Mahesh, 60-65 L",
+      "4  Imran Shaikh TEST  99999 0002  1 RK  whatsapp only",
+      "5  TEST Kavita M.  999990002555  number galat ho sakta hai",
+    ].join("\n"))).toEqual([
+      { name: "Ramesh Patil Test", phone: "9999900021", requirement: "1 bhk", budget: "45 lakh", notes: "wants Sunday visit" },
+      { name: "", phone: "9999900022", notes: "call after 6 pm, no answer in morning" },
+      { name: "Sunita Jadhav Test", phone: "9999900023", requirement: "2BHK", budget: "60-65 L", notes: "husband name Mahesh" },
+      { name: "Imran Shaikh Test", phone: "999990002", requirement: "1 RK", notes: "whatsapp only" },
+      { name: "Test Kavita M.", phone: "999990002555", notes: "number galat ho sakta hai" },
+    ]);
+  });
+
+  it("does not mistake dates, prices or codes for mobiles", () => {
+    expect(rowsFromText("Possession 31-12-2029\nPrice 45,00,000\nRERA P51700012345\n2026-12-22")).toEqual([]);
+  });
+
+  it("keeps wrong and swapped cells in sheets", () => {
+    expect(rowsFromTable([["Name", "Mobile", "Remark"], ["9999900023", "Sunita", "swap"], ["Imran", "99999 0002", ""], ["", "9999900022", "call later"]]))
+      .toEqual([{ name: "Sunita", phone: "9999900023", notes: "swap" }, { name: "Imran", phone: "999990002" }, { name: "", phone: "9999900022", notes: "call later" }]);
+  });
+
+  it("joins PDF pieces that sit slightly off the same line", () => {
+    expect(linesFromPieces([{ x: 50, y: 700, text: "B" }, { x: 10, y: 701.6, text: "A" }, { x: 10, y: 670, text: "C" }])).toEqual(["A  B", "C"]);
+    expect(linesFromPieces([{ x: 70, y: 700, width: 34, text: "ramesh" }, { x: 112, y: 700, width: 40, text: "PATIL" }, { x: 205, y: 700, width: 60, text: "9999900021" }])).toEqual(["ramesh PATIL  9999900021"]);
   });
 
   it("reads sheets with or without headings", () => {

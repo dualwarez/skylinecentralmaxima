@@ -6,7 +6,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { StageBadge, TempBadge } from "./LeadBadges";
 import { OUTCOME_LABELS, VISIT_STATUS_LABELS, formatPhone, fromLocalInput, label, relativeDay, toLocalInput } from "./leads";
 import {
-  BROKERAGE_STATE_LABELS, CHECK_LABELS, TAG_STATE_LABELS, brokerageFor, cleanMobile, dedupeRows, formatLakh, formatRupees, parseSlabs, rowsFromTable, rowsFromText, tagDaysLeft,
+  BROKERAGE_STATE_LABELS, CHECK_LABELS, TAG_STATE_LABELS, brokerageFor, cleanMobile, dedupeRows, formatLakh, formatRupees, parseSlabs, linesFromPieces, rowsFromTable, rowsFromText, tagDaysLeft,
   type CheckResult, type OfferSlab, type UploadRow,
 } from "./partners";
 import "./crm.css";
@@ -55,13 +55,7 @@ async function readPdfText(file: File) {
   for (let pageNo = 1; pageNo <= Math.min(doc.numPages, 60); pageNo++) {
     const page = await doc.getPage(pageNo);
     const content = await page.getTextContent();
-    const rows = new Map<number, { x: number; text: string }[]>();
-    for (const item of content.items) {
-      if (!("str" in item) || !item.str.trim()) continue;
-      const y = Math.round(item.transform[5] / 3) * 3;
-      rows.set(y, [...(rows.get(y) ?? []), { x: item.transform[4], text: item.str }]);
-    }
-    for (const y of [...rows.keys()].sort((a, b) => b - a)) lines.push(rows.get(y)!.sort((a, b) => a.x - b.x).map(part => part.text).join("  "));
+    lines.push(...linesFromPieces(content.items.flatMap(item => "str" in item && item.str.trim() ? [{ x: Number(item.transform[4]), y: Number(item.transform[5]), width: item.width, text: item.str }] : [])));
   }
   return lines.join("\n");
 }
@@ -277,7 +271,7 @@ function AddNumbers({ onDone }: { onDone: () => Promise<void> }) {
       {error && <p className="crm-form-error">{error}</p>}
     </section>
       : <section className="crm-inventory">
-        <div className="crm-inventory-top"><div><h2>Check before adding</h2><p>{preview.length} number{preview.length === 1 ? "" : "s"} found. Remove any row you don't want.</p></div>
+        <div className="crm-inventory-top"><div><h2>Check before adding</h2><p>{preview.length} number{preview.length === 1 ? "" : "s"} found. Remove any row you don't want.{preview.some(row => row.result === "invalid") ? " Numbers marked as not valid are not added: correct them with your client and add them again." : ""}</p></div>
           <div className="crm-welcome-actions"><button className="crm-secondary-button" onClick={() => setPreview(null)} disabled={busy}>Back</button>
             <button className="crm-primary-button" onClick={() => void submit()} disabled={busy}>{busy ? <LoaderCircle className="crm-spin" size={17} /> : <Check size={17} />} Add {preview.filter(row => row.result === "new").length} new</button></div></div>
         <div className="cp-counts">{counts.map(([key, count]) => <span key={key} className={`cp-check is-${key}`}>{CHECK_LABELS[key]} <b>{count}</b></span>)}</div>

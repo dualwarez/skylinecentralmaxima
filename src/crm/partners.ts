@@ -25,7 +25,57 @@ export function cleanMobile(value: unknown) {
   return /^[6-9]\d{9}$/.test(last) ? last : "";
 }
 
-const PHONE_IN_TEXT = /(?:\+?91[\s-]?|0)?[6-9](?:[\s-]?\d){9}(?!\d)/g;
+// Never starts or ends inside a longer number, so a mistyped 12-digit number is
+// not cut down to somebody else's mobile.
+const PHONE_IN_TEXT = /(?<![\dA-Za-z])(?:\+?91[\s.-]?|0[\s.-]?)?[6-9](?:[\s.-]?\d){9}(?![\s.-]?\d)/g;
+/** A run of digits that was probably meant to be a mobile: 8 to 14 digits. */
+const NUMBER_LIKE = /(?<![\dA-Za-z,/])\+?\d(?:[\s.-]?\d){7,13}(?![\d,/])/g;
+const DATE_LIKE = /\b\d{1,2}[-./]\d{1,2}[-./]\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b/g;
+const REQUIREMENT = /\b[1-4]\s*(?:rk|bhk)\b/i;
+const BUDGET = /budget|\b\d+(?:\.\d+)?\s*(?:-\s*\d+(?:\.\d+)?\s*)?(?:l|lac|lacs|lakh|lakhs|cr|crore)\b/i;
+const REMARK_WORDS = /\b(?:call|called|calling|visit|visited|want|wants|need|needs|interested|not|no|only|after|before|busy|urgent|follow|whatsapp|loan|ready|looking|remark|budget|wrong|number|duplicate|husband|wife|morning|evening|tomorrow|today|sunday|monday|tuesday|wednesday|thursday|friday|saturday|hai|nahi|baad|chahiye|galat)\b/i;
+
+function looksLikeName(value: string) {
+  return /[a-z]{2}/i.test(value) && !/\d/.test(value) && value.trim().split(/\s+/).length <= 5 && !REMARK_WORDS.test(value);
+}
+
+/** Sorts the words around one mobile into name, requirement, budget and remark. */
+function describeClient(before: string, after: string): Omit<UploadRow, "phone"> {
+  const parts = [before.replace(/^\s*\d{1,4}\s*[.):-]*(?=\s|$)/, ""), after]
+    .flatMap(side => side.split(/\t|\||;|,|\s{2,}|\s[-–:]\s?/))
+    .map(part => part.replace(/^[\s.)(:,–-]+|[\s(:,–-]+$/g, "")).filter(part => /[a-z0-9]/i.test(part));
+  const name = parts.find(looksLikeName);
+  const rest = parts.filter(part => part !== name);
+  const requirement = rest.find(part => REQUIREMENT.test(part));
+  const budget = rest.find(part => part !== requirement && BUDGET.test(part));
+  const notes = rest.filter(part => part !== requirement && part !== budget).join(", ");
+  return {
+    name: name ? tidyName(name) : "",
+    ...(requirement ? { requirement: requirement.slice(0, 80) } : {}),
+    ...(budget ? { budget: budget.replace(/^budget\s*[:-]?\s*/i, "").slice(0, 60) } : {}),
+    ...(notes ? { notes: notes.slice(0, 300) } : {}),
+  };
+}
+
+/** Rebuilds the lines of a PDF page from its loose pieces of text. */
+export function linesFromPieces(pieces: { x: number; y: number; width?: number; text: string }[]) {
+  const lines: { y: number; parts: { x: number; width?: number; text: string }[] }[] = [];
+  for (const piece of [...pieces].sort((a, b) => b.y - a.y)) {
+    const line = lines[lines.length - 1];
+    if (line && Math.abs(line.y - piece.y) <= 3) line.parts.push(piece);
+    else lines.push({ y: piece.y, parts: [piece] });
+  }
+  return lines.map(line => {
+    let text = "";
+    let end = -Infinity;
+    for (const part of line.parts.sort((a, b) => a.x - b.x)) {
+      // Pieces close together are one cell ("ramesh   patil"); a wide gap is a new column.
+      text += (text ? (part.x - end < 12 ? " " : "  ") : "") + part.text.trim().replace(/\s+/g, " ");
+      end = part.width === undefined ? -Infinity : part.x + part.width;
+    }
+    return text;
+  });
+}
 
 function tidyName(value: string) {
   return value
@@ -38,27 +88,33 @@ function tidyName(value: string) {
 }
 
 /**
- * Finds name + mobile pairs in free text: pasted WhatsApp lists, CSV lines or
- * text taken from a PDF. Each mobile takes the words on its own line as the
- * name; numbers on one line each get the text before them.
+ * Finds clients in free text: pasted WhatsApp lists, CSV lines or text taken
+ * from a PDF. One mobile on a line takes the rest of that line as its name and
+ * details; several on one line each get the text before them. A mistyped number
+ * is kept as it was written, so the partner sees it marked as not valid.
  */
 export function rowsFromText(text: string): UploadRow[] {
   const rows: UploadRow[] = [];
   for (const line of text.split(/\r?\n/)) {
     const matches = [...line.matchAll(PHONE_IN_TEXT)];
+    if (!matches.length) {
+      const wrong = [...line.replace(DATE_LIKE, found => " ".repeat(found.length)).matchAll(NUMBER_LIKE)][0];
+      if (wrong) rows.push({ phone: wrong[0].replace(/\D/g, ""), ...describeClient(line.slice(0, wrong.index), line.slice(wrong.index + wrong[0].length)) });
+      continue;
+    }
+    if (matches.length === 1) {
+      const [match] = matches;
+      rows.push({ phone: cleanMobile(match![0]), ...describeClient(line.slice(0, match!.index), line.slice(match!.index + match![0].length)) });
+      continue;
+    }
     let cursor = 0;
     for (const match of matches) {
-      const phone = cleanMobile(match[0]);
-      const start = match.index ?? 0;
-      const before = line.slice(cursor, start);
-      cursor = start + match[0].length;
-      if (!phone) continue;
-      const after = matches.length === 1 ? line.slice(cursor) : "";
-      const name = tidyName(/[a-z]/i.test(before) ? before : after.replace(/^[\s,;|:-]+/, "").split(/[,;|\t]/)[0] ?? "");
-      rows.push({ name, phone });
+      const before = line.slice(cursor, match.index);
+      cursor = match.index + match[0].length;
+      rows.push({ name: /[a-z]/i.test(before) ? tidyName(before) : "", phone: cleanMobile(match[0]) });
     }
   }
-  return dedupeRows(rows);
+  return dedupeRows(rows.filter(row => row.phone));
 }
 
 const HEADER_HINTS: Record<keyof UploadRow, RegExp> = {
@@ -109,17 +165,15 @@ export function rowsFromTable(table: unknown[][]): UploadRow[] {
   const pick = (row: string[], key: keyof UploadRow) => (columns[key] === undefined ? "" : row[columns[key]!] ?? "");
   const rows: UploadRow[] = [];
   for (const row of body) {
-    const phone = cleanMobile(pick(row, "phone"));
-    if (!phone) {
-      // A second number in another cell of the row still counts.
-      const other = row.map(cleanMobile).find(Boolean);
-      if (!other) continue;
-      rows.push({ name: tidyName(pick(row, "name")), phone: other });
-      continue;
-    }
+    const written = pick(row, "phone");
+    // The mobile may sit in another cell, with the name typed under "Mobile".
+    const phone = cleanMobile(written) || row.map(cleanMobile).find(Boolean) || (/\d{6,}/.test(written.replace(/[\s.+-]/g, "")) ? written.replace(/\D/g, "") : "");
+    if (!phone) continue;
+    const typedName = pick(row, "name");
+    const name = /[a-z]{2}/i.test(typedName) ? typedName : /[a-z]{2}/i.test(written) ? written : "";
     const extra = (key: keyof UploadRow) => pick(row, key).slice(0, key === "notes" ? 300 : 80) || undefined;
     rows.push(Object.fromEntries(Object.entries({
-      name: tidyName(pick(row, "name")), phone,
+      name: tidyName(name), phone,
       requirement: extra("requirement"), budget: extra("budget"), location: extra("location"), notes: extra("notes"),
     }).filter(([, value]) => value !== undefined)) as UploadRow);
   }
