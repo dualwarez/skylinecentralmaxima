@@ -131,6 +131,13 @@
 .call-empty { padding: 44px 26px; border: 1px dashed var(--line); border-radius: 12px; }
 .call-empty h2 { margin: 0 0 6px; font-size: 22px; } .call-empty p { max-width: 52ch; margin: 0 0 16px; color: var(--muted); }
 
+.call-log { margin-bottom: 18px; }
+.call-log ul { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow-y: auto; }
+.call-log li button { display: grid; grid-template-columns: 1.1fr 1.2fr 1fr; gap: 14px; width: 100%; padding: 11px 2px; border: 0; border-top: 1px solid var(--line); background: transparent; color: inherit; text-align: left; }
+.call-log li button > span { display: grid; gap: 2px; min-width: 0; align-content: start; }
+.call-log li strong { font-weight: 500; overflow-wrap: anywhere; } .call-log li small { font-size: 12px; color: var(--muted); }
+.call-log-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+
 /* Follow-up due now */
 .ring-bar { position: sticky; top: 64px; z-index: 29; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 18px; background: var(--cm-gold-bright); color: var(--cm-burgundy-ink); }
 .ring-bar button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--cm-burgundy-deep); color: var(--cm-cream); font-weight: 600; white-space: nowrap; }
@@ -208,6 +215,7 @@
   .call-number { flex-direction: column; align-items: stretch; padding: 14px; text-align: center; } .call-now { min-height: 60px; font-size: 19px; }
   .call-statuses { grid-template-columns: 1fr 1fr; } .call-status { padding: 9px 10px; }
   .call-quick { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; } .call-quick button { flex: none; min-height: 42px; }
+  .call-log li button { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 12px; } .call-log li button > span:last-child { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; }
   .ring-bar { top: 56px; justify-content: flex-start; gap: 10px; padding: 10px 12px; font-size: 14px; } .ring-bar span { flex: 1; } .ring-bar > svg { flex: none; }
   .hot-banner { flex-wrap: wrap; gap: 10px 12px; padding: 14px; } .hot-banner div { flex: 1 1 60%; } .hot-open { order: 4; width: 100%; }
   .bell-panel { position: fixed; inset: auto 0 0; width: auto; max-height: 80dvh; border-radius: 16px 16px 0 0; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }

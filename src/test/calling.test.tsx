@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
-import { callProblem, callQueue, callsOf, nextCallTime, type ActiveCall, type Lead } from "@/crm/leads";
+import { callLog, callProblem, callQueue, callsOf, nextCallTime, type ActiveCall, type Lead, type LeadActivity } from "@/crm/leads";
 
 const api = vi.hoisted(() => ({ calls: [] as { name: string; args: unknown }[], dialled: [] as string[] }));
 vi.mock("@/crm/dialer", () => ({ openDialer: (phone: string) => { api.dialled.push(phone); } }));
@@ -59,9 +59,9 @@ it("orders due follow-ups hot first, then new numbers", () => {
   expect(queue.later.map(item => item.id)).toEqual(["4"]);
 });
 
-it("gives a Sourcing Manager the partner clients and a caller only their own", () => {
-  const leads = [lead("1"), lead("2", { owner_id: "other", cp_id: "cp" }), lead("3", { owner_id: null })];
-  expect(callsOf(leads, "me", "sourcing_manager").map(item => item.id)).toEqual(["1", "2"]);
+it("leaves a client with the Tele Caller who took it, and shows a Sourcing Manager only unclaimed partner clients to call", () => {
+  const leads = [lead("1"), lead("2", { owner_id: "other", cp_id: "cp" }), lead("3", { owner_id: null }), lead("4", { owner_id: null, cp_id: "cp" })];
+  expect(callsOf(leads, "me", "sourcing_manager").map(item => item.id)).toEqual(["1", "4"]);
   expect(callsOf(leads, "me", "tele_caller").map(item => item.id)).toEqual(["1"]);
 });
 
@@ -76,4 +76,16 @@ it("suggests the next call inside calling hours", () => {
   expect(callProblem({ ...base, status: "invalid" })).toBe("");
   expect(callProblem({ ...base, status: "visit" })).not.toBe("");
   expect(callProblem({ ...base, status: "lost" })).not.toBe("");
+});
+
+it("never names the partner to a Tele Caller", () => {
+  const { container } = render(desk([lead("1", { source_detail: "Shree Realty" })], null));
+  expect(container.textContent).not.toContain("Shree Realty");
+  expect(container.textContent).not.toContain("Channel partner");
+});
+
+it("logs who called each partner client last, then the ones nobody called", () => {
+  const call = (lead_id: string, created_by: string, created_at: string) => ({ lead_id, created_by, created_at, kind: "call" }) as unknown as LeadActivity;
+  const log = callLog([lead("1"), lead("2", { last_contacted_at: "2026-12-21T05:00:00Z" })], [call("2", "tc1", "2026-12-20T05:00:00Z"), call("2", "tc2", "2026-12-21T05:00:00Z")]);
+  expect(log.map(row => [row.lead.id, row.last?.created_by ?? null, row.count])).toEqual([["2", "tc2", 2], ["1", null, 0]]);
 });

@@ -113,6 +113,13 @@
       "when": 1797500000015,
       "tag": "0015_lock_number_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797500000016,
+      "tag": "0016_one_caller_per_client",
+      "breakpoints": true
     }
   ]
 }

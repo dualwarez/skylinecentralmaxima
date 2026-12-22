@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatWhen, UNIT_TYPES } from "./units";
 import { StageBadge, TempBadge } from "./LeadBadges";
 import { CallBox } from "./CallBox";
-import { canManageBookings, canWorkLeads, hidesPhones, isManagerRole, roleShortLabels, type CrmRole } from "./utils";
+import { canManageBookings, canWorkLeads, hidesPartner, hidesPhones, isManagerRole, roleShortLabels, type CrmRole } from "./utils";
 import { BookingPanel } from "./LeadBooking";
 import { tagDaysLeft } from "./partners";
 import {
@@ -40,6 +40,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
   const canWork = canWorkLeads(role);
   const canAssign = isManagerRole(role) || role === "receptionist";
   const covered = hidesPhones(role);
+  const noPartner = hidesPartner(role);
   const showPhone = canSeePhone(lead, userId, role);
   const leadVisits = useMemo(() => visits.filter(visit => visit.lead_id === lead.id).sort((a, b) => b.scheduled_at.localeCompare(a.scheduled_at)), [visits, lead.id]);
 
@@ -73,7 +74,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
   return <div className="crm-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) onClose(); }}>
     <div className="crm-booking-modal crm-lead-modal" role="dialog" aria-modal="true" aria-label={`Client ${lead.name}`}>
       <button type="button" className="crm-modal-close" onClick={onClose} aria-label="Close"><X /></button>
-      <div className="crm-lead-badges"><StageBadge stage={lead.stage} /><TempBadge temperature={lead.temperature} /><span className="crm-source-chip">{label(SOURCE_LABELS, lead.source)}{lead.source_detail ? ` · ${lead.source_detail}` : ""}</span></div>
+      <div className="crm-lead-badges"><StageBadge stage={lead.stage} /><TempBadge temperature={lead.temperature} />{!noPartner && <span className="crm-source-chip">{label(SOURCE_LABELS, lead.source)}{lead.source_detail ? ` · ${lead.source_detail}` : ""}</span>}</div>
       <h2>{lead.name}</h2>
       <div className="crm-lead-contact">
         {showPhone ? <>
@@ -91,10 +92,10 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
         <div><dt>Handled by</dt><dd>{staffName(staff, lead.owner_id)}</dd></div>
         <div><dt>Closing manager</dt><dd>{staffName(staff, lead.closing_manager_id)}</dd></div>
         <div><dt>Last call</dt><dd>{relativeDay(lead.last_contacted_at)}</dd></div>
-        <div><dt>Added</dt><dd>{formatWhen(lead.created_at)} · {lead.created_by && !staff.some(member => member.id === lead.created_by) && lead.source === "channel_partner" ? "Partner portal" : staffName(staff, lead.created_by)}</dd></div>
-        {lead.cp_id && <div><dt><Handshake size={12} /> Partner tag</dt><dd>{partnerTag(lead.cp_tag_until)}</dd></div>}
+        <div><dt>Added</dt><dd>{formatWhen(lead.created_at)}{noPartner && lead.source === "channel_partner" ? "" : " · "}{noPartner && lead.source === "channel_partner" ? "" : lead.created_by && !staff.some(member => member.id === lead.created_by) && lead.source === "channel_partner" ? "Partner portal" : staffName(staff, lead.created_by)}</dd></div>
+        {lead.cp_id && !noPartner && <div><dt><Handshake size={12} /> Partner tag</dt><dd>{partnerTag(lead.cp_tag_until)}</dd></div>}
         {lead.stage === "lost" && <div><dt>Lost because</dt><dd>{lead.lost_reason || "—"}</dd></div>}
-        {profileFacts(lead).map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
+        {profileFacts(lead).filter(([term]) => !noPartner || term !== "Channel partner").map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
         {lead.notes && <div className="is-wide"><dt>Notes</dt><dd>{lead.notes}</dd></div>}
       </dl>
 
@@ -103,6 +104,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
           {([["call", covered ? "Call" : "Log call", PhoneCall], ["visit", "Site visit", CalendarPlus], ["stage", "Stage", Tags], ["edit", "Edit", Pencil], ...(canManageBookings(role) ? [["booking", "Booking", BadgeCheck] as const] : [])] as const).map(([value, text, Icon]) =>
             <button key={value} role="tab" aria-selected={panel === value} className={panel === value ? "is-active" : ""} onClick={() => { setPanel(value); setError(""); }}><Icon size={14} /> {text}</button>)}
         </div>
+        {panel === "call" && covered && lead.owner_id && lead.owner_id !== userId && <p className="crm-form-hint">{staffName(staff, lead.owner_id)} handles this client and gets the follow-ups. You can still call.</p>}
         {panel === "call" && covered && <CallBox lead={lead} activeCall={activeCall} otherName={activeCall && activeCall.lead_id !== lead.id ? "another client" : null} onDialled={() => onChanged("")} onSaved={message => run(async () => message)} />}
         {panel === "call" && !covered && <CallForm key={formKey} lead={lead} busy={busy} onSubmit={values => run(() => saveCall(lead, values, userId!))} />}
         {panel === "visit" && <VisitForm key={formKey} lead={lead} staff={staff} canAssign={canAssign} busy={busy} onSubmit={values => run(() => bookVisit(lead, values, userId!))} />}
@@ -115,7 +117,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
           return `${lead.name} moved to ${STAGE_LABELS[values.stage]}.`;
         })} />}
         {panel === "booking" && <BookingPanel key={formKey} lead={lead} busy={busy} onSaved={message => run(async () => message)} />}
-        {panel === "edit" && <EditForm key={formKey} lead={lead} staff={staff} canAssign={canAssign} covered={covered} busy={busy} onSubmit={values => run(() => saveEdit(lead, values, staff, userId!))} />}
+        {panel === "edit" && <EditForm key={formKey} lead={lead} staff={staff} canAssign={canAssign} covered={covered} showSource={!noPartner} busy={busy} onSubmit={values => run(() => saveEdit(lead, values, staff, userId!))} />}
       </>}
       {error && <p className="crm-form-error" role="alert">{error}</p>}
 
@@ -134,7 +136,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
               {item.kind === "call" && <b>{label(OUTCOME_LABELS, item.outcome)}</b>}
               {item.kind === "stage" && <b>→ {label(STAGE_LABELS, item.stage_to)}</b>}
               {item.temperature && <> <TempBadge temperature={item.temperature} /></>}
-              {item.notes && <em> {item.notes}</em>}
+              {item.notes && !(noPartner && item.kind === "created") && <em> {item.notes}</em>}
               {item.next_follow_up_at && <small> · next: {relativeDay(item.next_follow_up_at)}</small>}
               <small> · {item.actor_username ?? "—"}</small>
             </span>
@@ -273,7 +275,7 @@ function StageForm({ lead, busy, onSubmit }: { lead: Lead; busy: boolean; onSubm
 // Edit details and assignment ----------------------------------------------
 type EditValues = Pick<Lead, "name" | "email" | "budget" | "location" | "notes" | "source" | "source_detail" | "owner_id" | "closing_manager_id"> & { alt_phone: string; requirement: string[] };
 
-function EditForm({ lead, staff, canAssign, covered, busy, onSubmit }: { lead: Lead; staff: StaffMember[]; canAssign: boolean; covered: boolean; busy: boolean; onSubmit: (values: EditValues) => void }) {
+function EditForm({ lead, staff, canAssign, covered, showSource, busy, onSubmit }: { lead: Lead; staff: StaffMember[]; canAssign: boolean; covered: boolean; showSource: boolean; busy: boolean; onSubmit: (values: EditValues) => void }) {
   const [values, setValues] = useState<EditValues>({
     name: lead.name, email: lead.email, budget: lead.budget, location: lead.location, notes: lead.notes, source: lead.source, source_detail: lead.source_detail,
     owner_id: lead.owner_id, closing_manager_id: lead.closing_manager_id, alt_phone: lead.alt_phone ?? "", requirement: lead.requirement,
@@ -289,8 +291,8 @@ function EditForm({ lead, staff, canAssign, covered, busy, onSubmit }: { lead: L
     </label>)}</fieldset>
     <label>Budget<input maxLength={60} value={values.budget ?? ""} onChange={event => set({ budget: event.target.value || null })} placeholder="e.g. 45–50 lakh" /></label>
     <label>Lives in<input maxLength={80} value={values.location ?? ""} onChange={event => set({ location: event.target.value || null })} placeholder="Area" /></label>
-    <label>Source<select value={values.source} onChange={event => set({ source: event.target.value })}>{LEAD_SOURCES.map(source => <option key={source} value={source}>{SOURCE_LABELS[source]}</option>)}</select></label>
-    <label>Source detail<input maxLength={120} value={values.source_detail ?? ""} onChange={event => set({ source_detail: event.target.value || null })} placeholder="CP firm, campaign…" /></label>
+    {showSource && <><label>Source<select value={values.source} onChange={event => set({ source: event.target.value })}>{LEAD_SOURCES.map(source => <option key={source} value={source}>{SOURCE_LABELS[source]}</option>)}</select></label>
+    <label>Source detail<input maxLength={120} value={values.source_detail ?? ""} onChange={event => set({ source_detail: event.target.value || null })} placeholder="CP firm, campaign…" /></label></>}
     <label>Email<input type="email" maxLength={120} value={values.email ?? ""} onChange={event => set({ email: event.target.value || null })} placeholder="Optional" /></label>
     {canAssign && <>
       <label>Handled by<select value={values.owner_id ?? ""} onChange={event => set({ owner_id: event.target.value || null })}><option value="">Nobody yet</option>{owners.map(member => <option key={member.id} value={member.id}>{member.username} · {member.role ? roleShortLabels[member.role] : ""}</option>)}</select></label>

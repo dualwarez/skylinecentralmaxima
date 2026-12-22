@@ -214,10 +214,20 @@ export function callQueue(leads: Lead[], now = new Date()) {
   return { due, fresh, later, next: [...due, ...fresh] };
 }
 
-/** Clients this login has to call. */
+/** Clients this login has to call. Partner clients wait in a shared pool; whoever calls first keeps the follow-ups. */
 export function callsOf(leads: Lead[], userId: string | undefined, role: CrmRole | null) {
-  if (role === "sourcing_manager") return leads.filter(lead => lead.owner_id === userId || lead.created_by === userId || lead.cp_id);
+  if (role === "sourcing_manager") return leads.filter(lead => lead.owner_id === userId || (!lead.owner_id && (lead.created_by === userId || lead.cp_id)));
   return leads.filter(lead => lead.owner_id === userId || (!lead.owner_id && lead.created_by === userId));
+}
+
+/** Who called each client, most recent call first, then clients nobody has called yet. */
+export function callLog(leads: Lead[], activities: LeadActivity[]) {
+  const calls = new Map<string, LeadActivity[]>();
+  for (const item of activities) if (item.kind === "call") calls.set(item.lead_id, [...(calls.get(item.lead_id) ?? []), item]);
+  return leads.map(lead => {
+    const own = (calls.get(lead.id) ?? []).sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return { lead, last: own[0] ?? null, count: own.length };
+  }).sort((a, b) => (b.last?.created_at ?? b.lead.last_contacted_at ?? "").localeCompare(a.last?.created_at ?? a.lead.last_contacted_at ?? "") || b.lead.created_at.localeCompare(a.lead.created_at));
 }
 
 /** One client, with the number covered where this login may not see it. */

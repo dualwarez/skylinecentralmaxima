@@ -42,6 +42,11 @@ export function hidesPhones(role: CrmRole | null) {
   return role === "tele_caller" || role === "sourcing_manager";
 }
 
+/** Tele Callers only call: which partner gave a client is not shown to them. */
+export function hidesPartner(role: CrmRole | null) {
+  return role === "tele_caller";
+}
+
 /** Registers channel partners and gives them logins. */
 export function canManagePartners(role: CrmRole | null) {
   return role === "admin" || role === "site_head" || role === "manager" || role === "sourcing_manager";

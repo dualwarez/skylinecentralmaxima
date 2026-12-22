@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlarmClock, CalendarClock, Flame, Handshake, IndianRupee, KeyRound, LoaderCircle, RefreshCw, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { PartnerCallLog } from "./PartnerCallLog";
 import { StageBadge, TempBadge } from "./LeadBadges";
 import { OPEN_STAGES, endOfToday, formatPhone, relativeDay, startOfToday, type LeadStage } from "./leads";
 import { RELEASE_SHARE, formatLakh, tagDaysLeft, type Booking, type Partner } from "./partners";
@@ -58,7 +59,7 @@ export function SourcingHome({ data, userId, showAll, onOpen, onPartners }: Prop
     const monthBookings = myBookings.filter(booking => new Date(booking.booked_on).getTime() >= monthStart);
     const visits = data.visits.filter(visit => leadById.has(visit.lead_id) && visit.status !== "cancelled" && visit.status !== "no_show");
     return {
-      byId, leadById,
+      byId, leadById, leads,
       numbersMonth: mySubs.filter(row => new Date(row.created_at).getTime() >= monthStart).length,
       numbersToday: mySubs.filter(row => new Date(row.created_at).getTime() >= from).length,
       visitsToday: visits.filter(visit => { const at = new Date(visit.checked_in_at ?? visit.scheduled_at).getTime(); return at >= from && at < to; }),
@@ -95,7 +96,8 @@ export function SourcingHome({ data, userId, showAll, onOpen, onPartners }: Prop
       <article className="is-available"><span>Visits today</span><strong>{view.visitsToday.length}</strong><small>{view.visitsNext.length} more booked ahead</small></article>
       <article className="is-booked"><span>Booked this month</span><strong className="cp-money">{formatLakh(view.monthValue)}</strong><small>{view.monthBookings} {view.monthBookings === 1 ? "booking" : "bookings"} · {view.ready.length} brokerage ready</small></article>
     </section>
-    {loading ? <p className="crm-loading"><LoaderCircle className="crm-spin" size={18} /> Loading…</p> : <div className="crm-queue-grid">
+    {loading ? <p className="crm-loading"><LoaderCircle className="crm-spin" size={18} /> Loading…</p> : <><PartnerCallLog leads={view.leads} activities={data.recent} staff={data.staff} firmOf={id => view.byId.get(id ?? "")?.firm_name ?? ""} onOpen={onOpen} />
+    <div className="crm-queue-grid">
       <section className="crm-queue-section is-hot"><header><Flame size={17} /><h3>Hot partner clients</h3><span>{view.hot.length}</span></header>
         {!view.hot.length ? <p className="crm-history-note">When a partner's client turns hot, they show up here.</p> : <ul>{view.hot.slice(0, 40).map(lead => <li key={lead.id} className="crm-queue-row"><button className="crm-queue-main" onClick={() => onOpen(lead.id)}><strong>{lead.name}</strong><span className="crm-queue-meta"><StageBadge stage={lead.stage} /><small>{view.byId.get(lead.cp_id ?? "")?.firm_name}</small></span></button><span className="crm-queue-due">{lead.next_follow_up_at ? relativeDay(lead.next_follow_up_at) : "No follow-up set"}</span></li>)}</ul>}</section>
       <section className="crm-queue-section is-today"><header><UserRound size={17} /><h3>Partner clients visiting</h3><span>{view.visitsToday.length + view.visitsNext.length}</span></header>
@@ -108,6 +110,6 @@ export function SourcingHome({ data, userId, showAll, onOpen, onPartners }: Prop
         {!view.noLogin.length ? <p className="crm-history-note">All partners have a login.</p> : <ul>{view.noLogin.slice(0, 40).map(partner => partnerRow(partner, "create the login in Partners"))}</ul>}</section>
       {view.ready.length > 0 && <section className="crm-queue-section is-blocks"><header><IndianRupee size={17} /><h3>Brokerage ready to release</h3><span>{view.ready.length}</span></header>
         <ul>{view.ready.map(booking => <li key={booking.id} className="crm-queue-row is-blocks"><button className="crm-queue-main" onClick={onPartners}><strong>{view.byId.get(booking.cp_id ?? "")?.firm_name}</strong><span className="crm-queue-meta"><small>{booking.unit_label ?? "Unit to be decided"} · {formatLakh(Number(booking.agreement_value))}</small></span></button><span className="crm-queue-due">30% received</span></li>)}</ul></section>}
-    </div>}
+    </div></>}
   </div>;
 }

@@ -5,7 +5,7 @@ import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { CallBox } from "./CallBox";
 import { StageBadge, TempBadge } from "./LeadBadges";
 import { SOURCE_LABELS, callQueue, callsOf, label, relativeDay, startOfToday, type Lead } from "./leads";
-import type { CrmRole } from "./utils";
+import { hidesPartner, type CrmRole } from "./utils";
 import type { LeadData } from "./useLeadData";
 import type { useFollowUpAlerts } from "./followUpAlerts";
 
@@ -84,7 +84,7 @@ export function CallDesk({ data, role, userId, alerts, onOpen, onAdd, onMessage 
             <div className="call-who"><div className="crm-lead-badges"><StageBadge stage={current.stage} /><TempBadge temperature={current.temperature} />{!current.last_contacted_at && <i className="call-new">First call</i>}</div>
               <h2>{current.name}</h2>
               <p>{[current.requirement.join(", "), current.budget, current.location].filter(Boolean).join(" · ") || "Requirement not asked yet"}</p>
-              <p className="call-from">{label(SOURCE_LABELS, current.source)}{current.source_detail ? ` · ${current.source_detail}` : ""}{current.last_contacted_at ? ` · last call ${relativeDay(current.last_contacted_at)}` : ""}</p>
+              <p className="call-from">{[hidesPartner(role) ? null : label(SOURCE_LABELS, current.source), hidesPartner(role) ? null : current.source_detail, current.last_contacted_at ? `last call ${relativeDay(current.last_contacted_at)}` : `added ${relativeDay(current.created_at)}`].filter(Boolean).join(" · ")}</p>
               {current.notes && <blockquote>{current.notes}</blockquote>}
               <button className="crm-link-button" onClick={() => onOpen(current.id)}>See full history</button></div>
             <CallBox lead={current} activeCall={activeCall} otherName={null} onDialled={reload} onSaved={async text => { setPicked(null); await reload(); onMessage(text); }} />

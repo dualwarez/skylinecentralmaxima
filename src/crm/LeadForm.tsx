@@ -3,7 +3,7 @@ import { AlertTriangle, LoaderCircle, UserPlus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { UNIT_TYPES } from "./units";
 import { StageBadge } from "./LeadBadges";
-import { isManagerRole, roleShortLabels, type CrmRole } from "./utils";
+import { hidesPartner, isManagerRole, roleShortLabels, type CrmRole } from "./utils";
 import {
   LEAD_SOURCES, SOURCE_LABELS, addActivity, isValidPhone, label, loadLead, lookupPhone, normalizePhone,
   type Lead, type LeadSource, type PhoneMatch, type StaffMember,
@@ -84,7 +84,7 @@ export function LeadForm({ role, userId, staff, initialPhone = "", defaultSource
     {match && <div className="crm-duplicate is-wide" role="alert">
       <AlertTriangle size={18} />
       <div><strong>Already in the CRM: {match.name}</strong> <StageBadge stage={match.stage} />
-        <p>{label(SOURCE_LABELS, match.source)}{match.source_detail ? ` · ${match.source_detail}` : ""} · handled by {match.owner_name ?? "nobody yet"}{match.closing_manager_name ? ` · closing manager ${match.closing_manager_name}` : ""}</p>
+        <p>{hidesPartner(role) ? "Handled by" : `${label(SOURCE_LABELS, match.source)}${match.source_detail ? ` · ${match.source_detail}` : ""} · handled by`} {match.owner_name ?? "nobody yet"}{match.closing_manager_name ? ` · closing manager ${match.closing_manager_name}` : ""}</p>
       </div>
       {onOpenExisting && <button type="button" className="crm-secondary-button" onClick={() => onOpenExisting(match.lead_id)}>Open</button>}
     </div>}
