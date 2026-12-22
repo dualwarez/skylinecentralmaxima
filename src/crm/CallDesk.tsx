@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BellRing, Clock, LoaderCircle, Plus, RefreshCw } from "lucide-react";
+import { BellRing, CircleHelp, Clock, LoaderCircle, Plus, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { CallBox } from "./CallBox";
+import { HelpSheet } from "./ProjectHelp";
 import { StageBadge, TempBadge } from "./LeadBadges";
 import { SOURCE_LABELS, callQueue, callsOf, label, relativeDay, startOfToday, type Lead } from "./leads";
 import { hidesPartner, type CrmRole } from "./utils";
@@ -26,6 +27,7 @@ export function CallDesk({ data, role, userId, alerts, onOpen, onAdd, onMessage 
   const [picked, setPicked] = useState<string | null>(null);
   const [claiming, setClaiming] = useState(false);
   const [poolEmpty, setPoolEmpty] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const claimed = useRef(false);
   const { reload, activeCall } = data;
   const mine = useMemo(() => callsOf(data.leads, userId, role), [data.leads, userId, role]);
@@ -77,6 +79,7 @@ export function CallDesk({ data, role, userId, alerts, onOpen, onAdd, onMessage 
         <button className="crm-secondary-button" onClick={onAdd}><Plus size={16} /> Add client</button></div></header>
     <dl className="call-tally"><div><dt>Calls today</dt><dd>{today.calls}</dd></div><div><dt>Spoke to</dt><dd>{today.spoke}</dd></div><div><dt>Hot today</dt><dd>{today.hot}</dd></div><div className={late ? "is-late" : ""}><dt>Due now</dt><dd>{late}</dd></div><div><dt>New</dt><dd>{queue.fresh.length}</dd></div></dl>
     {data.error && <div className="crm-empty">{data.error}</div>}
+    {helpOpen && <HelpSheet role={role} onClose={() => setHelpOpen(false)} />}
     <div className="call-layout">
       <div>
         {data.loading || (claiming && !current) ? <p className="crm-loading"><LoaderCircle className="crm-spin" size={18} /> Finding your next client…</p>
@@ -87,6 +90,7 @@ export function CallDesk({ data, role, userId, alerts, onOpen, onAdd, onMessage 
               <p className="call-from">{[hidesPartner(role) ? null : label(SOURCE_LABELS, current.source), hidesPartner(role) ? null : current.source_detail, current.last_contacted_at ? `last call ${relativeDay(current.last_contacted_at)}` : `added ${relativeDay(current.created_at)}`].filter(Boolean).join(" · ")}</p>
               {current.notes && <blockquote>{current.notes}</blockquote>}
               <button className="crm-link-button" onClick={() => onOpen(current.id)}>See full history</button></div>
+            <button className="call-help" onClick={() => setHelpOpen(true)}><CircleHelp size={18} /> Client asked something? Search project help</button>
             <CallBox lead={current} activeCall={activeCall} otherName={null} onDialled={reload} onSaved={async text => { setPicked(null); await reload(); onMessage(text); }} />
           </SpotlightCard>
           : <div className="call-empty"><h2>No client is waiting</h2><p>{poolEmpty || !isCaller ? "New numbers from partners and the team show up here by themselves." : "Checking for new numbers."}{queue.later[0] ? ` Your next follow-up is ${queue.later[0].name}, ${relativeDay(queue.later[0].next_follow_up_at)}.` : ""}</p>

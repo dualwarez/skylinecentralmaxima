@@ -184,6 +184,12 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_faqs: {
+        Row: { answer: string; created_at: string; id: string; key: string | null; keywords: string; question: string; topic: string; updated_by: string | null }
+        Insert: { answer: string; created_at?: string; id?: string; key?: string | null; keywords?: string; question: string; topic: string; updated_by?: string | null }
+        Update: { answer?: string; created_at?: string; id?: string; key?: string | null; keywords?: string; question?: string; topic?: string; updated_by?: string | null }
+        Relationships: []
+      }
       crm_call_sessions: {
         Row: { caller_id: string; dial_count: number; finished_at: string | null; id: string; last_dialed_at: string; lead_id: string; started_at: string; status: string | null }
         Insert: { caller_id: string; dial_count?: number; finished_at?: string | null; id?: string; last_dialed_at?: string; lead_id: string; started_at?: string; status?: string | null }

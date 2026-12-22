@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Building, Building2, CalendarDays, Check, CheckCircle2, ConciergeBell, Ellipsis, Eye, Gauge, Handshake, HardHat, History, LayoutGrid, LoaderCircle, Lock, LogOut, PhoneCall, PhoneIncoming, Presentation, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, UserRound, Users, X, type LucideIcon } from "lucide-react";
+import { Building, Building2, CalendarDays, Check, CheckCircle2, CircleHelp, ConciergeBell, Ellipsis, Eye, Gauge, Handshake, HardHat, History, LayoutGrid, LoaderCircle, Lock, LogOut, PhoneCall, PhoneIncoming, Presentation, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { IMG } from "@/deck/data";
 import { useCrmAuth } from "./auth";
@@ -20,6 +20,7 @@ import { LeadsPanel } from "./LeadsPanel";
 import { MyDay } from "./MyDay";
 import { PartnerPortal } from "./PartnerPortal";
 import { PartnersPanel } from "./PartnersPanel";
+import { ProjectHelp } from "./ProjectHelp";
 import { ReceptionDesk } from "./ReceptionDesk";
 import { SkylineStrip } from "./SkylineStrip";
 import { SourcingHome } from "./SourcingHome";
@@ -35,7 +36,7 @@ import {
 import "./crm.css";
 import "./skin.css";
 
-type CrmTab = "dashboard" | "calls" | "reception" | "myday" | "leads" | "units" | "activity" | "partners" | "sourcing" | "developer" | "setup" | "team";
+type CrmTab = "dashboard" | "calls" | "reception" | "myday" | "leads" | "units" | "activity" | "partners" | "sourcing" | "developer" | "setup" | "team" | "help";
 type LeadPanel = "call" | "visit";
 
 const TAB_INFO: Record<CrmTab, { label: string; icon: LucideIcon }> = {
@@ -51,16 +52,17 @@ const TAB_INFO: Record<CrmTab, { label: string; icon: LucideIcon }> = {
   developer: { label: "Developer view", icon: HardHat },
   setup: { label: "Unit setup", icon: SlidersHorizontal },
   team: { label: "Team", icon: Users },
+  help: { label: "Project help", icon: CircleHelp },
 };
 
 /** What each designation sees, in order. The first tab is their home screen. */
 function tabsForRole(role: CrmRole | null): CrmTab[] {
   switch (role) {
-    case "admin": return ["dashboard", "calls", "reception", "leads", "partners", "units", "activity", "setup", "team"];
-    case "site_head": case "manager": return ["dashboard", "leads", "calls", "reception", "partners", "units", "activity", "developer"];
+    case "admin": return ["dashboard", "calls", "reception", "leads", "partners", "units", "activity", "setup", "team", "help"];
+    case "site_head": case "manager": return ["dashboard", "leads", "calls", "reception", "partners", "units", "activity", "developer", "help"];
     case "closing_manager": case "sales": return ["myday", "leads", "units", "activity"];
     case "sourcing_manager": return ["sourcing", "calls", "partners", "leads", "units"];
-    case "tele_caller": return ["calls", "leads", "units"];
+    case "tele_caller": return ["calls", "help", "leads"];
     case "receptionist": return ["reception", "leads", "units"];
     case "developer": return ["developer"];
     default: return ["units", "activity"];
@@ -116,11 +118,13 @@ export function CrmApp() {
   const [view, setView] = useState<UnitView>("cards");
 
   const loadUnits = useCallback(async () => {
+    // Tele Callers only call: stock is not loaded for them.
+    if (!role || role === "tele_caller") { setUnits([]); setLoading(false); return; }
     const { data, error } = await supabase.rpc("crm_visible_units").order("tower").order("floor").order("unit_number").limit(1000);
     if (error) setMessage(error.message);
     else setUnits(data ?? []);
     setLoading(false);
-  }, []);
+  }, [role]);
 
   const loadEmployees = useCallback(async () => {
     if (ownRole !== "admin") return;
@@ -219,7 +223,7 @@ export function CrmApp() {
       <div className="crm-header-actions">
         {role === "sourcing_manager" && <AlertBell state={partnerAlerts} onOpen={openLead} />}
         {name && ownRole && tabs.length < 8 && <span className="crm-me" title={roleLabels[ownRole]}><b>{name}</b><small>{roleShortLabels[ownRole]}</small></span>}
-        <Link to="/presentation" title="Open presentation"><Presentation size={18} /><span>Presentation</span></Link>
+        {role !== "tele_caller" && <Link to="/presentation" title="Open presentation"><Presentation size={18} /><span>Presentation</span></Link>}
         <button onClick={() => void signOut()} title="Sign out"><LogOut size={18} /><span>Sign out</span></button>
       </div>
     </header>
@@ -284,6 +288,7 @@ export function CrmApp() {
       : tab === "partners" && canManagePartners(role) ? <PartnersPanel role={role} userId={user?.id} staff={leadData.staff} leadNames={leadNames} onMessage={setMessage} />
       : tab === "sourcing" ? <SourcingHome data={leadData} userId={user?.id} showAll={isManagerRole(ownRole)} onOpen={openLead} onPartners={() => setTab("partners")} />
       : tab === "developer" ? <DeveloperDashboard />
+      : tab === "help" ? <ProjectHelp role={role} />
       : tab === "setup" && role === "admin" ? <UnitSetupPanel units={units} onSaved={loadUnits} />
       : tab === "team" && role === "admin" ? <TeamPanel employees={employees} loading={employeesLoading} error={employeesError} currentUserId={user?.id ?? ""} onChanged={afterTeamChange} onPreview={setPreview} />
       : null}

@@ -138,6 +138,26 @@
 .call-log li strong { font-weight: 500; overflow-wrap: anywhere; } .call-log li small { font-size: 12px; color: var(--muted); }
 .call-log-badges { display: flex; flex-wrap: wrap; gap: 5px; }
 
+/* Project help */
+.faq-page { max-width: 820px; }
+.faq-search { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 54px; border: 1px solid var(--cm-burgundy); border-radius: 10px; background: white; }
+.faq-search input { flex: 1; min-width: 0; min-height: 50px; border: 0; background: transparent; color: inherit; font-size: 17px; }
+.faq-search input:focus-visible { outline: none; } .faq-search:focus-within { box-shadow: 0 0 0 2px var(--cm-gold); }
+.faq-search button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: transparent; color: var(--muted); }
+.faq-topics { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; }
+.faq-topics button { min-height: 38px; padding: 0 13px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font-size: 14px; white-space: nowrap; }
+.faq-topics button.is-active { border-color: var(--cm-burgundy); background: var(--cm-burgundy); color: var(--cm-cream); }
+.faq-list { margin-top: 10px; } .faq-guess { margin: 12px 0 4px; font-size: 14px; color: var(--muted); }
+.faq { border-bottom: 1px solid var(--line); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 2px; cursor: pointer; font-weight: 500; list-style: none; } .faq summary::-webkit-details-marker { display: none; }
+.faq summary small { flex: none; font-size: 12px; font-weight: 400; color: var(--muted); } .faq.is-ask summary small { color: var(--crm-red); }
+.faq p { margin: 0 0 14px; padding: 0 2px; max-width: 65ch; font-size: 16px; line-height: 1.55; white-space: pre-line; } .faq p a { color: var(--cm-burgundy); font-weight: 500; }
+.faq .crm-link-button { margin: -6px 0 12px; padding-left: 2px; }
+.faq-sheet { max-width: 620px; min-height: 60vh; } .faq-sheet h2 { margin-top: 0; }
+.faq-editor { display: grid; gap: 14px; max-width: 560px; } .faq-editor label { font-size: 14px; font-weight: 500; }
+.faq-editor :is(input, select, textarea) { display: block; width: 100%; box-sizing: border-box; min-height: 46px; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: white; color: inherit; font-size: 16px; }
+.call-help { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 14px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: inherit; font-size: 14px; text-align: left; }
+
 /* Follow-up due now */
 .ring-bar { position: sticky; top: 64px; z-index: 29; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 18px; background: var(--cm-gold-bright); color: var(--cm-burgundy-ink); }
 .ring-bar button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--cm-burgundy-deep); color: var(--cm-cream); font-weight: 600; white-space: nowrap; }
@@ -216,6 +236,7 @@
   .call-statuses { grid-template-columns: 1fr 1fr; } .call-status { padding: 9px 10px; }
   .call-quick { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; } .call-quick button { flex: none; min-height: 42px; }
   .call-log li button { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 12px; } .call-log li button > span:last-child { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; }
+  .faq-topics { flex-wrap: nowrap; overflow-x: auto; margin-inline: -14px; padding-inline: 14px; scrollbar-width: none; } .faq-topics button { flex: none; min-height: 42px; } .faq-sheet { min-height: 82dvh; }
   .ring-bar { top: 56px; justify-content: flex-start; gap: 10px; padding: 10px 12px; font-size: 14px; } .ring-bar span { flex: 1; } .ring-bar > svg { flex: none; }
   .hot-banner { flex-wrap: wrap; gap: 10px 12px; padding: 14px; } .hot-banner div { flex: 1 1 60%; } .hot-open { order: 4; width: 100%; }
   .bell-panel { position: fixed; inset: auto 0 0; width: auto; max-height: 80dvh; border-radius: 16px 16px 0 0; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
