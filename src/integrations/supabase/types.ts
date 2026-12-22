@@ -279,6 +279,10 @@ export type Database = {
       }
       crm_cp_submissions: {
         Row: {
+          budget: string | null
+          location: string | null
+          remark: string | null
+          requirement: string | null
           cp_feedback: string | null
           cp_feedback_at: string | null
           cp_follow_up_at: string | null
@@ -293,6 +297,10 @@ export type Database = {
           status: string
         }
         Insert: {
+          budget?: string | null
+          location?: string | null
+          remark?: string | null
+          requirement?: string | null
           cp_feedback?: string | null
           cp_feedback_at?: string | null
           cp_follow_up_at?: string | null
@@ -307,6 +315,10 @@ export type Database = {
           status: string
         }
         Update: {
+          budget?: string | null
+          location?: string | null
+          remark?: string | null
+          requirement?: string | null
           cp_feedback?: string | null
           cp_feedback_at?: string | null
           cp_follow_up_at?: string | null
@@ -774,9 +786,17 @@ export type Database = {
         Args: { _phones: string[] }
         Returns: { phone: string; result: string }[]
       }
+      crm_cp_upload_log: {
+        Args: { _cp_id?: string }
+        Returns: { added: number; already_yours: number; duplicates: number; found: number; issues: Json; repeated: number; source: string; upload_id: string; uploaded_at: string; wrong: number }[]
+      }
       crm_cp_dashboard: {
         Args: { _cp_id?: string }
         Returns: {
+          budget: string | null
+          location: string | null
+          remark: string | null
+          requirement: string | null
           booked_on: string | null
           booked_value: number | null
           call_count: number | null
@@ -805,6 +825,7 @@ export type Database = {
         Args: { _follow_up: string | null; _note: string; _row_id: string; _temperature: string | null }
         Returns: undefined
       }
+      crm_cp_log_upload: { Args: { _report: Json }; Returns: undefined }
       crm_cp_profile: {
         Args: never
         Returns: {

@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { BadgeCheck, CalendarPlus, Check, ClipboardList, Copy, FileUp, Gauge, Handshake, IndianRupee, LoaderCircle, LogOut, MessageSquarePlus, Plus, RefreshCw, Search, Trash2, Upload, UserPlus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { IMG } from "@/deck/data";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
 import { StageBadge, TempBadge } from "./LeadBadges";
 import { OUTCOME_LABELS, VISIT_STATUS_LABELS, formatPhone, fromLocalInput, label, relativeDay, toLocalInput } from "./leads";
 import {
-  BROKERAGE_STATE_LABELS, CHECK_LABELS, TAG_STATE_LABELS, brokerageFor, cleanMobile, dedupeRows, formatLakh, formatRupees, parseSlabs, linesFromPieces, rowsFromTable, rowsFromText, tagDaysLeft,
-  type CheckResult, type OfferSlab, type UploadRow,
+  BROKERAGE_STATE_LABELS, CHECK_LABELS, ISSUE_LABELS, TAG_STATE_LABELS, brokerageFor, cleanMobile, dedupeRows, formatLakh, formatRupees, parseSlabs, linesFromPieces, rowsFromTable, rowsFromText, parseIssues, tagDaysLeft, uploadIssues, wrongNumberReason,
+  type CheckResult, type OfferSlab, type UploadIssue, type UploadRow,
 } from "./partners";
 import "./crm.css";
 
@@ -97,24 +97,25 @@ export function PartnerNumbers({ rows, onFeedback, onBook }: { rows: PartnerRow[
     const digits = query.replace(/\D/g, "");
     return rows.filter(row =>
       (filter === "all" || (filter === "follow" ? row.next_follow_up_at || row.cp_follow_up_at : filter === "visits" ? row.visit_code : filter === "booked" ? row.booked_on : row.tag_state === filter)) &&
-      (!query || row.name?.toLowerCase().includes(query) || (digits.length >= 3 && row.phone.includes(digits))));
+      (!query || row.name?.toLowerCase().includes(query) || row.remark?.toLowerCase().includes(query) || row.requirement?.toLowerCase().includes(query) || (digits.length >= 3 && row.phone.includes(digits))));
   }, [rows, filter, search]);
   const filters: [RowFilter, string][] = [["all", "All"], ["active", "Tagged to you"], ["with_us", "Already with us"], ["follow", "Follow-ups"], ["visits", "Site visits"], ["booked", "Booked"], ["expired", "Tag ended"]];
 
   return <section className="crm-inventory cp-numbers">
     <div className="crm-filters cp-filters">
       <div className="crm-segmented cp-chips">{filters.map(([key, text]) => <button key={key} className={filter === key ? "is-active" : ""} onClick={() => setFilter(key)}>{text} <b>{counts[key]}</b></button>)}</div>
-      <label className="crm-search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search name or number" /></label>
+      <label className="crm-search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search name, number or remark" /></label>
     </div>
     {!shown.length ? <p className="cp-empty">{rows.length ? "No numbers match this filter." : "No numbers yet. Add your first list from Add numbers."}</p>
       : <div className="cp-table">
-        <div className="cp-row cp-head"><span>Client</span><span>Our team</span><span>Site visit</span><span>Your notes</span><span /></div>
+        <div className="cp-row cp-head cp-num-row"><span>Client</span><span>Need &amp; remark</span><span>Our team</span><span>Site visit</span><span>Your feedback</span><span /></div>
         {shown.map(row => {
           const days = tagDaysLeft(row.tag_until);
           const ours = row.tag_state === "active" || row.tag_state === "permanent";
-          return <div key={row.row_id} className={`cp-row is-${row.tag_state}`}>
+          return <div key={row.row_id} className={`cp-row cp-num-row is-${row.tag_state}`}>
             <span className="cp-client"><strong>{row.name || "—"}</strong><small>{formatPhone(row.phone)}</small>
               <i className={`cp-tag is-${row.tag_state}`}>{TAG_STATE_LABELS[row.tag_state] ?? row.tag_state}{row.tag_state === "active" && days !== null && Number.isFinite(days) ? ` · ${days} day${days === 1 ? "" : "s"} left` : ""}</i></span>
+            <span className="cp-need">{(row.requirement || row.budget || row.location) && <b>{[row.requirement, row.budget, row.location].filter(Boolean).join(" · ")}</b>}{row.remark && <small>{row.remark}</small>}{!row.requirement && !row.budget && !row.location && !row.remark && <small>—</small>}</span>
             <span className="cp-status">{ours ? <>
               <span className="cp-badges">{row.stage && <StageBadge stage={row.stage} />}<TempBadge temperature={row.temperature} /></span>
               <small>{row.call_count ? `${row.call_count} call${row.call_count === 1 ? "" : "s"}${row.last_outcome ? ` · ${label(OUTCOME_LABELS, row.last_outcome)}` : ""}${row.last_called_at ? ` · ${relativeDay(row.last_called_at)}` : ""}` : "Not called yet"}</small>
@@ -173,19 +174,69 @@ export function PartnerBrokerage({ bookings, terms }: { bookings: PartnerBooking
 
 // Adding numbers --------------------------------------------------------------------
 
-type Preview = UploadRow & { result: CheckResult };
+type Preview = UploadRow & { id: number; result: CheckResult };
+type UploadReport = { source: string; found: number; added: number; duplicates: number; already_yours: number; wrong: number; repeated: number; issues: UploadIssue[] };
+
+/** Counts and the list of every number that was not simply added. */
+function ReportDetails({ report }: { report: UploadReport }) {
+  const [copied, setCopied] = useState(false);
+  const counts: [string, number, string][] = [
+    ["In your list", report.found, ""], ["Added", report.added, "is-new"], ["Duplicate, already with us", report.duplicates, "is-duplicate"],
+    ["Wrong numbers", report.wrong, "is-invalid"], ["Already given by you", report.already_yours, "is-already_yours"], ["Repeated in your list", report.repeated, "is-already_yours"],
+  ];
+  const listText = report.issues.map(issue => `${issue.name || "No name"} - ${issue.phone} - ${ISSUE_LABELS[issue.kind]}${issue.detail ? ` (${issue.detail})` : ""}`).join("\n");
+  return <div className="cp-report">
+    <div className="cp-counts">{counts.map(([text, count, tone]) => <span key={text} className={`cp-check ${count ? tone : ""}`}>{text} <b>{count}</b></span>)}</div>
+    {report.issues.length > 0 && <>
+      <div className="cp-table">
+        <div className="cp-row cp-head cp-issue-row"><span>Name</span><span>Number</span><span>Issue</span></div>
+        {report.issues.slice(0, 200).map((issue, index) => <div key={index} className="cp-row cp-issue-row"><span>{issue.name || "—"}</span><span>{formatPhone(issue.phone)}</span>
+          <span><i className={`cp-check is-${issue.kind === "repeated" ? "already_yours" : issue.kind}`}>{ISSUE_LABELS[issue.kind]}</i>{issue.detail && <small>{issue.detail}</small>}</span></div>)}
+      </div>
+      <button className="crm-secondary-button" onClick={() => { void navigator.clipboard.writeText(listText).then(() => setCopied(true)); }}><Copy size={15} /> {copied ? "Copied" : "Copy this list"}</button>
+    </>}
+  </div>;
+}
+
+/** Past uploads with their reports, for the partner and the staff who manage them. */
+export function UploadHistory({ partnerId, refreshKey = 0 }: { partnerId?: string; refreshKey?: number }) {
+  const [log, setLog] = useState<(UploadReport & { id: string; at: string })[]>([]);
+  const [error, setError] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    void supabase.rpc("crm_cp_upload_log", partnerId ? { _cp_id: partnerId } : {}).then(({ data, error: loadError }) => {
+      if (!active) return;
+      setError(loadError ? errorText(loadError) : "");
+      setLog((data ?? []).map(row => ({ ...row, id: row.upload_id, at: row.uploaded_at, issues: parseIssues(row.issues) })));
+    });
+    return () => { active = false; };
+  }, [partnerId, refreshKey]);
+  if (!log.length && !error) return null;
+  return <section className="crm-inventory cp-history">
+    <div className="crm-inventory-top"><div><h2>Past uploads</h2><p>What was added and what had a problem</p></div></div>
+    {error && <p className="crm-form-error">{error}</p>}
+    {log.map(item => <div key={item.id} className="cp-upload">
+      <button onClick={() => setOpen(open === item.id ? null : item.id)} aria-expanded={open === item.id}><strong>{item.source}</strong><small>{relativeDay(item.at)}</small>
+        <span>{item.found} in list · {item.added} added{item.duplicates ? ` · ${item.duplicates} duplicate` : ""}{item.wrong ? ` · ${item.wrong} wrong` : ""}{item.already_yours ? ` · ${item.already_yours} given before` : ""}{item.repeated ? ` · ${item.repeated} repeated` : ""}</span></button>
+      {open === item.id && <ReportDetails report={item} />}
+    </div>)}
+  </section>;
+}
 
 function AddNumbers({ onDone }: { onDone: () => Promise<void> }) {
   const [mode, setMode] = useState<"file" | "paste" | "single">("file");
   const [text, setText] = useState("");
   const [single, setSingle] = useState({ name: "", phone: "", requirement: "", budget: "", notes: "" });
   const [preview, setPreview] = useState<Preview[] | null>(null);
+  const [source, setSource] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<{ added: number; duplicates: UploadRow[]; yours: number; invalid: number } | null>(null);
+  const [result, setResult] = useState<UploadReport | null>(null);
+  const [historyKey, setHistoryKey] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  async function check(rows: UploadRow[]) {
+  async function check(rows: UploadRow[], from: string) {
     setError(""); setResult(null);
     if (!rows.length) { setError("No mobile numbers found. Each client needs a 10-digit Indian mobile number."); return; }
     if (rows.length > 2000) { setError(`Found ${rows.length} numbers. Please upload at most 2000 at a time.`); return; }
@@ -194,13 +245,27 @@ function AddNumbers({ onDone }: { onDone: () => Promise<void> }) {
     setBusy(false);
     if (checkError) { setError(errorText(checkError)); return; }
     const map = new Map((data ?? []).map(item => [item.phone, item.result as CheckResult]));
-    setPreview(rows.map(row => ({ ...row, result: map.get(row.phone) ?? "invalid" })));
+    setSource(from);
+    setPreview(rows.map((row, id) => ({ ...row, id, result: cleanMobile(row.phone) ? map.get(row.phone) ?? "invalid" : "invalid" })));
+  }
+
+  /** The partner corrected a wrong number in the preview. */
+  async function correct(id: number, typed: string) {
+    if (!preview) return;
+    const phone = cleanMobile(typed);
+    if (!phone) { setPreview(preview.map(row => row.id === id ? { ...row, phone: typed.replace(/\D/g, "").slice(0, 15) } : row)); return; }
+    if (preview.some(row => row.id !== id && row.phone === phone)) { setError(`${formatPhone(phone)} is already in this list.`); return; }
+    setBusy(true); setError("");
+    const { data, error: checkError } = await supabase.rpc("crm_cp_check", { _phones: [phone] });
+    setBusy(false);
+    if (checkError) { setError(errorText(checkError)); return; }
+    setPreview(rows => rows?.map(row => row.id === id ? { ...row, phone, result: (data?.[0]?.result as CheckResult | undefined) ?? "invalid" } : row) ?? null);
   }
 
   async function onFile(file: File | undefined) {
     if (!file) return;
     setBusy(true); setError("");
-    try { await check(await readUploadFile(file)); }
+    try { await check(await readUploadFile(file), file.name); }
     catch (cause) { setError(errorText(cause)); setBusy(false); }
     if (fileRef.current) fileRef.current.value = "";
   }
@@ -209,24 +274,28 @@ function AddNumbers({ onDone }: { onDone: () => Promise<void> }) {
     event.preventDefault();
     const phone = cleanMobile(single.phone);
     if (!phone) { setError("Enter a valid 10-digit mobile number."); return; }
-    void check([{ name: single.name.trim(), phone, ...(single.requirement ? { requirement: single.requirement } : {}), ...(single.budget.trim() ? { budget: single.budget.trim() } : {}), ...(single.notes.trim() ? { notes: single.notes.trim() } : {}) }]);
+    void check([{ name: single.name.trim(), phone, ...(single.requirement ? { requirement: single.requirement } : {}), ...(single.budget.trim() ? { budget: single.budget.trim() } : {}), ...(single.notes.trim() ? { notes: single.notes.trim() } : {}) }], "One client");
   }
 
   async function submit() {
     if (!preview) return;
     const rows = preview.filter(row => row.result === "new" || row.result === "duplicate");
-    if (!rows.length) { setError("There is nothing new to add in this list."); return; }
     setBusy(true); setError("");
-    const { data, error: submitError } = await supabase.rpc("crm_cp_submit", { _rows: rows.map(({ result: _result, ...row }) => row) });
+    // Numbers that are wrong or already given are not sent, but stay in the report.
+    const { data, error: submitError } = rows.length
+      ? await supabase.rpc("crm_cp_submit", { _rows: rows.map(({ id: _id, result: _result, repeats: _repeats, ...row }) => row) })
+      : { data: [], error: null };
+    if (submitError) { setBusy(false); setError(errorText(submitError)); return; }
+    const saved = new Map((data ?? []).map(row => [row.phone, row.result as CheckResult | "added"]));
+    const final = preview.map(row => ({ ...row, result: saved.get(row.phone) ?? row.result }));
+    const count = (kind: CheckResult | "added") => final.filter(row => row.result === kind).length;
+    const repeated = final.reduce((sum, row) => sum + (row.repeats ?? 0), 0);
+    const report: UploadReport = { source, found: final.length + repeated, added: count("added"), duplicates: count("duplicate"), already_yours: count("already_yours"), wrong: count("invalid"), repeated, issues: uploadIssues(final) };
+    const { error: logError } = await supabase.rpc("crm_cp_log_upload", { _report: { ...report, issues: report.issues.slice(0, 500) } as unknown as Json });
     setBusy(false);
-    if (submitError) { setError(errorText(submitError)); return; }
-    const out = data ?? [];
-    setResult({
-      added: out.filter(row => row.result === "added").length,
-      duplicates: out.filter(row => row.result === "duplicate").map(row => ({ name: row.name ?? "", phone: row.phone })),
-      yours: out.filter(row => row.result === "already_yours").length,
-      invalid: out.filter(row => row.result === "invalid").length,
-    });
+    setResult(report);
+    if (logError) setError("Your numbers are saved, but this report could not be kept in Past uploads.");
+    setHistoryKey(key => key + 1);
     setPreview(null); setText(""); setSingle({ name: "", phone: "", requirement: "", budget: "", notes: "" });
     await onDone();
   }
@@ -236,11 +305,11 @@ function AddNumbers({ onDone }: { onDone: () => Promise<void> }) {
   return <div className="cp-add">
     {result && <section className="cp-result">
       <span className="svf-seal"><Check size={26} /></span>
-      <div><h3>{result.added} new client{result.added === 1 ? "" : "s"} added and tagged to you for 45 days.</h3>
-        <p>Our tele-calling team will call them. You can follow every call, visit and booking on your dashboard.</p>
-        {result.duplicates.length > 0 && <div className="cp-dupes"><b>{result.duplicates.length} number{result.duplicates.length === 1 ? " is" : "s are"} already in our database.</b> They are not sent to our callers again, but you can still reach these clients personally, add your feedback and book their site visit from your dashboard.
-          <ul>{result.duplicates.slice(0, 30).map(row => <li key={row.phone}>{row.name || "—"} · {formatPhone(row.phone)}</li>)}{result.duplicates.length > 30 && <li>and {result.duplicates.length - 30} more</li>}</ul></div>}
-        {(result.yours > 0 || result.invalid > 0) && <p className="cp-muted">{result.yours ? `${result.yours} you had given before. ` : ""}{result.invalid ? `${result.invalid} not valid mobiles.` : ""}</p>}</div>
+      <div><h3>{result.found} in your list: {result.added} added{result.found - result.added > 0 ? `, ${result.found - result.added} not added` : ""}.</h3>
+        {result.added > 0 && <p>Added clients are tagged to you for 45 days. Our tele-calling team will call them, and you can follow every call on your dashboard.</p>}
+        {result.duplicates > 0 && <p><b>Duplicates</b> are not sent to our callers again. You can still reach these clients personally, add your feedback and book their site visit from your dashboard.</p>}
+        {result.wrong > 0 && <p><b>Wrong numbers</b> were not saved as clients. Ask your client for the right number and add it again.</p>}
+        <ReportDetails report={result} /></div>
       <button className="crm-icon-button" onClick={() => setResult(null)} aria-label="Close"><X size={16} /></button>
     </section>}
 
@@ -258,7 +327,7 @@ function AddNumbers({ onDone }: { onDone: () => Promise<void> }) {
       </label>}
       {mode === "paste" && <div className="cp-paste">
         <textarea value={text} onChange={event => setText(event.target.value)} rows={9} placeholder={"Paste names and numbers, one client per line. For example:\nRamesh Patil 98200 12345\nSunita Shah - +91 98765 43210"} />
-        <button className="crm-primary-button" disabled={busy || !text.trim()} onClick={() => void check(rowsFromText(text))}>{busy ? <LoaderCircle className="crm-spin" size={17} /> : <Search size={17} />} Check numbers</button>
+        <button className="crm-primary-button" disabled={busy || !text.trim()} onClick={() => void check(rowsFromText(text), "Pasted list")}>{busy ? <LoaderCircle className="crm-spin" size={17} /> : <Search size={17} />} Check numbers</button>
       </div>}
       {mode === "single" && <form className="cp-single" onSubmit={addSingle}>
         <label>Client name<input value={single.name} onChange={event => setSingle({ ...single, name: event.target.value })} maxLength={100} placeholder="Full name" /></label>
@@ -271,23 +340,25 @@ function AddNumbers({ onDone }: { onDone: () => Promise<void> }) {
       {error && <p className="crm-form-error">{error}</p>}
     </section>
       : <section className="crm-inventory">
-        <div className="crm-inventory-top"><div><h2>Check before adding</h2><p>{preview.length} number{preview.length === 1 ? "" : "s"} found. Remove any row you don't want.{preview.some(row => row.result === "invalid") ? " Numbers marked as not valid are not added: correct them with your client and add them again." : ""}</p></div>
+        <div className="crm-inventory-top"><div><h2>Check before adding</h2><p>{preview.length} number{preview.length === 1 ? "" : "s"} found. Remove any row you don't want.{preview.some(row => row.result === "invalid") ? " Type the right number in any row marked wrong, or it will not be added." : ""}</p></div>
           <div className="crm-welcome-actions"><button className="crm-secondary-button" onClick={() => setPreview(null)} disabled={busy}>Back</button>
-            <button className="crm-primary-button" onClick={() => void submit()} disabled={busy}>{busy ? <LoaderCircle className="crm-spin" size={17} /> : <Check size={17} />} Add {preview.filter(row => row.result === "new").length} new</button></div></div>
+            <button className="crm-primary-button" onClick={() => void submit()} disabled={busy}>{busy ? <LoaderCircle className="crm-spin" size={17} /> : <Check size={17} />} {preview.some(row => row.result === "new") ? `Add ${preview.filter(row => row.result === "new").length} new` : "Finish"}</button></div></div>
         <div className="cp-counts">{counts.map(([key, count]) => <span key={key} className={`cp-check is-${key}`}>{CHECK_LABELS[key]} <b>{count}</b></span>)}</div>
+        {preview.some(row => row.repeats) && <p className="cp-note-line">{preview.reduce((sum, row) => sum + (row.repeats ?? 0), 0)} repeated in your list. Each number is counted once.</p>}
         {counts.find(([key]) => key === "duplicate")![1] > 0 && <p className="cp-note-line">Numbers already with us are recorded under your name but not sent to our callers again. You can reach them personally and add feedback from your dashboard.</p>}
         <div className="cp-table cp-preview">
           <div className="cp-row cp-head"><span>Name</span><span>Mobile</span><span>Details</span><span>Check</span><span /></div>
-          {preview.map(row => <div key={row.phone} className={`cp-row is-${row.result}`}>
-            <span><input className="cp-inline" value={row.name} maxLength={100} placeholder="Name" onChange={event => setPreview(preview.map(item => item.phone === row.phone ? { ...item, name: event.target.value } : item))} /></span>
-            <span>{formatPhone(row.phone)}</span>
+          {preview.map(row => <div key={row.id} className={`cp-row is-${row.result}`}>
+            <span><input className="cp-inline" value={row.name} maxLength={100} placeholder="Name" onChange={event => setPreview(preview.map(item => item.id === row.id ? { ...item, name: event.target.value } : item))} /></span>
+            <span>{row.result === "invalid" ? <input className="cp-inline" defaultValue={row.phone} inputMode="tel" maxLength={16} disabled={busy} aria-label={`Correct mobile for ${row.name || "this client"}`} onBlur={event => { if (event.target.value.replace(/\D/g, "") !== row.phone) void correct(row.id, event.target.value); }} onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }} /> : formatPhone(row.phone)}</span>
             <span><small>{[row.requirement, row.budget, row.location, row.notes].filter(Boolean).join(" · ") || "—"}</small></span>
-            <span><i className={`cp-check is-${row.result}`}>{CHECK_LABELS[row.result]}</i></span>
-            <span className="cp-actions"><button className="crm-icon-button" title="Remove" onClick={() => setPreview(preview.filter(item => item.phone !== row.phone))}><Trash2 size={15} /></button></span>
+            <span><i className={`cp-check is-${row.result}`}>{CHECK_LABELS[row.result]}</i>{row.result === "invalid" && <small>{wrongNumberReason(row.phone)}</small>}</span>
+            <span className="cp-actions"><button className="crm-icon-button" title="Remove" onClick={() => setPreview(preview.filter(item => item.id !== row.id))}><Trash2 size={15} /></button></span>
           </div>)}
         </div>
         {error && <p className="crm-form-error">{error}</p>}
       </section>}
+    {!preview && <UploadHistory refreshKey={historyKey} />}
   </div>;
 }
 

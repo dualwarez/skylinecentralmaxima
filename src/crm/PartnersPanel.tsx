@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, Handshake, KeyRound, LoaderCircle, Percent, Plus, Power, RefreshCw, Search, Tag, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { createPartnerLogin, resetPartnerPassword, setPartnerAccess } from "./partner.functions";
-import { PartnerBrokerage, PartnerNumbers, parseTerms, type PartnerBooking, type PartnerRow, type PartnerTerms } from "./PartnerPortal";
+import { PartnerBrokerage, PartnerNumbers, UploadHistory, parseTerms, type PartnerBooking, type PartnerRow, type PartnerTerms } from "./PartnerPortal";
 import { formatPhone, isValidPhone, normalizePhone, staffName, type StaffMember } from "./leads";
 import { BROKERAGE_STATE_LABELS, brokerageFor, formatLakh, formatRupees, parseSlabs, type Booking, type OfferSlab, type Partner } from "./partners";
 import { errorText, isManagerRole, normalizeUsername, suggestPassword, type CrmRole } from "./utils";
@@ -252,7 +252,7 @@ function PartnerDetail({ partner, staff, smOptions, head, canSetPct, canManage, 
         {canManage && <button className={tab === "login" ? "is-active" : ""} onClick={() => setTab("login")}><KeyRound size={14} /> Login</button>}
       </div>
       {loading ? <p className="crm-loading"><LoaderCircle className="crm-spin" size={18} /> Loading…</p>
-        : tab === "numbers" ? <PartnerNumbers rows={rows} />
+        : tab === "numbers" ? <><PartnerNumbers rows={rows} /><UploadHistory partnerId={partner.id} /></>
           : tab === "brokerage" ? <PartnerBrokerage bookings={bookings} terms={terms} />
             : <div className="cp-login">
               {shared ? <div className="cp-share">

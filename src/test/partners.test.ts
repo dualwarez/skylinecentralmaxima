@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brokerageFor, cleanMobile, linesFromPieces, parseSlabs, rowsFromTable, rowsFromText, tagDaysLeft } from "@/crm/partners";
+import { brokerageFor, cleanMobile, linesFromPieces, parseIssues, parseSlabs, rowsFromTable, rowsFromText, tagDaysLeft, uploadIssues, wrongNumberReason } from "@/crm/partners";
 
 describe("partner lists", () => {
   it("cleans Indian mobiles", () => {
@@ -12,7 +12,7 @@ describe("partner lists", () => {
   it("reads pasted lists", () => {
     const rows = rowsFromText("1. ramesh patil - 98200 12345\nSunita 9876543210, 9123456789\n+91-9820012345 duplicate\nno number here");
     expect(rows).toEqual([
-      { name: "Ramesh Patil", phone: "9820012345" },
+      { name: "Ramesh Patil", phone: "9820012345", notes: "duplicate", repeats: 1 },
       { name: "Sunita", phone: "9876543210" },
       { name: "", phone: "9123456789" },
     ]);
@@ -33,6 +33,18 @@ describe("partner lists", () => {
       { name: "Imran Shaikh Test", phone: "999990002", requirement: "1 RK", notes: "whatsapp only" },
       { name: "Test Kavita M.", phone: "999990002555", notes: "number galat ho sakta hai" },
     ]);
+  });
+
+  it("reports every number that was not added, with the reason", () => {
+    const issues = uploadIssues([
+      { name: "A", phone: "9999900021", result: "added", repeats: 2 }, { name: "B", phone: "9999900022", result: "duplicate" },
+      { name: "", phone: "999990002", result: "invalid" }, { name: "D", phone: "9999900024", result: "already_yours" }, { name: "E", phone: "9999900025", result: "added" },
+    ]);
+    expect(issues.map(issue => [issue.kind, issue.detail])).toEqual([["invalid", "Only 9 digits, 1 missing"], ["duplicate", undefined], ["already_yours", undefined], ["repeated", "3 times"]]);
+    expect(parseIssues(JSON.parse(JSON.stringify(issues)))).toEqual(issues);
+    expect(parseIssues("x")).toEqual([]);
+    expect(wrongNumberReason("999990002555")).toBe("12 digits, 2 too many");
+    expect(wrongNumberReason("1234567890")).toBe("Mobile numbers start with 6, 7, 8 or 9");
   });
 
   it("does not mistake dates, prices or codes for mobiles", () => {

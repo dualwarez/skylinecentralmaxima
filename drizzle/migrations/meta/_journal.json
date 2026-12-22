@@ -92,6 +92,13 @@
       "when": 1797500000012,
       "tag": "0012_user_management",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797500000013,
+      "tag": "0013_partner_upload_reports",
+      "breakpoints": true
     }
   ]
 }

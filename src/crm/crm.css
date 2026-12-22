@@ -641,7 +641,7 @@
 .cp-row > span { display: grid; gap: 4px; min-width: 0; }
 .cp-row small { opacity: .7; }
 .cp-head { border-top: 0; background: var(--cm-cream-dim); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 10px 16px; }
-.cp-row.is-expired, .cp-row.is-invalid, .cp-row.is-already_yours { opacity: .6; }
+.cp-row.is-expired, .cp-row.is-already_yours { opacity: .6; }
 .cp-client strong { font-size: 14px; }
 .cp-badges { display: flex !important; flex-wrap: wrap; gap: 5px; }
 .cp-booked { display: inline-flex; align-items: center; gap: 4px; color: var(--crm-green); opacity: 1 !important; font-weight: 600; }
@@ -785,3 +785,21 @@
   .tm-row { grid-template-columns: 1fr 1fr; }
   .tm-row.cp-head { display: none; }
 }
+
+/* Partner upload reports, need and remark */
+.cp-num-row { grid-template-columns: 1.2fr 1.3fr 1.4fr .9fr 1.2fr 82px; }
+.cp-issue-row { grid-template-columns: 1.2fr 1fr 1.6fr; }
+.cp-need b { font-size: 13px; font-weight: 600; }
+.cp-need small { overflow-wrap: anywhere; }
+.cp-report .cp-counts { margin: 14px 0; }
+.cp-report .cp-table { max-height: 420px; overflow-y: auto; }
+.cp-report .crm-secondary-button { width: auto; margin-top: 12px; }
+.cp-history { margin-top: 18px; }
+.cp-upload { border-top: 1px solid var(--cm-cream-dim); }
+.cp-upload > button { display: grid; grid-template-columns: 1.2fr .7fr 2fr; gap: 14px; align-items: center; width: 100%; padding: 14px 4px; border: 0; background: transparent; color: inherit; text-align: left; font-size: 13px; }
+.cp-upload > button strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-upload .cp-report { padding-bottom: 16px; }
+@media (max-width: 1100px) { .cp-num-row { grid-template-columns: 1fr 1fr; } .cp-num-row.cp-head { display: none; } }
+@media (max-width: 760px) { .cp-num-row, .cp-issue-row, .cp-upload > button { grid-template-columns: 1fr; } }
+@media (min-width: 901px) { .cp-preview .cp-row { grid-template-columns: 1.3fr 1.2fr 1.4fr 1.3fr 40px; } }
+.cp-row.is-invalid .cp-inline { border-color: var(--crm-red); }

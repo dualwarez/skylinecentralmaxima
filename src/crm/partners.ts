@@ -6,7 +6,7 @@ export type Offer = Omit<Tables<"crm_cp_offers">, "slabs"> & { slabs: OfferSlab[
 export type OfferSlab = { min_bookings: number; pct: number };
 
 /** One client row read from a partner's file or typed list. */
-export type UploadRow = { name: string; phone: string; requirement?: string; budget?: string; location?: string; notes?: string };
+export type UploadRow = { name: string; phone: string; requirement?: string; budget?: string; location?: string; notes?: string; /** Extra times the same mobile was in the list. */ repeats?: number };
 export type CheckResult = "new" | "duplicate" | "already_yours" | "invalid";
 
 export const CHECK_LABELS: Record<CheckResult | "added", string> = {
@@ -117,7 +117,8 @@ export function rowsFromText(text: string): UploadRow[] {
   return dedupeRows(rows.filter(row => row.phone));
 }
 
-const HEADER_HINTS: Record<keyof UploadRow, RegExp> = {
+type Column = Exclude<keyof UploadRow, "repeats">;
+const HEADER_HINTS: Record<Column, RegExp> = {
   name: /^(client|customer|lead)?\s*name|^naam/i,
   phone: /mobile|phone|contact|number|cell|whats\s*app|^no\.?$/i,
   requirement: /config|requirement|bhk|type/i,
@@ -134,9 +135,9 @@ export function rowsFromTable(table: unknown[][]): UploadRow[] {
   const first = nonEmpty[0]!;
   const hasHeader = first.some(cell => HEADER_HINTS.phone.test(cell) || HEADER_HINTS.name.test(cell)) && !first.some(cell => cleanMobile(cell));
   const body = hasHeader ? nonEmpty.slice(1) : nonEmpty;
-  const columns: Partial<Record<keyof UploadRow, number>> = {};
+  const columns: Partial<Record<Column, number>> = {};
   if (hasHeader) {
-    for (const key of Object.keys(HEADER_HINTS) as (keyof UploadRow)[]) {
+    for (const key of Object.keys(HEADER_HINTS) as Column[]) {
       const index = first.findIndex((cell, at) => HEADER_HINTS[key].test(cell) && !Object.values(columns).includes(at));
       if (index >= 0) columns[key] = index;
     }
@@ -162,7 +163,7 @@ export function rowsFromTable(table: unknown[][]): UploadRow[] {
     }
     if (best >= 0) columns.name = best;
   }
-  const pick = (row: string[], key: keyof UploadRow) => (columns[key] === undefined ? "" : row[columns[key]!] ?? "");
+  const pick = (row: string[], key: Column) => (columns[key] === undefined ? "" : row[columns[key]!] ?? "");
   const rows: UploadRow[] = [];
   for (const row of body) {
     const written = pick(row, "phone");
@@ -171,13 +172,43 @@ export function rowsFromTable(table: unknown[][]): UploadRow[] {
     if (!phone) continue;
     const typedName = pick(row, "name");
     const name = /[a-z]{2}/i.test(typedName) ? typedName : /[a-z]{2}/i.test(written) ? written : "";
-    const extra = (key: keyof UploadRow) => pick(row, key).slice(0, key === "notes" ? 300 : 80) || undefined;
+    const extra = (key: Column) => pick(row, key).slice(0, key === "notes" ? 300 : 80) || undefined;
     rows.push(Object.fromEntries(Object.entries({
       name: tidyName(name), phone,
       requirement: extra("requirement"), budget: extra("budget"), location: extra("location"), notes: extra("notes"),
-    }).filter(([, value]) => value !== undefined)) as UploadRow);
+    }).filter(([, value]) => value !== undefined)) as unknown as UploadRow);
   }
   return dedupeRows(rows);
+}
+
+/** Says what is wrong with a number that is not an Indian mobile. */
+export function wrongNumberReason(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (digits.length < 10) return `Only ${digits.length} digit${digits.length === 1 ? "" : "s"}, ${10 - digits.length} missing`;
+  if (digits.length > 10) return `${digits.length} digits, ${digits.length - 10} too many`;
+  return "Mobile numbers start with 6, 7, 8 or 9";
+}
+
+export type UploadIssue = { name: string; phone: string; kind: "invalid" | "duplicate" | "already_yours" | "repeated"; detail?: string };
+export const ISSUE_LABELS: Record<UploadIssue["kind"], string> = {
+  invalid: "Wrong number", duplicate: "Duplicate, already with us", already_yours: "Already given by you", repeated: "Repeated in your list",
+};
+const ISSUE_ORDER: UploadIssue["kind"][] = ["invalid", "duplicate", "already_yours", "repeated"];
+
+/** Everything in a list that was not simply added, worst first. */
+export function uploadIssues(rows: (UploadRow & { result: CheckResult | "added" })[]): UploadIssue[] {
+  const issues = rows.flatMap<UploadIssue>(row => [
+    ...(row.result === "invalid" ? [{ name: row.name, phone: row.phone, kind: "invalid" as const, detail: wrongNumberReason(row.phone) }]
+      : row.result === "duplicate" || row.result === "already_yours" ? [{ name: row.name, phone: row.phone, kind: row.result }] : []),
+    ...(row.repeats ? [{ name: row.name, phone: row.phone, kind: "repeated" as const, detail: `${row.repeats + 1} times` }] : []),
+  ]);
+  return issues.sort((a, b) => ISSUE_ORDER.indexOf(a.kind) - ISSUE_ORDER.indexOf(b.kind));
+}
+
+export function parseIssues(value: unknown): UploadIssue[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap(item => item && typeof item === "object" && ISSUE_ORDER.includes((item as UploadIssue).kind)
+    ? [{ name: String((item as UploadIssue).name ?? ""), phone: String((item as UploadIssue).phone ?? ""), kind: (item as UploadIssue).kind, ...((item as UploadIssue).detail ? { detail: String((item as UploadIssue).detail) } : {}) }] : []);
 }
 
 /** One row per mobile; the first name found wins. */
@@ -186,7 +217,7 @@ export function dedupeRows(rows: UploadRow[]) {
   for (const row of rows) {
     const existing = seen.get(row.phone);
     if (!existing) seen.set(row.phone, row);
-    else if (!existing.name && row.name) seen.set(row.phone, { ...existing, name: row.name });
+    else seen.set(row.phone, { ...row, ...existing, name: existing.name || row.name, repeats: (existing.repeats ?? 0) + (row.repeats ?? 0) + 1 });
   }
   return [...seen.values()];
 }
