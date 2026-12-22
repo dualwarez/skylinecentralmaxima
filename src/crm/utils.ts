@@ -2,12 +2,12 @@ import { z } from "zod";
 import type { Enums } from "@/integrations/supabase/types";
 
 export type CrmRole = Enums<"app_role">;
-export const ROLE_VALUES = ["admin", "site_head", "closing_manager", "sourcing_manager", "tele_caller", "receptionist", "viewer", "manager", "sales"] as const satisfies readonly CrmRole[];
+export const ROLE_VALUES = ["admin", "site_head", "closing_manager", "sourcing_manager", "tele_caller", "receptionist", "viewer", "developer", "manager", "sales"] as const satisfies readonly CrmRole[];
 // Roles offered when creating or changing a login. "manager" and "sales" are
 // older roles kept only so existing logins keep working.
-export const CRM_ROLES: CrmRole[] = ["admin", "site_head", "closing_manager", "sourcing_manager", "tele_caller", "receptionist", "viewer"];
+export const CRM_ROLES: CrmRole[] = ["admin", "site_head", "closing_manager", "sourcing_manager", "tele_caller", "receptionist", "developer", "viewer"];
 // When a login has more than one role, the first one in this order wins.
-export const ROLE_PRIORITY: CrmRole[] = ["admin", "site_head", "manager", "closing_manager", "sales", "sourcing_manager", "tele_caller", "receptionist", "viewer", "channel_partner"];
+export const ROLE_PRIORITY: CrmRole[] = ["admin", "site_head", "manager", "closing_manager", "sales", "sourcing_manager", "tele_caller", "receptionist", "viewer", "developer", "channel_partner"];
 
 export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9._-]{2,31}$/, "User ID: 3–32 letters, numbers, dot, dash or underscore");
 export const passwordSchema = z.string().min(8, "Password must be at least 8 characters").max(72, "Password must be at most 72 characters");
@@ -34,7 +34,7 @@ export function isManagerRole(role: CrmRole | null) {
 
 /** Can add leads, log calls and book visits. */
 export function canWorkLeads(role: CrmRole | null) {
-  return role !== null && role !== "viewer" && role !== "channel_partner";
+  return role !== null && role !== "viewer" && role !== "channel_partner" && role !== "developer";
 }
 
 /** Registers channel partners and gives them logins. */
@@ -53,9 +53,61 @@ export const roleLabels: Record<CrmRole, string> = {
   manager: "Manager (old role)",
   sales: "Sales (old role)",
   channel_partner: "Channel Partner",
+  developer: "Developer · builder view",
 };
+
+/** What each designation can do, shown while creating a login. */
+export const roleSummaries: Record<CrmRole, string> = {
+  admin: "Everything, including logins, unit setup and deleting records.",
+  site_head: "Whole-site dashboard, every client, all partners, bookings and brokerage rates.",
+  closing_manager: "Own day: clients at site, blocks, bookings and follow-ups.",
+  sourcing_manager: "Own channel partners: registers them, gives logins, follows their clients and brokerage.",
+  tele_caller: "Calling desk: who to call now, feedback, follow-ups and site visit booking.",
+  receptionist: "Reception desk: visit codes, site visit form and check-in.",
+  viewer: "Can look at units and activity. Cannot change anything.",
+  developer: "The builder. Sales, inventory and footfall totals only. No client names, numbers or brokerage.",
+  manager: "Older role, same as Site Head.",
+  sales: "Older role, same as Closing Manager.",
+  channel_partner: "Partner portal only. Created from the Partners screen.",
+};
+
+/** Turns "SM Test " into "sm.test" while the admin types. */
+export function tidyUsername(value: string) {
+  return value.toLowerCase().replace(/\s+/g, ".").replace(/[^a-z0-9._-]/g, "").replace(/^[._-]+/, "").slice(0, 32);
+}
+
+const ROLE_SUFFIX: Partial<Record<CrmRole, string>> = { site_head: "head", closing_manager: "cm", sourcing_manager: "sm", tele_caller: "tc", receptionist: "desk", developer: "dev", admin: "admin", viewer: "view" };
+/** "Ravi Kumar" as a Sourcing Manager becomes "ravi.sm", or "ravi.sm2" if that is taken. */
+export function suggestUsername(fullName: string, role: CrmRole, taken: string[]) {
+  const first = tidyUsername(fullName.trim().split(/\s+/)[0] ?? "").replace(/[._-]/g, "").slice(0, 20);
+  if (!first) return "";
+  const base = `${first}.${ROLE_SUFFIX[role] ?? "user"}`;
+  let name = base;
+  for (let n = 2; taken.includes(name); n += 1) name = `${base}${n}`;
+  return name;
+}
+
+export function suggestPassword() {
+  const words = ["Maxima", "Skyline", "Tower", "Central", "Thane", "Shil"];
+  const marks = "@#%&";
+  const bytes = crypto.getRandomValues(new Uint32Array(4));
+  return `${words[bytes[0]! % words.length]}${marks[bytes[1]! % marks.length]}${words[bytes[2]! % words.length]!.toLowerCase()}${1000 + (bytes[3]! % 9000)}`;
+}
+
+/** One readable sentence from a server or validation error. */
+export function errorText(cause: unknown, fallback = "Something went wrong. Please try again.") {
+  const message = cause && typeof cause === "object" && "message" in cause ? String((cause as { message: unknown }).message) : "";
+  if (message.trim().startsWith("[")) {
+    try {
+      const issues = JSON.parse(message) as { message?: string }[];
+      const text = issues.map(issue => issue.message).filter(Boolean).join(". ");
+      if (text) return text;
+    } catch { /* not a validation list */ }
+  }
+  return message || fallback;
+}
 
 export const roleShortLabels: Record<CrmRole, string> = {
   admin: "Admin", site_head: "Site Head", closing_manager: "Closing Mgr", sourcing_manager: "Sourcing Mgr",
-  tele_caller: "Tele Caller", receptionist: "Reception", viewer: "Viewer", manager: "Manager", sales: "Sales", channel_partner: "Partner",
+  tele_caller: "Tele Caller", receptionist: "Reception", viewer: "Viewer", manager: "Manager", sales: "Sales", channel_partner: "Partner", developer: "Developer",
 };

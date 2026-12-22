@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Bot, Building, Building2, CalendarDays, Check, CheckCircle2, Clipboard, ConciergeBell, Gauge, Handshake, History, KeyRound, LayoutGrid, LoaderCircle, Lock, LogOut, PhoneCall, Presentation, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, Sparkles, UserPlus, UserRound, Users, X, type LucideIcon } from "lucide-react";
+import { Building, Building2, CalendarDays, Check, CheckCircle2, ConciergeBell, Eye, Gauge, Handshake, HardHat, History, LayoutGrid, LoaderCircle, Lock, LogOut, PhoneCall, Presentation, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { IMG } from "@/deck/data";
 import { useCrmAuth } from "./auth";
-import { createEmployee, deleteEmployee, listEmployees, parseEmployeeCommand, resetEmployeePassword, updateEmployeeRole } from "./admin.functions";
-import { CRM_ROLES, canManagePartners, canWorkLeads, roleLabels, type CrmRole } from "./utils";
+import { listEmployees } from "./admin.functions";
+import { canManagePartners, canWorkLeads, errorText, isManagerRole, roleLabels, roleShortLabels, type CrmRole } from "./utils";
 import { CallQueue } from "./CallQueue";
 import { Dashboard } from "./Dashboard";
+import { DeveloperDashboard } from "./DeveloperDashboard";
 import { LeadForm } from "./LeadForm";
 import { LeadModal } from "./LeadModal";
 import { LeadsPanel } from "./LeadsPanel";
@@ -16,6 +17,8 @@ import { MyDay } from "./MyDay";
 import { PartnerPortal } from "./PartnerPortal";
 import { PartnersPanel } from "./PartnersPanel";
 import { ReceptionDesk } from "./ReceptionDesk";
+import { SourcingHome } from "./SourcingHome";
+import { TeamPanel, type Employee } from "./TeamPanel";
 import { useLeadData } from "./useLeadData";
 import { EventBadge, UnitModal } from "./UnitModal";
 import { UnitSetupPanel } from "./UnitSetup";
@@ -26,7 +29,7 @@ import {
 } from "./units";
 import "./crm.css";
 
-type CrmTab = "dashboard" | "calls" | "reception" | "myday" | "leads" | "units" | "activity" | "partners" | "setup" | "team";
+type CrmTab = "dashboard" | "calls" | "reception" | "myday" | "leads" | "units" | "activity" | "partners" | "sourcing" | "developer" | "setup" | "team";
 type LeadPanel = "call" | "visit";
 
 const TAB_INFO: Record<CrmTab, { label: string; icon: LucideIcon }> = {
@@ -38,6 +41,8 @@ const TAB_INFO: Record<CrmTab, { label: string; icon: LucideIcon }> = {
   units: { label: "Units", icon: LayoutGrid },
   activity: { label: "Activity", icon: History },
   partners: { label: "Partners", icon: Handshake },
+  sourcing: { label: "Dashboard", icon: Gauge },
+  developer: { label: "Developer view", icon: HardHat },
   setup: { label: "Unit setup", icon: SlidersHorizontal },
   team: { label: "Team", icon: Users },
 };
@@ -46,16 +51,15 @@ const TAB_INFO: Record<CrmTab, { label: string; icon: LucideIcon }> = {
 function tabsForRole(role: CrmRole | null): CrmTab[] {
   switch (role) {
     case "admin": return ["dashboard", "calls", "reception", "leads", "partners", "units", "activity", "setup", "team"];
-    case "site_head": case "manager": return ["dashboard", "leads", "calls", "reception", "partners", "units", "activity"];
+    case "site_head": case "manager": return ["dashboard", "leads", "calls", "reception", "partners", "units", "activity", "developer"];
     case "closing_manager": case "sales": return ["myday", "leads", "units", "activity"];
-    case "sourcing_manager": return ["partners", "leads", "calls", "units"];
+    case "sourcing_manager": return ["sourcing", "partners", "leads", "calls", "units"];
     case "tele_caller": return ["calls", "leads", "units"];
     case "receptionist": return ["reception", "leads", "units"];
+    case "developer": return ["developer"];
     default: return ["units", "activity"];
   }
 }
-type Employee = { id: string; username: string; created_at: string; role: CrmRole };
-type Credentials = { username: string; password: string; role: CrmRole };
 type UnitView = "cards" | "chart";
 type StatusFilter = "all" | UnitStatus;
 
@@ -76,10 +80,15 @@ function unitTitle(unit: Unit) {
 }
 
 export function CrmApp() {
-  const { user, role, signOut } = useCrmAuth();
+  const { user, role: ownRole, name, signOut } = useCrmAuth();
+  // Admins can look at another designation's screens. Their own access does not change.
+  const [preview, setPreview] = useState<CrmRole | null>(null);
+  const role = ownRole === "admin" && preview ? preview : ownRole;
   const listEmployeesFn = useServerFn(listEmployees);
   const [units, setUnits] = useState<Unit[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
+  const [employeesLoading, setEmployeesLoading] = useState(true);
+  const [employeesError, setEmployeesError] = useState("");
   const [tab, setTab] = useState<CrmTab>("units");
   const tabs = useMemo(() => tabsForRole(role), [role]);
   const leadData = useLeadData(canWorkLeads(role));
@@ -103,10 +112,13 @@ export function CrmApp() {
   }, []);
 
   const loadEmployees = useCallback(async () => {
-    if (role !== "admin") return;
-    try { setEmployees(await listEmployeesFn()); }
-    catch (cause) { setMessage(cause instanceof Error ? cause.message : "Could not load the team"); }
-  }, [listEmployeesFn, role]);
+    if (ownRole !== "admin") return;
+    try { setEmployees(await listEmployeesFn()); setEmployeesError(""); }
+    catch (cause) { setEmployeesError(errorText(cause, "Could not load the team")); }
+    setEmployeesLoading(false);
+  }, [listEmployeesFn, ownRole]);
+  const loadStaffToo = leadData.reload;
+  const afterTeamChange = useCallback(async () => { await Promise.all([loadEmployees(), loadStaffToo()]); }, [loadEmployees, loadStaffToo]);
 
   useEffect(() => { void loadUnits(); }, [loadUnits]);
   useEffect(() => { void loadEmployees(); }, [loadEmployees]);
@@ -183,6 +195,7 @@ export function CrmApp() {
     </button>;
   }
 
+  if (ownRole === "developer") return <DeveloperDashboard name={name} onSignOut={signOut} />;
   if (role === "channel_partner") return <PartnerPortal onSignOut={signOut} />;
 
   return <main className="crm-app">
@@ -192,13 +205,15 @@ export function CrmApp() {
         {tabs.map(item => { const { label: text, icon: Icon } = TAB_INFO[item]; return <button key={item} className={tab === item ? "is-active" : ""} onClick={() => setTab(item)} title={text}><Icon size={17} /> <span>{text}</span></button>; })}
       </nav>
       <div className="crm-header-actions">
+        {name && ownRole && tabs.length < 8 && <span className="crm-me" title={roleLabels[ownRole]}><b>{name}</b><small>{roleShortLabels[ownRole]}</small></span>}
         <Link to="/presentation" title="Open presentation"><Presentation size={18} /><span>Presentation</span></Link>
         <button onClick={() => void signOut()} title="Sign out"><LogOut size={18} /><span>Sign out</span></button>
       </div>
     </header>
+    {preview && ownRole === "admin" && <div className="crm-preview-bar" role="status"><Eye size={16} /><span>Previewing the <b>{roleShortLabels[preview]}</b> screens. You are still admin: you see all data, and anything you save is real.</span><button className="crm-secondary-button" onClick={() => { homeFor.current = "admin"; setPreview(null); setTab("team"); }}>Exit preview</button></div>}
 
     {tab === "units" ? <div className="crm-content">
-      <section className="crm-welcome"><div><p className="crm-eyebrow">UNIT BOOKING WORKSPACE</p><h1>Welcome, <em>{role === "admin" ? "Admin" : "Team"}.</em></h1><p>Tick the client's requirement, click a unit to show its layout, then block or sell it.</p></div><span className="crm-role-badge"><ShieldCheck size={16} /> {role ? roleLabels[role] : "Loading role…"}</span></section>
+      <section className="crm-welcome"><div><p className="crm-eyebrow">UNIT BOOKING WORKSPACE</p><h1>Welcome, <em>{name || "Team"}.</em></h1><p>Tick the client's requirement, click a unit to show its layout, then block or sell it.</p></div><span className="crm-role-badge"><ShieldCheck size={16} /> {role ? roleLabels[role] : "Loading role…"}</span></section>
       <section className="crm-stats crm-stats-4" aria-label="Inventory summary">
         <article><span>Total units</span><strong>{units.length}</strong><small>Working inventory</small></article>
         <article className="is-available"><span>Available</span><strong>{totals.available}</strong><small>{hasTypes ? UNIT_TYPES.map(type => `${type}: ${availableByType.get(type) ?? 0}`).join(" · ") : "Ready to sell"}</small></article>
@@ -241,15 +256,17 @@ export function CrmApp() {
         <p className="crm-inventory-note">Working inventory is based on the supplied floor plan. Verify exact unit numbers before a live booking.</p>
       </section>
     </div>
-      : tab === "dashboard" ? <Dashboard data={leadData} units={units} onOpen={openLead} onOpenUnit={openUnitById} />
+      : tab === "dashboard" ? <Dashboard title={role === "admin" ? "ADMIN DASHBOARD" : "SITE HEAD DASHBOARD"} data={leadData} units={units} onOpen={openLead} onOpenUnit={openUnitById} />
       : tab === "calls" ? <CallQueue data={leadData} role={role} userId={user?.id} onOpen={openLead} onAdd={() => setAddingLead(true)} />
       : tab === "reception" ? <ReceptionDesk data={leadData} role={role} userId={user?.id} onOpen={openLead} onMessage={setMessage} />
       : tab === "myday" ? <MyDay data={leadData} units={units} userId={user?.id} onOpen={openLead} onOpenUnit={openUnitById} onMessage={setMessage} />
       : tab === "leads" ? <LeadsPanel data={leadData} role={role} userId={user?.id} onOpen={openLead} onAdd={() => setAddingLead(true)} />
       : tab === "activity" ? <ActivityPanel currentUserId={user?.id} />
       : tab === "partners" && canManagePartners(role) ? <PartnersPanel role={role} userId={user?.id} staff={leadData.staff} leadNames={leadNames} onMessage={setMessage} />
+      : tab === "sourcing" ? <SourcingHome data={leadData} userId={user?.id} showAll={isManagerRole(ownRole)} onOpen={openLead} onPartners={() => setTab("partners")} />
+      : tab === "developer" ? <DeveloperDashboard />
       : tab === "setup" && role === "admin" ? <UnitSetupPanel units={units} onSaved={loadUnits} />
-      : tab === "team" && role === "admin" ? <TeamPanel employees={employees} currentUserId={user?.id ?? ""} onChanged={loadEmployees} />
+      : tab === "team" && role === "admin" ? <TeamPanel employees={employees} loading={employeesLoading} error={employeesError} currentUserId={user?.id ?? ""} onChanged={afterTeamChange} onPreview={setPreview} />
       : null}
 
     {tab !== "units" && message && <p className="crm-toast crm-floating-toast" role="status"><CheckCircle2 size={17} />{message}<button onClick={() => setMessage("")} aria-label="Dismiss"><X size={15} /></button></p>}
@@ -306,76 +323,5 @@ function ActivityPanel({ currentUserId }: { currentUserId: string | undefined })
             </div>)}
           </div>}
     </section>
-  </div>;
-}
-
-function TeamPanel({ employees, currentUserId, onChanged }: { employees: Employee[]; currentUserId: string; onChanged: () => Promise<void> }) {
-  const createEmployeeFn = useServerFn(createEmployee);
-  const parseCommandFn = useServerFn(parseEmployeeCommand);
-  const updateRoleFn = useServerFn(updateEmployeeRole);
-  const resetPasswordFn = useServerFn(resetEmployeePassword);
-  const deleteEmployeeFn = useServerFn(deleteEmployee);
-  const [command, setCommand] = useState("");
-  const [form, setForm] = useState<Credentials>({ username: "", password: "", role: "sales" });
-  const [created, setCreated] = useState<Credentials | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-
-  async function interpret() {
-    setBusy(true); setMessage("");
-    try {
-      const result = await parseCommandFn({ data: { command } });
-      setForm(result);
-      setMessage("AI has filled in the details. Review them, then click Create employee.");
-    } catch (cause) { setMessage(cause instanceof Error ? cause.message : "AI could not read the command"); }
-    setBusy(false);
-  }
-
-  async function submit(event: FormEvent) {
-    event.preventDefault(); setBusy(true); setMessage("");
-    try {
-      await createEmployeeFn({ data: form });
-      setCreated(form);
-      setForm({ username: "", password: "", role: "sales" });
-      setCommand("");
-      setMessage("Employee created. Share the login details securely.");
-      await onChanged();
-    } catch (cause) { setMessage(cause instanceof Error ? cause.message : "Could not create employee"); }
-    setBusy(false);
-  }
-
-  async function changeRole(userId: string, nextRole: CrmRole) {
-    setBusy(true);
-    try { await updateRoleFn({ data: { userId, role: nextRole } }); await onChanged(); setMessage("Role updated."); }
-    catch (cause) { setMessage(cause instanceof Error ? cause.message : "Could not update role"); }
-    setBusy(false);
-  }
-
-  async function resetPassword(employee: Employee) {
-    const password = window.prompt(`New password for ${employee.username} (minimum 8 characters)`);
-    if (!password) return;
-    setBusy(true);
-    try { await resetPasswordFn({ data: { userId: employee.id, password } }); setMessage(`Password reset for ${employee.username}.`); }
-    catch (cause) { setMessage(cause instanceof Error ? cause.message : "Could not reset password"); }
-    setBusy(false);
-  }
-
-  async function removeEmployee(employee: Employee) {
-    if (!window.confirm(`Delete the login for ${employee.username}?`)) return;
-    setBusy(true);
-    try { await deleteEmployeeFn({ data: { userId: employee.id } }); await onChanged(); setMessage("Employee login deleted."); }
-    catch (cause) { setMessage(cause instanceof Error ? cause.message : "Could not delete employee"); }
-    setBusy(false);
-  }
-
-  return <div className="crm-content crm-team-page">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">ADMIN CONTROL</p><h1>Team access, <em>made simple.</em></h1><p>Tell the AI or fill in the form. The employee gets a user ID and password.</p></div><Link className="crm-projection-link" to="/skyline-projection">Open Projection</Link></section>
-    <div className="crm-admin-grid">
-      <section className="crm-ai-panel"><div className="crm-panel-heading"><span><Sparkles size={20} /></span><div><p className="crm-eyebrow">AI ADMIN ASSISTANT</p><h2>Just say it, and the account details are ready.</h2></div></div><textarea value={command} onChange={event => setCommand(event.target.value)} maxLength={400} placeholder={'e.g. "Create ravi with the sales role, password Ravi@2026"'} /><button className="crm-ai-button" disabled={busy || command.trim().length < 3} onClick={() => void interpret()}><Bot size={18} /> {busy ? "Reading…" : "Fill details with AI"}</button><small>AI only fills in the form. The account is created only after you confirm.</small></section>
-      <form className="crm-create-panel" onSubmit={event => void submit(event)}><div className="crm-panel-heading"><span><UserPlus size={20} /></span><div><p className="crm-eyebrow">EMPLOYEE ACCOUNT</p><h2>Create login</h2></div></div><label>User ID<input value={form.username} onChange={event => setForm({ ...form, username: event.target.value.toLowerCase() })} pattern="[a-z0-9][a-z0-9._-]{2,31}" required placeholder="e.g. ravi.sales" /></label><label>Password<input value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} minLength={8} maxLength={72} required placeholder="Minimum 8 characters" /></label><label>Role<select value={form.role} onChange={event => setForm({ ...form, role: event.target.value as CrmRole })}>{CRM_ROLES.map(item => <option key={item} value={item}>{roleLabels[item]}</option>)}</select></label><button className="crm-primary-button" disabled={busy}><UserPlus size={18} /> Create employee</button></form>
-    </div>
-    {message && <p className="crm-toast" role="status"><CheckCircle2 size={17} />{message}</p>}
-    {created && <section className="crm-credentials"><div><KeyRound size={22} /><div><strong>Login ready: {created.username}</strong><span>Password: <code>{created.password}</code></span></div></div><button onClick={() => { void navigator.clipboard.writeText(`User ID: ${created.username}\nPassword: ${created.password}`); }}><Clipboard size={16} /> Copy details</button><button className="crm-icon-button" onClick={() => setCreated(null)} aria-label="Hide credentials"><X size={16} /></button></section>}
-    <section className="crm-employees"><div className="crm-inventory-top"><div><h2>Employees</h2><p>{employees.length} login accounts</p></div></div><div className="crm-employee-table"><div className="crm-employee-head"><span>User ID</span><span>Role</span><span>Password</span></div>{employees.map(employee => <div className="crm-employee-row" key={employee.id}><strong>{employee.username}{employee.id === currentUserId && <small>You</small>}</strong><select value={employee.role} disabled={busy || employee.id === currentUserId} onChange={event => void changeRole(employee.id, event.target.value as CrmRole)}>{CRM_ROLES.map(item => <option key={item} value={item}>{roleLabels[item]}</option>)}</select><span className="crm-employee-actions"><button onClick={() => void resetPassword(employee)} disabled={busy}><KeyRound size={15} /> Reset</button>{employee.id !== currentUserId && <button onClick={() => void removeEmployee(employee)} disabled={busy} aria-label={`Delete ${employee.username}`}><X size={15} /></button>}</span></div>)}</div></section>
   </div>;
 }

@@ -8,11 +8,12 @@ import { ROLE_PRIORITY, type CrmRole } from "./utils";
 type AuthValue = {
   user: User | null;
   role: CrmRole | null;
+  name: string;
   loading: boolean;
   signOut: () => Promise<void>;
 };
 
-const AuthContext = createContext<AuthValue>({ user: null, role: null, loading: true, signOut: async () => {} });
+const AuthContext = createContext<AuthValue>({ user: null, role: null, name: "", loading: true, signOut: async () => {} });
 
 export function CrmAuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -20,10 +21,15 @@ export function CrmAuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<CrmRole | null>(null);
+  const [name, setName] = useState("");
   const [loading, setLoading] = useState(true);
 
   const loadRole = useCallback(async (userId: string) => {
-    const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+    const [{ data }, { data: profile }] = await Promise.all([
+      supabase.from("user_roles").select("role").eq("user_id", userId),
+      supabase.from("profiles").select("username, full_name").eq("id", userId).maybeSingle(),
+    ]);
+    setName(profile?.full_name || profile?.username || "");
     const roles = data?.map(row => row.role) ?? [];
     setRole(ROLE_PRIORITY.find(item => roles.includes(item)) ?? null);
   }, []);
@@ -64,7 +70,7 @@ export function CrmAuthProvider({ children }: { children: ReactNode }) {
     await navigate({ to: "/auth", replace: true, search: { redirect: "/" } });
   }, [navigate, queryClient]);
 
-  return <AuthContext.Provider value={{ user, role, loading, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, role, name, loading, signOut }}>{children}</AuthContext.Provider>;
 }
 
 export function useCrmAuth() {

@@ -27,3 +27,6 @@
 
 - Keep the CRM at `/` and the deck at `/presentation`; gate CRM, deck and projection through the shared CRM auth provider and `_authenticated` layout so employee login covers every working surface.
 - Keep privileged employee administration in server functions that verify the admin role before loading the service-role client; unit booking stays available to admin, manager and sales roles while viewer remains read-only.
+
+- Developer logins (the builder) are not staff: they read no CRM table directly and only call `crm_developer_dashboard()`, which must never return client names, phones, partner names or brokerage.
+- Do not call the Lovable AI gateway from the CRM; it spends the owner's credits.

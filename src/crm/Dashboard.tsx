@@ -10,6 +10,7 @@ import {
 } from "./leads";
 
 type Props = {
+  title: string;
   data: LeadData;
   units: Unit[];
   onOpen: (leadId: string) => void;
@@ -20,7 +21,7 @@ const DAY = 86_400_000;
 const REACHED_VISIT: LeadStage[] = ["visited", "negotiation", "blocked", "sold"];
 
 /** Site Head control room: today's numbers, funnel, team and what needs attention. */
-export function Dashboard({ data, units, onOpen, onOpenUnit }: Props) {
+export function Dashboard({ title, data, units, onOpen, onOpenUnit }: Props) {
   const from = startOfToday().getTime();
   const to = endOfToday().getTime();
   const today = useMemo(() => {
@@ -90,7 +91,7 @@ export function Dashboard({ data, units, onOpen, onOpenUnit }: Props) {
   }
 
   return <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">SITE HEAD DASHBOARD</p><h1>The whole site, <em>at a glance.</em></h1><p>Today's numbers, the sales funnel, the team, and what needs your attention.</p></div>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">{title}</p><h1>The whole site, <em>at a glance.</em></h1><p>Today's numbers, the sales funnel, the team, and what needs your attention.</p></div>
       <button className="crm-icon-button" onClick={() => void data.reload()} title="Refresh"><RefreshCw size={18} /></button></section>
     {data.error && <div className="crm-empty">{data.error}</div>}
     <section className="crm-stats crm-stats-4" aria-label="Today">

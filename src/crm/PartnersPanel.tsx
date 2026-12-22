@@ -6,25 +6,13 @@ import { createPartnerLogin, resetPartnerPassword, setPartnerAccess } from "./pa
 import { PartnerBrokerage, PartnerNumbers, parseTerms, type PartnerBooking, type PartnerRow, type PartnerTerms } from "./PartnerPortal";
 import { formatPhone, isValidPhone, normalizePhone, staffName, type StaffMember } from "./leads";
 import { BROKERAGE_STATE_LABELS, brokerageFor, formatLakh, formatRupees, parseSlabs, type Booking, type OfferSlab, type Partner } from "./partners";
-import { isManagerRole, normalizeUsername, type CrmRole } from "./utils";
+import { errorText, isManagerRole, normalizeUsername, suggestPassword, type CrmRole } from "./utils";
 
 type Props = { role: CrmRole | null; userId: string | undefined; staff: StaffMember[]; leadNames: Map<string, string>; onMessage: (text: string) => void };
 type OfferRow = { id: string; name: string; starts_on: string; ends_on: string; cp_ids: string[]; slabs: OfferSlab[]; active: boolean; notes: string | null };
 type Counts = { given: number; duplicates: number; tagged: number };
 
 const EMPTY_PARTNER = { firm_name: "", contact_name: "", mobile: "", email: "", rera_no: "", area: "", notes: "", sourcing_manager_id: "" };
-
-function suggestPassword() {
-  const words = ["Maxima", "Skyline", "Tower", "Central", "Thane", "Shil"];
-  const bytes = crypto.getRandomValues(new Uint32Array(2));
-  return `${words[bytes[0]! % words.length]}@${1000 + (bytes[1]! % 9000)}`;
-}
-
-function errorText(cause: unknown) {
-  if (cause instanceof Error) return cause.message;
-  if (cause && typeof cause === "object" && "message" in cause) return String((cause as { message: unknown }).message);
-  return "Something went wrong";
-}
 
 /** Channel partners: the Sourcing Manager registers them and gives them a login. */
 export function PartnersPanel({ role, userId, staff, leadNames, onMessage }: Props) {

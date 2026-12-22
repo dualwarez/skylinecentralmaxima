@@ -675,17 +675,26 @@ export type Database = {
       }
       profiles: {
         Row: {
+          active: boolean
+          full_name: string | null
+          mobile: string | null
           created_at: string
           id: string
           username: string
         }
         ComputedFields: never
         Insert: {
+          active?: boolean
+          full_name?: string | null
+          mobile?: string | null
           created_at?: string
           id: string
           username: string
         }
         Update: {
+          active?: boolean
+          full_name?: string | null
+          mobile?: string | null
           created_at?: string
           id?: string
           username?: string
@@ -833,9 +842,10 @@ export type Database = {
         }[]
       }
       crm_role_of: { Args: { _user_id: string }; Returns: string }
+      crm_developer_dashboard: { Args: never; Returns: Json }
       crm_staff_directory: {
         Args: never
-        Returns: { id: string; role: string | null; username: string }[]
+        Returns: { active: boolean; full_name: string | null; id: string; role: string | null; username: string }[]
       }
       has_role: {
         Args: {
@@ -858,6 +868,7 @@ export type Database = {
         | "tele_caller"
         | "receptionist"
         | "channel_partner"
+        | "developer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -996,6 +1007,7 @@ export const Constants = {
         "tele_caller",
         "receptionist",
         "channel_partner",
+        "developer",
       ],
     },
   },

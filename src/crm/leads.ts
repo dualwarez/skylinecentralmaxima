@@ -180,7 +180,9 @@ export function staffName(staff: StaffMember[], id: string | null | undefined) {
 export async function loadStaff(): Promise<StaffMember[]> {
   const { data, error } = await supabase.rpc("crm_staff_directory");
   if (error) throw error;
-  return (data ?? []).map(row => ({ id: row.id, username: row.username, role: (row.role as CrmRole | null) ?? null }));
+  // Shown by full name everywhere. A switched-off login keeps its name on old
+  // records but has no role, so it is not offered for new work.
+  return (data ?? []).map(row => ({ id: row.id, username: row.full_name || row.username, role: row.active === false ? null : (row.role as CrmRole | null) ?? null }));
 }
 
 export async function lookupPhone(phone: string): Promise<PhoneMatch | null> {
