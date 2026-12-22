@@ -245,7 +245,7 @@ function PartnerDetail({ partner, staff, smOptions, head, canSetPct, canManage, 
   }
 
   return <div className="crm-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className="crm-lead-modal cp-detail">
+    <section className="crm-booking-modal crm-lead-modal cp-detail" role="dialog" aria-modal="true" aria-label={partner.firm_name}>
       <button className="crm-modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
       <p className="crm-eyebrow"><Handshake size={13} /> CHANNEL PARTNER{partner.status === "inactive" ? " · SWITCHED OFF" : ""}</p>
       <h2>{partner.firm_name}</h2>
@@ -258,7 +258,7 @@ function PartnerDetail({ partner, staff, smOptions, head, canSetPct, canManage, 
         {canManage && <button className="crm-link-button" onClick={() => setEditing(true)}>Edit details</button>}
       </div>
       {partner.notes && <p className="cp-note-line">{partner.notes}</p>}
-      <div className="crm-lead-tabs">
+      <div className="crm-segmented crm-lead-tabs" role="tablist">
         <button className={tab === "numbers" ? "is-active" : ""} onClick={() => setTab("numbers")}>Numbers ({rows.length})</button>
         <button className={tab === "brokerage" ? "is-active" : ""} onClick={() => setTab("brokerage")}>Bookings ({bookings.length})</button>
         {canManage && <button className={tab === "login" ? "is-active" : ""} onClick={() => setTab("login")}><KeyRound size={14} /> Login</button>}

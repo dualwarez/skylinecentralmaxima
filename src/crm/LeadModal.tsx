@@ -88,7 +88,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
         <div><dt>Handled by</dt><dd>{staffName(staff, lead.owner_id)}</dd></div>
         <div><dt>Closing manager</dt><dd>{staffName(staff, lead.closing_manager_id)}</dd></div>
         <div><dt>Last call</dt><dd>{relativeDay(lead.last_contacted_at)}</dd></div>
-        <div><dt>Added</dt><dd>{formatWhen(lead.created_at)} · {staffName(staff, lead.created_by)}</dd></div>
+        <div><dt>Added</dt><dd>{formatWhen(lead.created_at)} · {lead.created_by && !staff.some(member => member.id === lead.created_by) && lead.source === "channel_partner" ? "Partner portal" : staffName(staff, lead.created_by)}</dd></div>
         {lead.cp_id && <div><dt><Handshake size={12} /> Partner tag</dt><dd>{partnerTag(lead.cp_tag_until)}</dd></div>}
         {lead.stage === "lost" && <div><dt>Lost because</dt><dd>{lead.lost_reason || "—"}</dd></div>}
         {profileFacts(lead).map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
@@ -118,7 +118,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
       <section className="crm-unit-history crm-lead-history">
         <h3>History</h3>
         {leadVisits.length > 0 && <ul className="crm-visit-list">{leadVisits.map(visit => <li key={visit.id}>
-          <CalendarPlus size={14} /> <strong>Site visit {relativeDay(visit.scheduled_at)}</strong>{visit.visit_code && <b className="svf-code-chip">{visit.visit_code}</b>}
+          <CalendarPlus size={14} /> <strong>Site visit {relativeDay(visit.checked_in_at ?? visit.scheduled_at)}</strong>{visit.visit_code && <b className="svf-code-chip">{visit.visit_code}</b>}
           <span className={`crm-visit-status is-${visit.status}`}>{label(VISIT_STATUS_LABELS, visit.status)}</span>
           {visit.closing_manager_id && <small>with {staffName(staff, visit.closing_manager_id)}</small>}
           {visit.feedback && <p>{visit.feedback}</p>}

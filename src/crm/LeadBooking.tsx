@@ -29,7 +29,7 @@ export function BookingPanel({ lead, busy, onSaved }: { lead: Lead; busy: boolea
     ]).then(([unitRes, bookingRes]) => {
       if (!active) return;
       const list = unitRes.data ?? [];
-      setUnits(list);
+      setUnits([...list].sort((a, b) => a.tower.localeCompare(b.tower) || a.unit_number.localeCompare(b.unit_number, undefined, { numeric: true })));
       setExisting(bookingRes.data ?? []);
       // A unit blocked for this client is the obvious choice.
       const blocked = list.find(unit => unit.status === "blocked" && unit.customer_phone === lead.phone);

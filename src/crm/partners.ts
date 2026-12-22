@@ -202,6 +202,7 @@ export function formatRupees(value: number | null | undefined) {
 
 export function formatLakh(value: number | null | undefined) {
   if (value === null || value === undefined) return "—";
+  if (!Number(value)) return "₹0";
   const lakh = Number(value) / 100000;
   return lakh >= 100 ? `₹${(lakh / 100).toFixed(2)} Cr` : `₹${lakh.toFixed(lakh >= 10 ? 1 : 2)} L`;
 }
