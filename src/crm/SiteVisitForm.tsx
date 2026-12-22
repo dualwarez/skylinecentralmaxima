@@ -5,7 +5,7 @@ import type { CrmRole } from "./utils";
 import type { LeadData } from "./useLeadData";
 import {
   BUDGET_RANGES, CONFIGURATIONS, FUNDING, HEARD_FROM, OCCUPATIONS, PARKING, PURPOSES, SALUTATIONS, THROUGH_SOURCE, TIMELINES, VISIT_THROUGH, VISIT_TYPES,
-  addActivity, formatPhone, fromLocalInput, isValidPhone, isVisitCode, normalizePhone, normalizeVisitCode, optionLabel, staffName, toLocalInput,
+  addActivity, formatPhone, fromLocalInput, isValidPhone, isVisitCode, loadLead, normalizePhone, normalizeVisitCode, optionLabel, staffName, toLocalInput,
   type Lead, type LeadStage, type SiteVisit, type StaffMember, type VisitThrough,
 } from "./leads";
 
@@ -141,7 +141,7 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
       const { data: found } = await supabase.from("crm_site_visits").select("*").eq("visit_code", code).maybeSingle();
       if (!found) { setCodeState("missing"); return; }
       const foundLead = data.leads.find(item => item.id === found.lead_id)
-        ?? (await supabase.from("crm_leads").select("*").eq("id", found.lead_id).maybeSingle()).data;
+        ?? await loadLead(found.lead_id);
       if (!foundLead) { setCodeState("missing"); return; }
       applyRecord(foundLead, found);
       setCodeState("found");
@@ -214,18 +214,20 @@ export function SiteVisitForm({ data, role, userId, initialMode, initialLeadId, 
       let saved: Lead;
       if (lead) {
         const stage: LeadStage = BEFORE_VISIT.includes(lead.stage as LeadStage) ? "visited" : (lead.stage as LeadStage);
-        const { data: row, error: leadError } = await supabase.from("crm_leads").update({ ...profile, stage, ...(stage === "visited" ? { lost_reason: null } : {}) }).eq("id", lead.id).select("*").single();
+        const { data: row, error: leadError } = await supabase.from("crm_leads").update({ ...profile, stage, ...(stage === "visited" ? { lost_reason: null } : {}) }).eq("id", lead.id).select("id").single();
         if (leadError) throw leadError;
-        saved = row;
+        saved = await loadLead(row.id) ?? lead;
         if (stage !== lead.stage) await addActivity({ lead_id: lead.id, kind: "stage", stage_to: stage }, userId);
       } else {
         const source = THROUGH_SOURCE[values.through];
         const { data: row, error: leadError } = await supabase.from("crm_leads").insert({
           ...profile, phone, source, source_detail: values.through === "CP" ? values.cpFirm.trim() || null : null, stage: "visited", created_by: userId,
           owner_id: values.through === "ST" && values.sourcingManagerId ? values.sourcingManagerId : null,
-        }).select("*").single();
+        }).select("id").single();
         if (leadError) throw leadError.code === "23505" ? new Error("This mobile number is already in the CRM. Clear it and type it again to load that client.") : leadError;
-        saved = row;
+        const created = await loadLead(row.id);
+        if (!created) throw new Error("The client was saved. Refresh the page to continue.");
+        saved = created;
         await addActivity({ lead_id: saved.id, kind: "created", notes: "Registered at reception with the site visit form" }, userId);
       }
 

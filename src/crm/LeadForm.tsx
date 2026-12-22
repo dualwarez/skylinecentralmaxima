@@ -5,7 +5,7 @@ import { UNIT_TYPES } from "./units";
 import { StageBadge } from "./LeadBadges";
 import { isManagerRole, roleShortLabels, type CrmRole } from "./utils";
 import {
-  LEAD_SOURCES, SOURCE_LABELS, addActivity, isValidPhone, label, lookupPhone, normalizePhone,
+  LEAD_SOURCES, SOURCE_LABELS, addActivity, isValidPhone, label, loadLead, lookupPhone, normalizePhone,
   type Lead, type LeadSource, type PhoneMatch, type StaffMember,
 } from "./leads";
 
@@ -62,7 +62,7 @@ export function LeadForm({ role, userId, staff, initialPhone = "", defaultSource
       name: name.trim(), phone: digits, source, source_detail: sourceDetail.trim() || null, requirement, budget: budget.trim() || null,
       location: location.trim() || null, notes: notes.trim() || null, owner_id: ownerId || null, created_by: userId,
       next_follow_up_at: source === "walk_in" ? null : new Date().toISOString(),
-    }).select().single();
+    }).select("id").single();
     if (insertError || !data) {
       setBusy(false);
       setError(insertError?.code === "23505" ? "This number was just added by someone else. Search it again." : insertError?.message ?? "Could not add the client.");
@@ -70,7 +70,9 @@ export function LeadForm({ role, userId, staff, initialPhone = "", defaultSource
     }
     try { await addActivity({ lead_id: data.id, kind: "created", notes: `${label(SOURCE_LABELS, source)}${sourceDetail.trim() ? ` · ${sourceDetail.trim()}` : ""}` }, userId); } catch { /* history is best effort */ }
     setBusy(false);
-    await onCreated(data);
+    const saved = await loadLead(data.id).catch(() => null);
+    if (!saved) { setError("The client was added. Refresh the page to see them."); return; }
+    await onCreated(saved);
   }
 
   return <form className="crm-lead-form crm-lead-grid crm-new-lead" onSubmit={event => void submit(event)}>

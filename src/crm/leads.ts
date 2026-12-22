@@ -1,6 +1,6 @@
 import type { Tables } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
-import type { CrmRole } from "./utils";
+import { hidesPhones, type CrmRole } from "./utils";
 
 export type Lead = Tables<"crm_leads">;
 export type LeadActivity = Tables<"crm_lead_activities">;
@@ -109,15 +109,18 @@ export function isValidPhone(value: string) {
 }
 
 export function formatPhone(phone: string) {
+  if (phone.includes("*")) return maskPhone(phone);
   return phone.length === 10 ? `${phone.slice(0, 5)} ${phone.slice(5)}` : phone;
 }
 
+/** Covers a number except its last 4 digits. */
 export function maskPhone(phone: string) {
-  return phone.length === 10 ? `${phone.slice(0, 2)}xxxxxx${phone.slice(8)}` : "xxxxxxxxxx";
+  return `•••••• ${phone.replace(/\D/g, "").slice(-4)}`;
 }
 
 /** Full number only for the lead's own people and managers. */
 export function canSeePhone(lead: Pick<Lead, "owner_id" | "closing_manager_id" | "created_by">, userId: string | undefined, role: CrmRole | null) {
+  if (hidesPhones(role)) return false;
   if (role === "admin" || role === "site_head" || role === "manager") return true;
   return !!userId && (lead.owner_id === userId || lead.closing_manager_id === userId || lead.created_by === userId);
 }
@@ -151,6 +154,77 @@ export function toLocalInput(date: Date) {
 
 export function fromLocalInput(value: string) {
   return value ? new Date(value).toISOString() : null;
+}
+
+// One-at-a-time calling ---------------------------------------------------------
+export const CALL_STATUSES = [
+  { value: "hot", label: "Hot", hint: "Wants to visit or buy soon" },
+  { value: "warm", label: "Warm", hint: "Interested, needs time" },
+  { value: "cold", label: "Cold", hint: "Not looking right now" },
+  { value: "follow_up", label: "Follow-up", hint: "Asked to call at a set time" },
+  { value: "visit", label: "Site visit fixed", hint: "Date and time agreed" },
+  { value: "not_answered", label: "Not answered", hint: "Rang, no reply" },
+  { value: "busy", label: "Busy", hint: "Line busy or call cut" },
+  { value: "switched_off", label: "Switched off", hint: "Or not reachable" },
+  { value: "lost", label: "Lost", hint: "Does not want it" },
+  { value: "invalid", label: "Invalid number", hint: "Wrong or not in use" },
+] as const;
+export type CallStatus = (typeof CALL_STATUSES)[number]["value"];
+export type ActiveCall = { lead_id: string; started_at: string };
+
+/** Moves a time into calling hours, 10 am to 7 pm. */
+export function withinCallingHours(date: Date) {
+  const next = new Date(date);
+  if (next.getHours() >= 19) { next.setDate(next.getDate() + 1); next.setHours(10, 30, 0, 0); }
+  else if (next.getHours() < 10) next.setHours(10, 30, 0, 0);
+  return next;
+}
+
+/** When to call again. Null where the caller must choose (follow-up) or nothing follows (lost, invalid). */
+export function nextCallTime(status: CallStatus, now = new Date()): Date | null {
+  const minutes = { busy: 30, not_answered: 120, switched_off: 240 }[status as string];
+  if (minutes) return withinCallingHours(new Date(now.getTime() + minutes * 60_000));
+  const days = { hot: 1, warm: 3, cold: 15 }[status as string];
+  if (!days) return null;
+  const next = new Date(now);
+  next.setDate(next.getDate() + days);
+  next.setHours(11, 0, 0, 0);
+  return next;
+}
+
+/** Why the feedback cannot be saved yet, or an empty string. */
+export function callProblem(values: { status: CallStatus | ""; followUp: string; visitAt: string; reason: string }, now = new Date()) {
+  if (!values.status) return "Choose how the call went.";
+  if (values.status === "lost") return values.reason ? "" : "Choose why the client was lost.";
+  if (values.status === "invalid") return "";
+  if (values.status === "visit") return !values.visitAt ? "Choose the visit date and time." : new Date(values.visitAt) <= now ? "The visit time has already passed." : "";
+  if (!values.followUp) return "Choose the follow-up date and time.";
+  return new Date(values.followUp).getTime() < now.getTime() - 60_000 ? "The follow-up time has already passed." : "";
+}
+
+const HEAT: Record<string, number> = { hot: 0, warm: 1, cold: 2 };
+/** Call order: promised follow-ups that are due (hot first), then never-called numbers, oldest first. */
+export function callQueue(leads: Lead[], now = new Date()) {
+  const open = leads.filter(lead => OPEN_STAGES.includes(lead.stage as LeadStage));
+  const due = open.filter(lead => lead.last_contacted_at && lead.next_follow_up_at && new Date(lead.next_follow_up_at) <= now)
+    .sort((a, b) => (HEAT[a.temperature ?? ""] ?? 3) - (HEAT[b.temperature ?? ""] ?? 3) || a.next_follow_up_at!.localeCompare(b.next_follow_up_at!));
+  const fresh = open.filter(lead => !lead.last_contacted_at).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const later = open.filter(lead => lead.last_contacted_at && lead.next_follow_up_at && new Date(lead.next_follow_up_at) > now)
+    .sort((a, b) => a.next_follow_up_at!.localeCompare(b.next_follow_up_at!));
+  return { due, fresh, later, next: [...due, ...fresh] };
+}
+
+/** Clients this login has to call. */
+export function callsOf(leads: Lead[], userId: string | undefined, role: CrmRole | null) {
+  if (role === "sourcing_manager") return leads.filter(lead => lead.owner_id === userId || lead.created_by === userId || lead.cp_id);
+  return leads.filter(lead => lead.owner_id === userId || (!lead.owner_id && lead.created_by === userId));
+}
+
+/** One client, with the number covered where this login may not see it. */
+export async function loadLead(id: string): Promise<Lead | null> {
+  const { data, error } = await supabase.rpc("crm_visible_leads").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data;
 }
 
 /** Default next follow-up for a call outcome. */

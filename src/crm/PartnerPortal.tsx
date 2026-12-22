@@ -9,7 +9,9 @@ import {
   BROKERAGE_STATE_LABELS, CHECK_LABELS, ISSUE_LABELS, TAG_STATE_LABELS, brokerageFor, cleanMobile, dedupeRows, formatLakh, formatRupees, parseSlabs, linesFromPieces, rowsFromTable, rowsFromText, parseIssues, tagDaysLeft, uploadIssues, wrongNumberReason,
   type CheckResult, type OfferSlab, type UploadIssue, type UploadRow,
 } from "./partners";
+import { AlertBell, HotBanner, usePartnerAlerts } from "./AlertBell";
 import "./crm.css";
+import "./skin.css";
 
 export type PartnerRow = Database["public"]["Functions"]["crm_cp_dashboard"]["Returns"][number];
 export type PartnerBooking = Database["public"]["Functions"]["crm_cp_bookings"]["Returns"][number];
@@ -436,6 +438,7 @@ function VisitDialog({ row, onClose, onSaved }: { row: PartnerRow; onClose: () =
 
 export function PartnerPortal({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const [tab, setTab] = useState<PortalTab>("dashboard");
+  const partnerAlerts = usePartnerAlerts(true);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [rows, setRows] = useState<PartnerRow[]>([]);
   const [bookings, setBookings] = useState<PartnerBooking[]>([]);
@@ -478,7 +481,7 @@ export function PartnerPortal({ onSignOut }: { onSignOut: () => Promise<void> })
     <header className="crm-header">
       <div className="crm-header-brand"><img src={IMG.skylineLogo} alt="Skyline" /><span><Handshake size={15} /> PARTNER PORTAL</span></div>
       <nav aria-label="Partner sections">{tabs.map(([key, text, Icon]) => <button key={key} className={tab === key ? "is-active" : ""} onClick={() => setTab(key)} title={text}><Icon size={17} /> <span>{text}</span></button>)}</nav>
-      <div className="crm-header-actions"><button onClick={() => void onSignOut()} title="Sign out"><LogOut size={18} /><span>Sign out</span></button></div>
+      <div className="crm-header-actions"><AlertBell state={partnerAlerts} /><button onClick={() => void onSignOut()} title="Sign out"><LogOut size={18} /><span>Sign out</span></button></div>
     </header>
     <div className="crm-content">
       <section className="crm-welcome"><div><p className="crm-eyebrow">SKYLINE CENTRAL MAXIMA · CHANNEL PARTNER</p>
@@ -489,6 +492,7 @@ export function PartnerPortal({ onSignOut }: { onSignOut: () => Promise<void> })
       {error && <p className="crm-form-error">{error}</p>}
       {loading ? <p className="crm-loading"><LoaderCircle className="crm-spin" size={18} /> Loading…</p>
         : tab === "dashboard" ? <>
+          <HotBanner state={partnerAlerts} />
           <section className="crm-stats cp-stats">
             <article><span>Numbers given</span><strong>{stats.given}</strong><small>{stats.active} tagged to you now</small></article>
             <article><span>Called</span><strong>{stats.called}</strong><small>By our team</small></article>

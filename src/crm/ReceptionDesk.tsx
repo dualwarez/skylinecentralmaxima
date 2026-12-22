@@ -77,14 +77,14 @@ export function ReceptionDesk({ data, role, userId, onOpen, onMessage }: Props) 
   }
 
   return <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">RECEPTION DESK</p><h1>Welcome every <em>visitor.</em></h1><p>Ask for the mobile number first. It shows straight away if the client is already registered and with whom.</p></div>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">RECEPTION DESK</p><h1>Reception</h1><p>Ask for the mobile number first. It shows straight away if the client is already registered and with whom.</p></div>
       <button className="crm-icon-button" onClick={() => void data.reload()} title="Refresh"><RefreshCw size={18} /></button></section>
     {data.error && <div className="crm-empty">{data.error}</div>}
 
     <section className="crm-svf-launch">
       <div>
         <p className="crm-eyebrow"><ClipboardPen size={13} /> SITE VISIT &amp; CLIENT PROFILING FORM</p>
-        <h2>Register every visit <em>beautifully.</em></h2>
+        <h2>Site visit form</h2>
         <p>Type the client's visit code and the booking details fill themselves. Walk-ins get a code when the form is saved.</p>
       </div>
       <div className="crm-svf-launch-actions">

@@ -71,7 +71,7 @@ export function CallQueue({ data, role, userId, onOpen, onAdd }: Props) {
   }
 
   return <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">CALLING DESK</p><h1>Who to call <em>now.</em></h1><p>Tap a number to call. After the call, fill the feedback and the next follow-up.</p></div>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">CALLING DESK</p><h1>Calls</h1><p>Tap a number to call. After the call, fill the feedback and the next follow-up.</p></div>
       <div className="crm-welcome-actions">
         {manager && <div className="crm-segmented">{([["mine", "My leads"], ["all", "Everyone"]] as const).map(([value, text]) => <button key={value} className={scope === value ? "is-active" : ""} onClick={() => setScope(value)}>{text}</button>)}</div>}
         <button className="crm-primary-button" onClick={onAdd}><Plus size={18} /> Add lead</button>

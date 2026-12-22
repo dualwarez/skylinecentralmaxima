@@ -184,6 +184,12 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_call_sessions: {
+        Row: { caller_id: string; dial_count: number; finished_at: string | null; id: string; last_dialed_at: string; lead_id: string; started_at: string; status: string | null }
+        Insert: { caller_id: string; dial_count?: number; finished_at?: string | null; id?: string; last_dialed_at?: string; lead_id: string; started_at?: string; status?: string | null }
+        Update: { caller_id?: string; dial_count?: number; finished_at?: string | null; id?: string; last_dialed_at?: string; lead_id?: string; started_at?: string; status?: string | null }
+        Relationships: []
+      }
       crm_channel_partners: {
         Row: {
           area: string | null
@@ -825,6 +831,14 @@ export type Database = {
         Args: { _follow_up: string | null; _note: string; _row_id: string; _temperature: string | null }
         Returns: undefined
       }
+      crm_visible_leads: { Args: never; Returns: Database["public"]["Tables"]["crm_leads"]["Row"][] }
+      crm_visible_units: { Args: never; Returns: Database["public"]["Tables"]["crm_units"]["Row"][] }
+      crm_visible_booking_events: { Args: never; Returns: Database["public"]["Tables"]["crm_booking_events"]["Row"][] }
+      crm_dial: { Args: { _lead_id: string }; Returns: Json }
+      crm_finish_call: { Args: { _follow_up: string | null; _reason: string | null; _remark: string; _status: string; _visit_at: string | null }; Returns: Json }
+      crm_claim_next: { Args: never; Returns: string | null }
+      crm_my_alerts: { Args: never; Returns: { alert_id: string; body: string | null; created_at: string; kind: string; lead_id: string | null; read_at: string | null; title: string }[] }
+      crm_read_alerts: { Args: never; Returns: undefined }
       crm_cp_log_upload: { Args: { _report: Json }; Returns: undefined }
       crm_cp_profile: {
         Args: never

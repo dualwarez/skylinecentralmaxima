@@ -24,7 +24,7 @@ export function BookingPanel({ lead, busy, onSaved }: { lead: Lead; busy: boolea
   useEffect(() => {
     let active = true;
     void Promise.all([
-      supabase.from("crm_units").select("id, tower, unit_number, unit_type, status, customer_phone").neq("status", "booked").order("tower").order("unit_number").limit(1000),
+      supabase.rpc("crm_visible_units").select("id, tower, unit_number, unit_type, status, customer_phone").neq("status", "booked").order("tower").order("unit_number").limit(1000),
       supabase.from("crm_bookings").select("*").eq("lead_id", lead.id).order("booked_on", { ascending: false }),
     ]).then(([unitRes, bookingRes]) => {
       if (!active) return;

@@ -11,12 +11,14 @@ describe("lead phone numbers", () => {
     expect(isValidPhone("1234567890")).toBe(false);
     expect(isValidPhone("98200")).toBe(false);
   });
-  it("masks all but the first two and last two digits", () => {
-    expect(maskPhone("9820012345")).toBe("98xxxxxx45");
+  it("covers all but the last four digits", () => {
+    expect(maskPhone("9820012345")).toBe("•••••• 2345");
+    expect(maskPhone("******2345")).toBe("•••••• 2345");
   });
-  it("shows the full number only to the client's own people and managers", () => {
+  it("never shows a full number to a tele caller or sourcing manager, even for their own client", () => {
     const lead = { owner_id: "a", closing_manager_id: "b", created_by: "c" };
-    expect(canSeePhone(lead, "a", "tele_caller")).toBe(true);
+    expect(canSeePhone(lead, "a", "tele_caller")).toBe(false);
+    expect(canSeePhone(lead, "a", "sourcing_manager")).toBe(false);
     expect(canSeePhone(lead, "b", "closing_manager")).toBe(true);
     expect(canSeePhone(lead, "z", "tele_caller")).toBe(false);
     expect(canSeePhone(lead, "z", "receptionist")).toBe(false);

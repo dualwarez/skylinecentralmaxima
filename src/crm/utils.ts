@@ -37,6 +37,11 @@ export function canWorkLeads(role: CrmRole | null) {
   return role !== null && role !== "viewer" && role !== "channel_partner" && role !== "developer";
 }
 
+/** Calls clients one at a time and never sees a full number in a list. */
+export function hidesPhones(role: CrmRole | null) {
+  return role === "tele_caller" || role === "sourcing_manager";
+}
+
 /** Registers channel partners and gives them logins. */
 export function canManagePartners(role: CrmRole | null) {
   return role === "admin" || role === "site_head" || role === "manager" || role === "sourcing_manager";

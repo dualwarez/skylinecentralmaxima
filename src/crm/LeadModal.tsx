@@ -3,7 +3,8 @@ import { BadgeCheck, CalendarPlus, Handshake, LoaderCircle, MessageCircle, Penci
 import { supabase } from "@/integrations/supabase/client";
 import { formatWhen, UNIT_TYPES } from "./units";
 import { StageBadge, TempBadge } from "./LeadBadges";
-import { canManageBookings, canWorkLeads, isManagerRole, roleShortLabels, type CrmRole } from "./utils";
+import { CallBox } from "./CallBox";
+import { canManageBookings, canWorkLeads, hidesPhones, isManagerRole, roleShortLabels, type CrmRole } from "./utils";
 import { BookingPanel } from "./LeadBooking";
 import { tagDaysLeft } from "./partners";
 import {
@@ -11,7 +12,7 @@ import {
   TEMPERATURES, TEMPERATURE_LABELS, VISIT_STATUS_LABELS, FUNDING, HEARD_FROM, OCCUPATIONS, PARKING, PURPOSES, TIMELINES, optionLabel,
   addActivity, canSeePhone, formatPhone, fromLocalInput, isValidPhone, label, maskPhone, normalizePhone, relativeDay, setLeadStage, staffName,
   suggestedFollowUp, toLocalInput,
-  type CallOutcome, type Lead, type LeadActivity, type LeadStage, type SiteVisit, type StaffMember,
+  type ActiveCall, type CallOutcome, type Lead, type LeadActivity, type LeadStage, type SiteVisit, type StaffMember,
 } from "./leads";
 
 type Panel = "call" | "visit" | "stage" | "edit" | "booking";
@@ -22,13 +23,14 @@ type Props = {
   role: CrmRole | null;
   userId: string | undefined;
   initialPanel?: Panel;
+  activeCall?: ActiveCall | null;
   onClose: () => void;
   onChanged: (message: string) => Promise<void>;
 };
 
 const STAGES_BEFORE_VISIT: LeadStage[] = ["new", "contacted", "interested"];
 
-export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "call", onClose, onChanged }: Props) {
+export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "call", activeCall = null, onClose, onChanged }: Props) {
   const [panel, setPanel] = useState<Panel>(initialPanel);
   const [history, setHistory] = useState<LeadActivity[]>([]);
   const [busy, setBusy] = useState(false);
@@ -37,6 +39,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
   const [formKey, setFormKey] = useState(0);
   const canWork = canWorkLeads(role);
   const canAssign = isManagerRole(role) || role === "receptionist";
+  const covered = hidesPhones(role);
   const showPhone = canSeePhone(lead, userId, role);
   const leadVisits = useMemo(() => visits.filter(visit => visit.lead_id === lead.id).sort((a, b) => b.scheduled_at.localeCompare(a.scheduled_at)), [visits, lead.id]);
 
@@ -77,7 +80,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
           <a className="crm-call-link" href={`tel:+91${lead.phone}`}><Phone size={16} /> {formatPhone(lead.phone)}</a>
           <a className="crm-wa-link" href={`https://wa.me/91${lead.phone}`} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp</a>
           {lead.alt_phone && <a className="crm-call-link is-alt" href={`tel:+91${lead.alt_phone}`}>Alt: {formatPhone(lead.alt_phone)}</a>}
-        </> : <span className="crm-masked" title="Only this client's own team and managers see the full number">{maskPhone(lead.phone)}</span>}
+        </> : <span className="crm-masked" title="The full number opens only in your phone's dialer">{maskPhone(lead.phone)}</span>}
       </div>
 
       <dl className="crm-lead-facts">
@@ -97,10 +100,11 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
 
       {canWork && <>
         <div className="crm-segmented crm-lead-tabs" role="tablist">
-          {([["call", "Log call", PhoneCall], ["visit", "Site visit", CalendarPlus], ["stage", "Stage", Tags], ["edit", "Edit", Pencil], ...(canManageBookings(role) ? [["booking", "Booking", BadgeCheck] as const] : [])] as const).map(([value, text, Icon]) =>
+          {([["call", covered ? "Call" : "Log call", PhoneCall], ["visit", "Site visit", CalendarPlus], ["stage", "Stage", Tags], ["edit", "Edit", Pencil], ...(canManageBookings(role) ? [["booking", "Booking", BadgeCheck] as const] : [])] as const).map(([value, text, Icon]) =>
             <button key={value} role="tab" aria-selected={panel === value} className={panel === value ? "is-active" : ""} onClick={() => { setPanel(value); setError(""); }}><Icon size={14} /> {text}</button>)}
         </div>
-        {panel === "call" && <CallForm key={formKey} lead={lead} busy={busy} onSubmit={values => run(() => saveCall(lead, values, userId!))} />}
+        {panel === "call" && covered && <CallBox lead={lead} activeCall={activeCall} otherName={activeCall && activeCall.lead_id !== lead.id ? "another client" : null} onDialled={() => onChanged("")} onSaved={message => run(async () => message)} />}
+        {panel === "call" && !covered && <CallForm key={formKey} lead={lead} busy={busy} onSubmit={values => run(() => saveCall(lead, values, userId!))} />}
         {panel === "visit" && <VisitForm key={formKey} lead={lead} staff={staff} canAssign={canAssign} busy={busy} onSubmit={values => run(() => bookVisit(lead, values, userId!))} />}
         {panel === "stage" && <StageForm key={formKey} lead={lead} busy={busy} onSubmit={values => run(async () => {
           await setLeadStage(lead, values.stage, userId!, {
@@ -111,7 +115,7 @@ export function LeadModal({ lead, visits, staff, role, userId, initialPanel = "c
           return `${lead.name} moved to ${STAGE_LABELS[values.stage]}.`;
         })} />}
         {panel === "booking" && <BookingPanel key={formKey} lead={lead} busy={busy} onSaved={message => run(async () => message)} />}
-        {panel === "edit" && <EditForm key={formKey} lead={lead} staff={staff} canAssign={canAssign} busy={busy} onSubmit={values => run(() => saveEdit(lead, values, staff, userId!))} />}
+        {panel === "edit" && <EditForm key={formKey} lead={lead} staff={staff} canAssign={canAssign} covered={covered} busy={busy} onSubmit={values => run(() => saveEdit(lead, values, staff, userId!))} />}
       </>}
       {error && <p className="crm-form-error" role="alert">{error}</p>}
 
@@ -269,7 +273,7 @@ function StageForm({ lead, busy, onSubmit }: { lead: Lead; busy: boolean; onSubm
 // Edit details and assignment ----------------------------------------------
 type EditValues = Pick<Lead, "name" | "email" | "budget" | "location" | "notes" | "source" | "source_detail" | "owner_id" | "closing_manager_id"> & { alt_phone: string; requirement: string[] };
 
-function EditForm({ lead, staff, canAssign, busy, onSubmit }: { lead: Lead; staff: StaffMember[]; canAssign: boolean; busy: boolean; onSubmit: (values: EditValues) => void }) {
+function EditForm({ lead, staff, canAssign, covered, busy, onSubmit }: { lead: Lead; staff: StaffMember[]; canAssign: boolean; covered: boolean; busy: boolean; onSubmit: (values: EditValues) => void }) {
   const [values, setValues] = useState<EditValues>({
     name: lead.name, email: lead.email, budget: lead.budget, location: lead.location, notes: lead.notes, source: lead.source, source_detail: lead.source_detail,
     owner_id: lead.owner_id, closing_manager_id: lead.closing_manager_id, alt_phone: lead.alt_phone ?? "", requirement: lead.requirement,
@@ -279,7 +283,7 @@ function EditForm({ lead, staff, canAssign, busy, onSubmit }: { lead: Lead; staf
   const managers = staff.filter(member => member.role === "closing_manager" || member.role === "sales" || member.role === "site_head");
   return <form className="crm-lead-form crm-lead-grid" onSubmit={event => { event.preventDefault(); onSubmit(values); }}>
     <label>Name<input required maxLength={100} value={values.name} onChange={event => set({ name: event.target.value })} /></label>
-    <label>Alternate phone<input inputMode="tel" maxLength={16} value={values.alt_phone} onChange={event => set({ alt_phone: event.target.value })} placeholder="Optional" /></label>
+    {!covered && <label>Alternate phone<input inputMode="tel" maxLength={16} value={values.alt_phone} onChange={event => set({ alt_phone: event.target.value })} placeholder="Optional" /></label>}
     <fieldset className="crm-choice-row is-wide"><legend>Wants</legend>{UNIT_TYPES.map(type => <label key={type} className={`crm-choice${values.requirement.includes(type) ? " is-checked" : ""}`}>
       <input type="checkbox" checked={values.requirement.includes(type)} onChange={() => set({ requirement: values.requirement.includes(type) ? values.requirement.filter(item => item !== type) : [...values.requirement, type] })} />{type}
     </label>)}</fieldset>
@@ -298,10 +302,12 @@ function EditForm({ lead, staff, canAssign, busy, onSubmit }: { lead: Lead; staf
 }
 
 async function saveEdit(lead: Lead, values: EditValues, staff: StaffMember[], userId: string) {
+  // A covered number is never written back.
+  const keepAlt = values.alt_phone.includes("*") || values.alt_phone === (lead.alt_phone ?? "");
   const altPhone = values.alt_phone.trim() ? normalizePhone(values.alt_phone) : null;
-  if (altPhone && !isValidPhone(altPhone)) throw new Error("Alternate phone must be a 10-digit mobile number.");
+  if (!keepAlt && altPhone && !isValidPhone(altPhone)) throw new Error("Alternate phone must be a 10-digit mobile number.");
   const { error } = await supabase.from("crm_leads").update({
-    name: values.name.trim(), alt_phone: altPhone, email: values.email, budget: values.budget, location: values.location, notes: values.notes,
+    name: values.name.trim(), ...(keepAlt ? {} : { alt_phone: altPhone }), email: values.email, budget: values.budget, location: values.location, notes: values.notes,
     source: values.source, source_detail: values.source_detail, requirement: values.requirement, owner_id: values.owner_id, closing_manager_id: values.closing_manager_id,
   }).eq("id", lead.id);
   if (error) throw error;

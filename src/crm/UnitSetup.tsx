@@ -63,7 +63,7 @@ export function UnitSetupPanel({ units, onSaved }: { units: Unit[]; onSaved: () 
   }
 
   return <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">ADMIN · UNIT SETUP</p><h1>Set each flat <em>once.</em></h1><p>Pick the type, usable carpet area and layout for each flat position. It applies to that flat on every floor. Single units can still be changed from their popup.</p></div></section>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">ADMIN · UNIT SETUP</p><h1>Unit setup</h1><p>Pick the type, usable carpet area and layout for each flat position. It applies to that flat on every floor. Single units can still be changed from their popup.</p></div></section>
     <section className="crm-stats crm-stats-2" aria-label="Setup progress">
       <article><span>Units with details</span><strong>{units.length - missing}</strong><small>of {units.length} units</small></article>
       <article className={missing ? "is-blocked" : "is-available"}><span>Still missing</span><strong>{missing}</strong><small>type or carpet area not set</small></article>

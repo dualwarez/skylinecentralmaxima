@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, BarChart3, Flame, Lock, RefreshCw, UserX, Users } from "lucide-react";
 import { StageBadge } from "./LeadBadges";
 import { isBlockExpired, unitStatus, type Unit } from "./units";
@@ -24,6 +25,15 @@ const REACHED_VISIT: LeadStage[] = ["visited", "negotiation", "blocked", "sold"]
 export function Dashboard({ title, data, units, onOpen, onOpenUnit }: Props) {
   const from = startOfToday().getTime();
   const to = endOfToday().getTime();
+  // Numbers opened in the dialer today, to compare with the calls that got feedback.
+  const [dialled, setDialled] = useState<Map<string, number>>(new Map());
+  useEffect(() => {
+    void supabase.from("crm_call_sessions").select("caller_id").gte("started_at", new Date(from).toISOString()).limit(5000).then(({ data: rows }) => {
+      const counts = new Map<string, number>();
+      for (const row of rows ?? []) counts.set(row.caller_id, (counts.get(row.caller_id) ?? 0) + 1);
+      setDialled(counts);
+    });
+  }, [from, data.recent]);
   const today = useMemo(() => {
     const isToday = (iso: string | null) => { if (!iso) return false; const at = new Date(iso).getTime(); return at >= from && at < to; };
     const calls = data.recent.filter(item => item.kind === "call" && isToday(item.created_at));
@@ -91,7 +101,7 @@ export function Dashboard({ title, data, units, onOpen, onOpenUnit }: Props) {
   }
 
   return <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">{title}</p><h1>The whole site, <em>at a glance.</em></h1><p>Today's numbers, the sales funnel, the team, and what needs your attention.</p></div>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">{title}</p><h1>Site dashboard</h1><p>Today's numbers, the sales funnel, the team, and what needs your attention.</p></div>
       <button className="crm-icon-button" onClick={() => void data.reload()} title="Refresh"><RefreshCw size={18} /></button></section>
     {data.error && <div className="crm-empty">{data.error}</div>}
     <section className="crm-stats crm-stats-4" aria-label="Today">
@@ -130,8 +140,8 @@ export function Dashboard({ title, data, units, onOpen, onOpenUnit }: Props) {
     <section className="crm-inventory">
       <div className="crm-inventory-top"><div><h2><Users size={20} /> Team</h2><p>Calls from the call log · visits and sales in the last 30 days</p></div></div>
       {!team.length ? <div className="crm-empty">No team logins yet. Add them in Team.</div> : <table className="crm-mini-table crm-team-table">
-        <thead><tr><th>Name</th><th>Designation</th><th>Calls today</th><th>Calls 7 days</th><th>Open clients</th><th>Overdue</th><th>Visits done</th><th>Sold</th></tr></thead>
-        <tbody>{team.map(row => <tr key={row.member.id}><th scope="row">{row.member.username}</th><td>{row.member.role ? roleShortLabels[row.member.role] : "—"}</td><td>{row.callsToday}</td><td>{row.callsWeek}</td><td>{row.open}</td><td className={row.overdue ? "is-overdue" : ""}>{row.overdue}</td><td>{row.visits}</td><td>{row.sold}</td></tr>)}</tbody>
+        <thead><tr><th>Name</th><th>Designation</th><th>Numbers opened today</th><th>Calls today</th><th>Calls 7 days</th><th>Open clients</th><th>Overdue</th><th>Visits done</th><th>Sold</th></tr></thead>
+        <tbody>{team.map(row => <tr key={row.member.id}><th scope="row">{row.member.username}</th><td>{row.member.role ? roleShortLabels[row.member.role] : "—"}</td><td>{dialled.get(row.member.id) ?? 0}</td><td>{row.callsToday}</td><td>{row.callsWeek}</td><td>{row.open}</td><td className={row.overdue ? "is-overdue" : ""}>{row.overdue}</td><td>{row.visits}</td><td>{row.sold}</td></tr>)}</tbody>
       </table>}
     </section>
     <p className="crm-inventory-note">Stages: {LEAD_STAGES.map(stage => STAGE_LABELS[stage]).join(" → ")}.</p>

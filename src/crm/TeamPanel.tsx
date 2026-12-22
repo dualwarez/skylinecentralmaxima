@@ -27,7 +27,7 @@ export function TeamPanel({ employees, loading, error, currentUserId, onChanged,
   }, [employees, roleFilter, search]);
 
   return <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">TEAM &amp; LOGINS</p><h1>One login <em>for each person.</em></h1><p>Create a login, send it on WhatsApp, and that person opens their own dashboard.</p></div>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">TEAM &amp; LOGINS</p><h1>Team and logins</h1><p>Create a login, send it on WhatsApp, and that person opens their own dashboard.</p></div>
       <div className="crm-welcome-actions">
         <Link className="crm-projection-link" to="/skyline-projection">Open Projection</Link>
         <button className="crm-icon-button" onClick={() => void onChanged()} title="Refresh"><RefreshCw size={17} /></button>

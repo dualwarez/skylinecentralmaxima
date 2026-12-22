@@ -83,7 +83,7 @@ export function DeveloperDashboard({ name, onSignOut }: { name?: string; onSignO
   }
 
   const content = <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">DEVELOPER DASHBOARD</p><h1>Your project, <em>sold unit by unit.</em></h1><p>Live inventory, bookings, collections and site visits from the sales office.</p></div>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">DEVELOPER DASHBOARD</p><h1>Project sales</h1><p>Live inventory, bookings, collections and site visits from the sales office.</p></div>
       <button className="crm-icon-button" onClick={() => void load()} title="Refresh"><RefreshCw size={18} /></button></section>
     {error && <p className="crm-form-error" role="alert">{error}</p>}
     {!data ? (loading ? <p className="crm-loading"><LoaderCircle className="crm-spin" size={18} /> Loading…</p> : null) : <>

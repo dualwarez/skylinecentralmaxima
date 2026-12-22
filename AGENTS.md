@@ -30,3 +30,5 @@
 
 - Developer logins (the builder) are not staff: they read no CRM table directly and only call `crm_developer_dashboard()`, which must never return client names, phones, partner names or brokerage.
 - Do not call the Lovable AI gateway from the CRM; it spends the owner's credits.
+- Tele Callers and Sourcing Managers must never receive a full client number in a list. Read `crm_leads`, `crm_units` and `crm_booking_events` only through `crm_visible_leads()`, `crm_visible_units()` and `crm_visible_booking_events()`; a number is released one at a time by `crm_dial()` and the next only after `crm_finish_call()`.
+- CRM look: `src/crm/skin.css` loads after `crm.css`. One sans family, ruled ledgers, no eyebrow labels, no italic accent words, no coloured card tops. React Bits code lives in `src/components/reactbits` with its licence.

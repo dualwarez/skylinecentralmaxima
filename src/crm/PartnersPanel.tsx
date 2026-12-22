@@ -81,7 +81,7 @@ export function PartnersPanel({ role, userId, staff, leadNames, onMessage }: Pro
   }, [partners, bookings, counts, scope, userId]);
 
   return <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">CHANNEL PARTNERS</p><h1>Partners who <em>bring buyers.</em></h1>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">CHANNEL PARTNERS</p><h1>Channel partners</h1>
       <p>Register a partner, give them a login, and follow every number they share, from first call to brokerage.</p></div>
       <div className="crm-welcome-actions"><button className="crm-icon-button" onClick={() => void load()} title="Refresh"><RefreshCw size={17} /></button>
         <button className="crm-primary-button" onClick={() => setAdding(true)}><Plus size={18} /> Add partner</button></div></section>

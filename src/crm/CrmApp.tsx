@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Building, Building2, CalendarDays, Check, CheckCircle2, ConciergeBell, Eye, Gauge, Handshake, HardHat, History, LayoutGrid, LoaderCircle, Lock, LogOut, PhoneCall, Presentation, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, UserRound, Users, X, type LucideIcon } from "lucide-react";
+import { Building, Building2, CalendarDays, Check, CheckCircle2, ConciergeBell, Ellipsis, Eye, Gauge, Handshake, HardHat, History, LayoutGrid, LoaderCircle, Lock, LogOut, PhoneCall, PhoneIncoming, Presentation, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { IMG } from "@/deck/data";
 import { useCrmAuth } from "./auth";
 import { listEmployees } from "./admin.functions";
-import { canManagePartners, canWorkLeads, errorText, isManagerRole, roleLabels, roleShortLabels, type CrmRole } from "./utils";
+import { callsOf } from "./leads";
+import { canManagePartners, canWorkLeads, errorText, hidesPhones, isManagerRole, roleLabels, roleShortLabels, type CrmRole } from "./utils";
+import { AlertBell, HotBanner, usePartnerAlerts } from "./AlertBell";
+import { CallDesk } from "./CallDesk";
 import { CallQueue } from "./CallQueue";
 import { Dashboard } from "./Dashboard";
 import { DeveloperDashboard } from "./DeveloperDashboard";
+import { useFollowUpAlerts } from "./followUpAlerts";
 import { LeadForm } from "./LeadForm";
 import { LeadModal } from "./LeadModal";
 import { LeadsPanel } from "./LeadsPanel";
@@ -17,6 +21,7 @@ import { MyDay } from "./MyDay";
 import { PartnerPortal } from "./PartnerPortal";
 import { PartnersPanel } from "./PartnersPanel";
 import { ReceptionDesk } from "./ReceptionDesk";
+import { SkylineStrip } from "./SkylineStrip";
 import { SourcingHome } from "./SourcingHome";
 import { TeamPanel, type Employee } from "./TeamPanel";
 import { useLeadData } from "./useLeadData";
@@ -28,6 +33,7 @@ import {
   type BookingEvent, type StatusCounts, type Unit, type UnitStatus,
 } from "./units";
 import "./crm.css";
+import "./skin.css";
 
 type CrmTab = "dashboard" | "calls" | "reception" | "myday" | "leads" | "units" | "activity" | "partners" | "sourcing" | "developer" | "setup" | "team";
 type LeadPanel = "call" | "visit";
@@ -53,7 +59,7 @@ function tabsForRole(role: CrmRole | null): CrmTab[] {
     case "admin": return ["dashboard", "calls", "reception", "leads", "partners", "units", "activity", "setup", "team"];
     case "site_head": case "manager": return ["dashboard", "leads", "calls", "reception", "partners", "units", "activity", "developer"];
     case "closing_manager": case "sales": return ["myday", "leads", "units", "activity"];
-    case "sourcing_manager": return ["sourcing", "partners", "leads", "calls", "units"];
+    case "sourcing_manager": return ["sourcing", "calls", "partners", "leads", "units"];
     case "tele_caller": return ["calls", "leads", "units"];
     case "receptionist": return ["reception", "leads", "units"];
     case "developer": return ["developer"];
@@ -91,7 +97,12 @@ export function CrmApp() {
   const [employeesError, setEmployeesError] = useState("");
   const [tab, setTab] = useState<CrmTab>("units");
   const tabs = useMemo(() => tabsForRole(role), [role]);
-  const leadData = useLeadData(canWorkLeads(role));
+  const leadData = useLeadData(canWorkLeads(role), user?.id);
+  const covered = hidesPhones(role);
+  const myCalls = useMemo(() => callsOf(leadData.leads, user?.id, role), [leadData.leads, user?.id, role]);
+  const followUps = useFollowUpAlerts(myCalls, covered && !leadData.loading);
+  const partnerAlerts = usePartnerAlerts(role === "sourcing_manager");
+  const [moreOpen, setMoreOpen] = useState(false);
   const [leadId, setLeadId] = useState<string | null>(null);
   const [leadPanel, setLeadPanel] = useState<LeadPanel>("call");
   const [addingLead, setAddingLead] = useState(false);
@@ -105,7 +116,7 @@ export function CrmApp() {
   const [view, setView] = useState<UnitView>("cards");
 
   const loadUnits = useCallback(async () => {
-    const { data, error } = await supabase.from("crm_units").select("*").order("tower").order("floor").order("unit_number").limit(1000);
+    const { data, error } = await supabase.rpc("crm_visible_units").order("tower").order("floor").order("unit_number").limit(1000);
     if (error) setMessage(error.message);
     else setUnits(data ?? []);
     setLoading(false);
@@ -141,7 +152,7 @@ export function CrmApp() {
     setLeadId(id);
   }, [leadData.leads]);
   const closeLead = useCallback(() => setLeadId(null), []);
-  const afterLeadChange = useCallback(async (text: string) => { setMessage(text); await leadData.reload(); }, [leadData]);
+  const afterLeadChange = useCallback(async (text: string) => { if (text) setMessage(text); await leadData.reload(); }, [leadData]);
   const openUnitById = useCallback((id: string) => { setMessage(""); setSelectedId(id); }, []);
   const totals = useMemo(() => countStatuses(units), [units]);
   const leadNames = useMemo(() => new Map(leadData.leads.map(lead => [lead.id, lead.name])), [leadData.leads]);
@@ -202,15 +213,22 @@ export function CrmApp() {
     <header className="crm-header">
       <div className="crm-header-brand"><img src={IMG.skylineLogo} alt="Skyline" /><span><Building2 size={15} /> CENTRAL MAXIMA CRM</span></div>
       <nav aria-label="CRM sections">
-        {tabs.map(item => { const { label: text, icon: Icon } = TAB_INFO[item]; return <button key={item} className={tab === item ? "is-active" : ""} onClick={() => setTab(item)} title={text}><Icon size={17} /> <span>{text}</span></button>; })}
+        {tabs.map((item, index) => { const { label: text, icon: Icon } = TAB_INFO[item]; return <button key={item} className={`${tab === item ? "is-active" : ""}${tabs.length > 5 && index > 3 ? " is-extra" : ""}${moreOpen ? " is-open" : ""}`} onClick={() => { setTab(item); setMoreOpen(false); }} title={text}><Icon size={17} /> <span>{text}</span>{item === "calls" && covered && followUps.due.length > 0 && <b className="nav-count">{followUps.due.length}</b>}</button>; })}
+        {tabs.length > 5 && <button className={`nav-more${tabs.indexOf(tab) > 3 ? " is-active" : ""}`} onClick={() => setMoreOpen(open => !open)} aria-expanded={moreOpen}><Ellipsis size={17} /> <span>More</span></button>}
       </nav>
       <div className="crm-header-actions">
+        {role === "sourcing_manager" && <AlertBell state={partnerAlerts} onOpen={openLead} />}
         {name && ownRole && tabs.length < 8 && <span className="crm-me" title={roleLabels[ownRole]}><b>{name}</b><small>{roleShortLabels[ownRole]}</small></span>}
         <Link to="/presentation" title="Open presentation"><Presentation size={18} /><span>Presentation</span></Link>
         <button onClick={() => void signOut()} title="Sign out"><LogOut size={18} /><span>Sign out</span></button>
       </div>
     </header>
     {preview && ownRole === "admin" && <div className="crm-preview-bar" role="status"><Eye size={16} /><span>Previewing the <b>{roleShortLabels[preview]}</b> screens. You are still admin: you see all data, and anything you save is real.</span><button className="crm-secondary-button" onClick={() => { homeFor.current = "admin"; setPreview(null); setTab("team"); }}>Exit preview</button></div>}
+
+    {followUps.ringing && <div className="ring-bar" role="alert"><PhoneIncoming size={20} /><span><b>{followUps.ringing.name}</b> is waiting for your call. The follow-up time is now.</span>
+      <button onClick={() => { setTab("calls"); followUps.dismiss(); }}>Go to calls</button><button className="ring-close" onClick={followUps.dismiss} aria-label="Dismiss"><X size={16} /></button></div>}
+    {tab === "sourcing" && partnerAlerts.unread.length > 0 && <div className="crm-content hot-wrap"><HotBanner state={partnerAlerts} onOpen={openLead} /></div>}
+    {(tab === "units" || tab === "dashboard") && <SkylineStrip units={units} />}
 
     {tab === "units" ? <div className="crm-content">
       <section className="crm-welcome"><div><p className="crm-eyebrow">UNIT BOOKING WORKSPACE</p><h1>Welcome, <em>{name || "Team"}.</em></h1><p>Tick the client's requirement, click a unit to show its layout, then block or sell it.</p></div><span className="crm-role-badge"><ShieldCheck size={16} /> {role ? roleLabels[role] : "Loading role…"}</span></section>
@@ -257,6 +275,7 @@ export function CrmApp() {
       </section>
     </div>
       : tab === "dashboard" ? <Dashboard title={role === "admin" ? "ADMIN DASHBOARD" : "SITE HEAD DASHBOARD"} data={leadData} units={units} onOpen={openLead} onOpenUnit={openUnitById} />
+      : tab === "calls" && covered ? <CallDesk data={leadData} role={role} userId={user?.id} alerts={followUps} onOpen={openLead} onAdd={() => setAddingLead(true)} onMessage={setMessage} />
       : tab === "calls" ? <CallQueue data={leadData} role={role} userId={user?.id} onOpen={openLead} onAdd={() => setAddingLead(true)} />
       : tab === "reception" ? <ReceptionDesk data={leadData} role={role} userId={user?.id} onOpen={openLead} onMessage={setMessage} />
       : tab === "myday" ? <MyDay data={leadData} units={units} userId={user?.id} onOpen={openLead} onOpenUnit={openUnitById} onMessage={setMessage} />
@@ -278,7 +297,7 @@ export function CrmApp() {
       </div>
     </div>}
 
-    {selectedLead && <LeadModal key={selectedLead.id} lead={selectedLead} visits={leadData.visits} staff={leadData.staff} role={role} userId={user?.id} initialPanel={leadPanel} onClose={closeLead} onChanged={afterLeadChange} />}
+    {selectedLead && <LeadModal key={selectedLead.id} lead={selectedLead} visits={leadData.visits} staff={leadData.staff} role={role} userId={user?.id} initialPanel={leadPanel} activeCall={leadData.activeCall} onClose={closeLead} onChanged={afterLeadChange} />}
 
     {selected && <UnitModal key={selected.id} unit={selected} role={role} userId={user?.id} onClose={closeUnit} onChanged={afterUnitChange} />}
   </main>;
@@ -292,7 +311,7 @@ function ActivityPanel({ currentUserId }: { currentUserId: string | undefined })
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error: loadError } = await supabase.from("crm_booking_events").select("*").order("created_at", { ascending: false }).limit(200);
+    const { data, error: loadError } = await supabase.rpc("crm_visible_booking_events").order("created_at", { ascending: false }).limit(200);
     if (loadError) setError(HISTORY_UNAVAILABLE);
     else { setError(""); setEvents(data ?? []); }
     setLoading(false);
@@ -303,7 +322,7 @@ function ActivityPanel({ currentUserId }: { currentUserId: string | undefined })
   const shown = filter === "all" ? events : events.filter(event => event.action === filter);
 
   return <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">BOOKING HISTORY</p><h1>Every change, <em>on record.</em></h1><p>Who blocked, sold or released which unit, and when. History cannot be edited.</p></div></section>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">BOOKING HISTORY</p><h1>Booking history</h1><p>Who blocked, sold or released which unit, and when. History cannot be edited.</p></div></section>
     <section className="crm-inventory">
       <div className="crm-inventory-top"><div><h2>Recent activity</h2><p>{loading ? "Loading…" : `Latest ${shown.length} ${shown.length === 1 ? "change" : "changes"}`}</p></div><button className="crm-icon-button" onClick={() => void load()} title="Refresh activity"><RefreshCw size={18} /></button></div>
       <div className="crm-filters">

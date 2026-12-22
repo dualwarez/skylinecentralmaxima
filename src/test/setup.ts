@@ -18,3 +18,7 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// jsdom has no IntersectionObserver; the React Bits card uses one.
+class NoIntersectionObserver { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } }
+globalThis.IntersectionObserver ??= NoIntersectionObserver as unknown as typeof IntersectionObserver;

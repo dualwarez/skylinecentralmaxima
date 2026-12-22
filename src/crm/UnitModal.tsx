@@ -1,3 +1,4 @@
+import { maskPhone } from "./leads";
 import { useEffect, useMemo, useState } from "react";
 import { BadgeCheck, CalendarClock, LoaderCircle, Lock, LockOpen, Maximize2, Pencil, Undo2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,7 +42,7 @@ export function UnitModal({ unit, role, userId, onClose, onChanged }: Props) {
 
   useEffect(() => {
     let active = true;
-    void supabase.from("crm_booking_events").select("*").eq("unit_id", unit.id).order("created_at", { ascending: false }).limit(10)
+    void supabase.rpc("crm_visible_booking_events").eq("unit_id", unit.id).order("created_at", { ascending: false }).limit(10)
       .then(({ data }) => { if (active) setHistory(data ?? []); });
     return () => { active = false; };
   }, [unit.id]);
@@ -136,7 +137,7 @@ export function UnitModal({ unit, role, userId, onClose, onChanged }: Props) {
 
       {status !== "available" && <dl className="crm-booking-details">
         <div><dt>Client</dt><dd>{unit.customer_name || "Not added"}</dd></div>
-        <div><dt>Phone</dt><dd>{unit.customer_phone ? <a href={`tel:${unit.customer_phone.replace(/[\s-]/g, "")}`}>{unit.customer_phone}</a> : "Not added"}</dd></div>
+        <div><dt>Phone</dt><dd>{unit.customer_phone?.includes("*") ? maskPhone(unit.customer_phone) : unit.customer_phone ? <a href={`tel:${unit.customer_phone.replace(/[\s-]/g, "")}`}>{unit.customer_phone}</a> : "Not added"}</dd></div>
         <div><dt>{status === "booked" ? "Sold on" : "Blocked on"}</dt><dd>{(status === "booked" ? unit.booked_at : unit.blocked_at) ? formatWhen((status === "booked" ? unit.booked_at : unit.blocked_at)!) : "—"}</dd></div>
         <div><dt>{status === "booked" ? "Sold by" : "Blocked by"}</dt><dd>{lastBy}</dd></div>
         {status === "blocked" && <div><dt>Block until</dt><dd className={expired ? "is-expired" : ""}>{unit.block_until ? `${formatDate(unit.block_until)}${expired ? " · expired" : ""}` : "No end date"}</dd></div>}

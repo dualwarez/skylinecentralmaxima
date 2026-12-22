@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlarmClock, CalendarClock, Handshake, IndianRupee, KeyRound, LoaderCircle, RefreshCw, UserRound } from "lucide-react";
+import { AlarmClock, CalendarClock, Flame, Handshake, IndianRupee, KeyRound, LoaderCircle, RefreshCw, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { StageBadge, TempBadge } from "./LeadBadges";
 import { OPEN_STAGES, endOfToday, formatPhone, relativeDay, startOfToday, type LeadStage } from "./leads";
@@ -67,6 +67,7 @@ export function SourcingHome({ data, userId, showAll, onOpen, onPartners }: Prop
       monthValue: monthBookings.reduce((sum, booking) => sum + Number(booking.agreement_value), 0),
       ready: myBookings.filter(booking => booking.brokerage_status !== "released" && Number(booking.agreement_value) > 0 && Number(booking.payment_received) >= Number(booking.agreement_value) * RELEASE_SHARE),
       expiring: leads.filter(lead => { const days = tagDaysLeft(lead.cp_tag_until); return OPEN_STAGES.includes(lead.stage as LeadStage) && days !== null && days > 0 && days <= EXPIRY_DAYS; }).sort((a, b) => (a.cp_tag_until ?? "").localeCompare(b.cp_tag_until ?? "")),
+      hot: leads.filter(lead => lead.temperature === "hot" && OPEN_STAGES.includes(lead.stage as LeadStage)).sort((a, b) => (b.last_contacted_at ?? "").localeCompare(a.last_contacted_at ?? "")),
       noLogin: partners.filter(partner => !partner.user_id),
       quiet: quietPartners(partners, mySubs),
     };
@@ -85,7 +86,7 @@ export function SourcingHome({ data, userId, showAll, onOpen, onPartners }: Prop
   }
 
   return <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">SOURCING DASHBOARD</p><h1>Your partners, <em>moving forward.</em></h1><p>Who is visiting, who needs a call, and what your partners have booked.</p></div>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">SOURCING DASHBOARD</p><h1>My partners</h1><p>Who is visiting, who needs a call, and what your partners have booked.</p></div>
       <div className="crm-welcome-actions"><button className="crm-icon-button" onClick={() => { void load(); void data.reload(); }} title="Refresh"><RefreshCw size={18} /></button><button className="crm-primary-button" onClick={onPartners}><Handshake size={17} /> Open partners</button></div></section>
     {(error || data.error) && <p className="crm-form-error" role="alert">{error || data.error}</p>}
     <section className="crm-stats crm-stats-4" aria-label="Summary">
@@ -95,6 +96,8 @@ export function SourcingHome({ data, userId, showAll, onOpen, onPartners }: Prop
       <article className="is-booked"><span>Booked this month</span><strong className="cp-money">{formatLakh(view.monthValue)}</strong><small>{view.monthBookings} {view.monthBookings === 1 ? "booking" : "bookings"} · {view.ready.length} brokerage ready</small></article>
     </section>
     {loading ? <p className="crm-loading"><LoaderCircle className="crm-spin" size={18} /> Loading…</p> : <div className="crm-queue-grid">
+      <section className="crm-queue-section is-hot"><header><Flame size={17} /><h3>Hot partner clients</h3><span>{view.hot.length}</span></header>
+        {!view.hot.length ? <p className="crm-history-note">When a partner's client turns hot, they show up here.</p> : <ul>{view.hot.slice(0, 40).map(lead => <li key={lead.id} className="crm-queue-row"><button className="crm-queue-main" onClick={() => onOpen(lead.id)}><strong>{lead.name}</strong><span className="crm-queue-meta"><StageBadge stage={lead.stage} /><small>{view.byId.get(lead.cp_id ?? "")?.firm_name}</small></span></button><span className="crm-queue-due">{lead.next_follow_up_at ? relativeDay(lead.next_follow_up_at) : "No follow-up set"}</span></li>)}</ul>}</section>
       <section className="crm-queue-section is-today"><header><UserRound size={17} /><h3>Partner clients visiting</h3><span>{view.visitsToday.length + view.visitsNext.length}</span></header>
         {view.visitsToday.length + view.visitsNext.length === 0 ? <p className="crm-history-note">No visits booked by partner clients.</p> : <ul>{[...view.visitsToday, ...view.visitsNext].map(visitRow)}</ul>}</section>
       <section className="crm-queue-section is-overdue"><header><AlarmClock size={17} /><h3>Partner tag ending in {EXPIRY_DAYS} days</h3><span>{view.expiring.length}</span></header>
