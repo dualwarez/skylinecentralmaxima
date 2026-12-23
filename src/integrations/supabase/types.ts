@@ -843,6 +843,20 @@ export type Database = {
       crm_dial: { Args: { _lead_id: string }; Returns: Json }
       crm_finish_call: { Args: { _follow_up: string | null; _reason: string | null; _remark: string; _status: string; _visit_at: string | null }; Returns: Json }
       crm_claim_next: { Args: never; Returns: string | null }
+      crm_is_closer: { Args: { _user_id: string }; Returns: boolean }
+      crm_closing_clients: {
+        Args: never
+        Returns: {
+          lead_id: string; name: string; phone: string; mine: boolean; closing_manager_id: string | null; closing_manager: string | null
+          temperature: string | null; stage: string; requirement: string[] | null; budget: string | null; location: string | null; source: string
+          visit_at: string | null; visit_code: string | null; caller: string | null; last_call_at: string | null; last_remark: string | null; next_follow_up_at: string | null
+        }[]
+      }
+      crm_take_client: { Args: { _lead_id: string }; Returns: string }
+      crm_team_details: {
+        Args: never
+        Returns: { id: string; username: string; full_name: string | null; mobile: string | null; role: string | null; active: boolean; created_at: string; last_sign_in_at: string | null; partners: number; partner_numbers: number }[]
+      }
       crm_my_alerts: { Args: never; Returns: { alert_id: string; body: string | null; created_at: string; kind: string; lead_id: string | null; read_at: string | null; title: string }[] }
       crm_read_alerts: { Args: never; Returns: undefined }
       crm_cp_log_upload: { Args: { _report: Json }; Returns: undefined }

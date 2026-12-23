@@ -21,6 +21,7 @@ import { MyDay } from "./MyDay";
 import { PartnerPortal } from "./PartnerPortal";
 import { PartnersPanel } from "./PartnersPanel";
 import { ProjectHelp } from "./ProjectHelp";
+import { PersonSheet, TeamOverview, useTeamDetails } from "./TeamOverview";
 import { ReceptionDesk } from "./ReceptionDesk";
 import { SkylineStrip } from "./SkylineStrip";
 import { SourcingHome } from "./SourcingHome";
@@ -59,7 +60,7 @@ const TAB_INFO: Record<CrmTab, { label: string; icon: LucideIcon }> = {
 function tabsForRole(role: CrmRole | null): CrmTab[] {
   switch (role) {
     case "admin": return ["dashboard", "calls", "reception", "leads", "partners", "units", "activity", "setup", "team", "help"];
-    case "site_head": case "manager": return ["dashboard", "leads", "calls", "reception", "partners", "units", "activity", "developer", "help"];
+    case "site_head": case "manager": return ["dashboard", "team", "leads", "calls", "reception", "partners", "units", "activity", "help"];
     case "closing_manager": case "sales": return ["myday", "leads", "units", "activity"];
     case "sourcing_manager": return ["sourcing", "calls", "partners", "leads", "units"];
     case "tele_caller": return ["calls", "help", "leads"];
@@ -103,7 +104,11 @@ export function CrmApp() {
   const covered = hidesPhones(role);
   const myCalls = useMemo(() => callsOf(leadData.leads, user?.id, role), [leadData.leads, user?.id, role]);
   const followUps = useFollowUpAlerts(myCalls, covered && !leadData.loading);
-  const partnerAlerts = usePartnerAlerts(role === "sourcing_manager");
+  const closes = role === "closing_manager" || role === "sales";
+  const team = useTeamDetails(isManagerRole(role));
+  const [personId, setPersonId] = useState<string | null>(null);
+  const person = team.members.find(member => member.id === personId) ?? null;
+  const partnerAlerts = usePartnerAlerts(role === "sourcing_manager" || closes);
   const [moreOpen, setMoreOpen] = useState(false);
   const [leadId, setLeadId] = useState<string | null>(null);
   const [leadPanel, setLeadPanel] = useState<LeadPanel>("call");
@@ -155,6 +160,8 @@ export function CrmApp() {
     setLeadPanel(panel);
     setLeadId(id);
   }, [leadData.leads]);
+  // A client nobody has taken yet is only on the Closing Manager's home screen.
+  const openAlert = (id: string) => { if (closes && !leadData.leads.some(lead => lead.id === id)) setTab("myday"); else openLead(id); };
   const closeLead = useCallback(() => setLeadId(null), []);
   const afterLeadChange = useCallback(async (text: string) => { if (text) setMessage(text); await leadData.reload(); }, [leadData]);
   const openUnitById = useCallback((id: string) => { setMessage(""); setSelectedId(id); }, []);
@@ -221,7 +228,7 @@ export function CrmApp() {
         {tabs.length > 5 && <button className={`nav-more${tabs.indexOf(tab) > 3 ? " is-active" : ""}`} onClick={() => setMoreOpen(open => !open)} aria-expanded={moreOpen}><Ellipsis size={17} /> <span>More</span></button>}
       </nav>
       <div className="crm-header-actions">
-        {role === "sourcing_manager" && <AlertBell state={partnerAlerts} onOpen={openLead} />}
+        {(role === "sourcing_manager" || closes) && <AlertBell state={partnerAlerts} onOpen={openAlert} />}
         {name && ownRole && tabs.length < 8 && <span className="crm-me" title={roleLabels[ownRole]}><b>{name}</b><small>{roleShortLabels[ownRole]}</small></span>}
         {role !== "tele_caller" && <Link to="/presentation" title="Open presentation"><Presentation size={18} /><span>Presentation</span></Link>}
         <button onClick={() => void signOut()} title="Sign out"><LogOut size={18} /><span>Sign out</span></button>
@@ -231,7 +238,7 @@ export function CrmApp() {
 
     {followUps.ringing && <div className="ring-bar" role="alert"><PhoneIncoming size={20} /><span><b>{followUps.ringing.name}</b> is waiting for your call. The follow-up time is now.</span>
       <button onClick={() => { setTab("calls"); followUps.dismiss(); }}>Go to calls</button><button className="ring-close" onClick={followUps.dismiss} aria-label="Dismiss"><X size={16} /></button></div>}
-    {tab === "sourcing" && partnerAlerts.unread.length > 0 && <div className="crm-content hot-wrap"><HotBanner state={partnerAlerts} onOpen={openLead} /></div>}
+    {(tab === "sourcing" || (tab === "myday" && closes)) && partnerAlerts.unread.length > 0 && <div className="crm-content hot-wrap"><HotBanner state={partnerAlerts} onOpen={openAlert} /></div>}
     {(tab === "units" || tab === "dashboard") && <SkylineStrip units={units} />}
 
     {tab === "units" ? <div className="crm-content">
@@ -278,7 +285,7 @@ export function CrmApp() {
         <p className="crm-inventory-note">Working inventory is based on the supplied floor plan. Verify exact unit numbers before a live booking.</p>
       </section>
     </div>
-      : tab === "dashboard" ? <Dashboard title={role === "admin" ? "ADMIN DASHBOARD" : "SITE HEAD DASHBOARD"} data={leadData} units={units} onOpen={openLead} onOpenUnit={openUnitById} />
+      : tab === "dashboard" ? <Dashboard title={role === "admin" ? "ADMIN DASHBOARD" : "SITE HEAD DASHBOARD"} data={leadData} units={units} onOpen={openLead} onOpenUnit={openUnitById} onPerson={setPersonId} />
       : tab === "calls" && covered ? <CallDesk data={leadData} role={role} userId={user?.id} alerts={followUps} onOpen={openLead} onAdd={() => setAddingLead(true)} onMessage={setMessage} />
       : tab === "calls" ? <CallQueue data={leadData} role={role} userId={user?.id} onOpen={openLead} onAdd={() => setAddingLead(true)} />
       : tab === "reception" ? <ReceptionDesk data={leadData} role={role} userId={user?.id} onOpen={openLead} onMessage={setMessage} />
@@ -290,6 +297,7 @@ export function CrmApp() {
       : tab === "developer" ? <DeveloperDashboard />
       : tab === "help" ? <ProjectHelp role={role} />
       : tab === "setup" && role === "admin" ? <UnitSetupPanel units={units} onSaved={loadUnits} />
+      : tab === "team" && role !== "admin" && isManagerRole(role) ? <TeamOverview data={leadData} units={units} team={team} onPerson={setPersonId} />
       : tab === "team" && role === "admin" ? <TeamPanel employees={employees} loading={employeesLoading} error={employeesError} currentUserId={user?.id ?? ""} onChanged={afterTeamChange} onPreview={setPreview} />
       : null}
 
@@ -301,6 +309,8 @@ export function CrmApp() {
           onCreated={async lead => { setAddingLead(false); await leadData.reload(); setMessage(`${lead.name} added.`); setLeadPanel("call"); setLeadId(lead.id); }} />
       </div>
     </div>}
+
+    {person && <PersonSheet key={person.id} member={person} data={leadData} units={units} onOpen={id => { setPersonId(null); openLead(id); }} onClose={() => setPersonId(null)} />}
 
     {selectedLead && <LeadModal key={selectedLead.id} lead={selectedLead} visits={leadData.visits} staff={leadData.staff} role={role} userId={user?.id} initialPanel={leadPanel} activeCall={leadData.activeCall} onClose={closeLead} onChanged={afterLeadChange} />}
 

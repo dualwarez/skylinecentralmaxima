@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { loadStaff, type ActiveCall, type Lead, type LeadActivity, type SiteVisit, type StaffMember } from "./leads";
 
@@ -51,5 +51,5 @@ export function useLeadData(enabled: boolean, userId?: string): LeadData {
 
   useEffect(() => { void reload(); }, [reload]);
 
-  return { leads, visits, recent, staff, activeCall, loading, error, reload };
+  return useMemo(() => ({ leads, visits, recent, staff, activeCall, loading, error, reload }), [leads, visits, recent, staff, activeCall, loading, error, reload]);
 }

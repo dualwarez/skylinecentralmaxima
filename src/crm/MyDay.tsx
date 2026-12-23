@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { CalendarClock, CheckCircle2, LoaderCircle, Lock, RefreshCw, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { ComingClients } from "./ComingClients";
 import { StageBadge, TempBadge } from "./LeadBadges";
 import { formatDate, isBlockExpired, unitStatus, type Unit } from "./units";
 import type { LeadData } from "./useLeadData";
@@ -35,7 +36,7 @@ export function MyDay({ data, units, userId, onOpen, onOpenUnit, onMessage }: Pr
   const leadOf = (visit: SiteVisit) => data.leads.find(lead => lead.id === visit.lead_id);
 
   return <div className="crm-content">
-    <section className="crm-welcome"><div><p className="crm-eyebrow">MY DAY</p><h1>My day</h1><p>Open a client to show units, layouts and sizes. Finish each visit with feedback.</p></div>
+    <section className="crm-welcome"><div><p className="crm-eyebrow">MY DAY</p><h1>My day</h1><p>Hot clients first, then today's visits. Finish each visit with feedback.</p></div>
       <button className="crm-icon-button" onClick={() => void data.reload()} title="Refresh"><RefreshCw size={18} /></button></section>
     <section className="crm-stats crm-stats-4">
       <article className="is-available"><span>At site now</span><strong>{atSite.length}</strong><small>{coming.length} more coming today</small></article>
@@ -44,6 +45,8 @@ export function MyDay({ data, units, userId, onOpen, onOpenUnit, onMessage }: Pr
       <article><span>My open clients</span><strong>{myClients.length}</strong><small>{myClients.filter(lead => followUpBucket(lead) === "overdue").length} overdue follow-ups</small></article>
     </section>
     {data.error && <div className="crm-empty">{data.error}</div>}
+
+    <ComingClients version={data.leads} onOpen={onOpen} onTaken={async message => { await data.reload(); onMessage(message); }} />
 
     <div className="crm-queue-grid">
       <section className="crm-queue-section is-today">

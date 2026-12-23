@@ -69,13 +69,13 @@ export const roleLabels: Record<CrmRole, string> = {
 /** What each designation can do, shown while creating a login. */
 export const roleSummaries: Record<CrmRole, string> = {
   admin: "Everything, including logins, unit setup and deleting records.",
-  site_head: "Whole-site dashboard, every client, all partners, bookings and brokerage rates.",
-  closing_manager: "Own day: clients at site, blocks, bookings and follow-ups.",
+  site_head: "Whole-site dashboard, every employee in detail, every client, all partners and bookings.",
+  closing_manager: "Hot clients and visits coming in with full details, clients at site, blocks, bookings and follow-ups.",
   sourcing_manager: "Own channel partners: registers them, gives logins, follows their clients and brokerage.",
   tele_caller: "Calling desk: who to call now, feedback, follow-ups and site visit booking.",
   receptionist: "Reception desk: visit codes, site visit form and check-in.",
   viewer: "Can look at units and activity. Cannot change anything.",
-  developer: "The builder. Sales, inventory and footfall totals only. No client names, numbers or brokerage.",
+  developer: "The builder. Sales progress only: units sold, blocked and available. No money, enquiries or client details.",
   manager: "Older role, same as Site Head.",
   sales: "Older role, same as Closing Manager.",
   channel_partner: "Partner portal only. Created from the Partners screen.",

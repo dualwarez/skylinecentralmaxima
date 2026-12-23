@@ -3,10 +3,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, BarChart3, Flame, Lock, RefreshCw, UserX, Users } from "lucide-react";
 import { StageBadge } from "./LeadBadges";
 import { isBlockExpired, unitStatus, type Unit } from "./units";
+import { formatLakh } from "./partners";
+import { memberStats } from "./TeamOverview";
 import { roleShortLabels } from "./utils";
 import type { LeadData } from "./useLeadData";
 import {
-  LEAD_SOURCES, LEAD_STAGES, OPEN_STAGES, SOURCE_LABELS, STAGE_LABELS, endOfToday, followUpBucket, relativeDay, staffName, startOfToday,
+  LEAD_SOURCES, LEAD_STAGES, OPEN_STAGES, SOURCE_LABELS, STAGE_LABELS, endOfToday, followUpBucket, relativeDay, staffName, startOfToday, toLocalInput,
   type Lead, type LeadStage,
 } from "./leads";
 
@@ -16,13 +18,14 @@ type Props = {
   units: Unit[];
   onOpen: (leadId: string) => void;
   onOpenUnit: (unitId: string) => void;
+  onPerson: (userId: string) => void;
 };
 
 const DAY = 86_400_000;
 const REACHED_VISIT: LeadStage[] = ["visited", "negotiation", "blocked", "sold"];
 
 /** Site Head control room: today's numbers, funnel, team and what needs attention. */
-export function Dashboard({ title, data, units, onOpen, onOpenUnit }: Props) {
+export function Dashboard({ title, data, units, onOpen, onOpenUnit, onPerson }: Props) {
   const from = startOfToday().getTime();
   const to = endOfToday().getTime();
   // Numbers opened in the dialer today, to compare with the calls that got feedback.
@@ -34,6 +37,11 @@ export function Dashboard({ title, data, units, onOpen, onOpenUnit }: Props) {
       setDialled(counts);
     });
   }, [from, data.recent]);
+  const [bookings, setBookings] = useState<{ agreement_value: number; payment_received: number; booked_on: string }[]>([]);
+  useEffect(() => { void supabase.from("crm_bookings").select("agreement_value, payment_received, booked_on").limit(5000).then(({ data: rows }) => setBookings(rows ?? [])); }, [data.leads]);
+  const month = toLocalInput(new Date()).slice(0, 7);
+  const monthBookings = bookings.filter(item => item.booked_on.startsWith(month));
+  const sum = (rows: typeof bookings, key: "agreement_value" | "payment_received") => rows.reduce((total, row) => total + Number(row[key]), 0);
   const today = useMemo(() => {
     const isToday = (iso: string | null) => { if (!iso) return false; const at = new Date(iso).getTime(); return at >= from && at < to; };
     const calls = data.recent.filter(item => item.kind === "call" && isToday(item.created_at));
@@ -63,23 +71,7 @@ export function Dashboard({ title, data, units, onOpen, onOpenUnit }: Props) {
     };
   }).filter(row => row.total > 0), [data.leads]);
 
-  const team = useMemo(() => {
-    const weekAgo = Date.now() - 7 * DAY;
-    const monthAgo = Date.now() - 30 * DAY;
-    return data.staff.filter(member => member.role && member.role !== "viewer").map(member => {
-      const calls = data.recent.filter(item => item.kind === "call" && item.created_by === member.id);
-      const owned = data.leads.filter(lead => lead.owner_id === member.id && OPEN_STAGES.includes(lead.stage as LeadStage));
-      return {
-        member,
-        callsToday: calls.filter(item => new Date(item.created_at).getTime() >= from).length,
-        callsWeek: calls.filter(item => new Date(item.created_at).getTime() >= weekAgo).length,
-        open: owned.length,
-        overdue: [...owned, ...data.leads.filter(lead => lead.closing_manager_id === member.id && lead.owner_id !== member.id && OPEN_STAGES.includes(lead.stage as LeadStage))].filter(lead => followUpBucket(lead) === "overdue").length,
-        visits: data.visits.filter(visit => visit.closing_manager_id === member.id && visit.status === "done" && new Date(visit.scheduled_at).getTime() >= monthAgo).length,
-        sold: units.filter(unit => unitStatus(unit) === "booked" && unit.booked_by === member.id && unit.booked_at && new Date(unit.booked_at).getTime() >= monthAgo).length,
-      };
-    });
-  }, [data.staff, data.recent, data.leads, data.visits, units, from]);
+  const team = useMemo(() => data.staff.filter(member => member.role && member.role !== "viewer").map(member => ({ member, stats: memberStats(member.id, data, units) })), [data, units]);
 
   const alerts = useMemo(() => {
     const open = data.leads.filter(lead => OPEN_STAGES.includes(lead.stage as LeadStage));
@@ -111,6 +103,8 @@ export function Dashboard({ title, data, units, onOpen, onOpenUnit }: Props) {
       <article className="is-booked"><span>Sold today</span><strong>{today.sales}</strong><small>{units.filter(unit => unitStatus(unit) === "booked").length} of {units.length} sold</small></article>
     </section>
 
+    {bookings.length > 0 && <p className="dash-money">Booked so far <b>{formatLakh(sum(bookings, "agreement_value"))}</b> in {bookings.length} {bookings.length === 1 ? "booking" : "bookings"}, received <b>{formatLakh(sum(bookings, "payment_received"))}</b>. This month <b>{formatLakh(sum(monthBookings, "agreement_value"))}</b>.</p>}
+
     <div className="crm-dash-grid">
       <section className="crm-inventory">
         <div className="crm-inventory-top"><div><h2><AlertTriangle size={20} /> Needs attention</h2><p>{alertCount ? `${alertCount} items` : "All clear"}</p></div></div>
@@ -138,10 +132,10 @@ export function Dashboard({ title, data, units, onOpen, onOpenUnit }: Props) {
     </div>
 
     <section className="crm-inventory">
-      <div className="crm-inventory-top"><div><h2><Users size={20} /> Team</h2><p>Calls from the call log · visits and sales in the last 30 days</p></div></div>
+      <div className="crm-inventory-top"><div><h2><Users size={20} /> Team</h2><p>Tap a name for full details. Visits and sales are for the last 30 days.</p></div></div>
       {!team.length ? <div className="crm-empty">No team logins yet. Add them in Team.</div> : <table className="crm-mini-table crm-team-table">
         <thead><tr><th>Name</th><th>Designation</th><th>Numbers opened today</th><th>Calls today</th><th>Calls 7 days</th><th>Open clients</th><th>Overdue</th><th>Visits done</th><th>Sold</th></tr></thead>
-        <tbody>{team.map(row => <tr key={row.member.id}><th scope="row">{row.member.username}</th><td>{row.member.role ? roleShortLabels[row.member.role] : "—"}</td><td>{dialled.get(row.member.id) ?? 0}</td><td>{row.callsToday}</td><td>{row.callsWeek}</td><td>{row.open}</td><td className={row.overdue ? "is-overdue" : ""}>{row.overdue}</td><td>{row.visits}</td><td>{row.sold}</td></tr>)}</tbody>
+        <tbody>{team.map(row => <tr key={row.member.id}><th scope="row"><button className="crm-link-button" onClick={() => onPerson(row.member.id)}>{row.member.username}</button></th><td>{row.member.role ? roleShortLabels[row.member.role] : "—"}</td><td>{dialled.get(row.member.id) ?? 0}</td><td>{row.stats.callsToday}</td><td>{row.stats.callsWeek}</td><td>{row.stats.open.length}</td><td className={row.stats.overdue.length ? "is-overdue" : ""}>{row.stats.overdue.length}</td><td>{row.stats.visitsDone}</td><td>{row.stats.sold}</td></tr>)}</tbody>
       </table>}
     </section>
     <p className="crm-inventory-note">Stages: {LEAD_STAGES.map(stage => STAGE_LABELS[stage]).join(" → ")}.</p>
