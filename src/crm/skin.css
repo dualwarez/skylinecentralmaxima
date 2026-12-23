@@ -14,6 +14,9 @@
 .crm-content { padding-top: 28px; }
 .crm-header { min-height: 64px; padding-block: 8px; }
 .crm-header nav button.is-active { background: transparent; box-shadow: inset 0 -2px 0 var(--cm-gold); border-radius: 0; color: var(--cm-cream); }
+/* The admin menu has ten items: keep the logo at full size and tighten the menu instead. */
+.crm-header-brand { flex: none; }
+@media (min-width: 901px) and (max-width: 1999px) { .crm-header { gap: 12px; padding-inline: 24px; } .crm-header-brand span { display: none; } .crm-header nav { gap: 0; } .crm-header nav button { padding-inline: 9px; } }
 .nav-count { min-width: 18px; padding: 1px 5px; border-radius: 9px; background: var(--cm-gold-bright); color: var(--cm-burgundy-ink); font-size: 11px; line-height: 16px; text-align: center; }
 .nav-more { display: none !important; }
 
